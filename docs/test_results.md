@@ -15,7 +15,7 @@ The local container used GCC 14.2.0. ShellCheck, Valgrind and Arduino CLI were n
 
 ## Remote GitHub Actions verification
 
-**Result: PASS** — [GitHub Actions run #1](https://github.com/BYUSAA/5_Programming_C_Summative-/actions/runs/50339084319) on commit `16681b262a7ace73b878af7ff8f1f9526013cbec`.
+**Result: PASS** — [final GitHub Actions run](https://github.com/BYUSAA/5_Programming_C_Summative-/actions/runs/50339385424) on commit `b4d80d512d2c63833b79d4bed91b40ac09f36169`.
 
 | Job / check | Result | Evidence |
 |---|---|---|

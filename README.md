@@ -59,3 +59,10 @@ GitHub Actions runs strict C builds/tests and sanitizer checks on Ubuntu, and co
 ## Limitations and honest verification status
 
 A successful compiler/test run verifies only the scenarios exercised by those tests. It does not guarantee a particular academic grade or replace the required 10–15-minute live demonstration. Capture the Tinkercad evidence and final demonstration from the actual environment before submission.
+
+## Final assessment report
+
+- [Technical report (DOCX)](docs/final_submission/Programming_C_Summative_Report.docx)
+- [Technical report (PDF)](docs/final_submission/Programming_C_Summative_Report.pdf)
+
+Fill in the student name/ID and attach the genuine Tinkercad, terminal and live-demo evidence before final LMS submission.
