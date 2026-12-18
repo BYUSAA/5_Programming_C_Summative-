@@ -1,0 +1,33 @@
+# C build products
+**/build/
+**/*.o
+**/*.a
+**/*.so
+**/*.out
+**/student_records
+**/sales_manager
+**/document_analyzer
+
+# Runtime data and generated output (sample/example files remain tracked)
+Project_2_Linux_Monitoring/logs/runtime/*
+!Project_2_Linux_Monitoring/logs/runtime/.gitkeep
+Project_2_Linux_Monitoring/reports/generated/*
+!Project_2_Linux_Monitoring/reports/generated/.gitkeep
+Project_3_Student_Records/data/runtime/*
+!Project_3_Student_Records/data/runtime/.gitkeep
+Project_3_Student_Records/reports/generated/*
+!Project_3_Student_Records/reports/generated/.gitkeep
+Project_4_Sales_Management/data/runtime/*
+!Project_4_Sales_Management/data/runtime/.gitkeep
+Project_4_Sales_Management/reports/generated/*
+!Project_4_Sales_Management/reports/generated/.gitkeep
+Project_5_Document_Analyzer/reports/generated/*
+!Project_5_Document_Analyzer/reports/generated/.gitkeep
+
+# Local/editor/system files
+.vscode/settings.json
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~

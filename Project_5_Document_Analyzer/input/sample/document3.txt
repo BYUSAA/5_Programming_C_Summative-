@@ -1,0 +1,2 @@
+Concurrent processing lets separate workers examine separate files.
+The IoT analyzer writes one report for every input file.

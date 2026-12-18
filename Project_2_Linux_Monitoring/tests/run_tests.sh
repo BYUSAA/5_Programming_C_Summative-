@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
+PROJECT="$ROOT/Project_2_Linux_Monitoring"
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+export MONITOR_LOG_FILE="$TMP/activity.log"
+export LOG_FILE="$MONITOR_LOG_FILE"
+export MONITOR_REPORT_DIR="$TMP/reports"
+source "$PROJECT/lib/input_validation.sh"
+source "$PROJECT/lib/common.sh"
+source "$PROJECT/lib/activity_logger.sh"
+source "$PROJECT/lib/process_manager.sh"
+source "$PROJECT/lib/system_info.sh"
+source "$PROJECT/lib/cpu_monitor.sh"
+source "$PROJECT/lib/memory_monitor.sh"
+source "$PROJECT/lib/disk_monitor.sh"
+source "$PROJECT/lib/report_generator.sh"
+
+pass() { printf 'PASS: %s\n' "$1"; }
+fail() { printf 'FAIL: %s\n' "$1" >&2; exit 1; }
+
+bash -n "$PROJECT/scripts/system_monitor.sh"
+for file in "$PROJECT"/lib/*.sh; do bash -n "$file"; done
+pass 'Bash syntax for application and libraries'
+
+is_number_between 80 0 100 && ! is_number_between 101 0 100 && ! is_number_between abc 0 100 || fail 'threshold validation'
+pass 'threshold validation bounds and nonnumeric input'
+
+log_event 'test event'
+grep -q 'test event' "$MONITOR_LOG_FILE" || fail 'activity logger writes events'
+pass 'activity logger'
+
+is_protected_pid 1 || fail 'PID 1 must be protected'
+is_protected_pid 0 || fail 'PID 0 must be protected'
+is_protected_pid "$$" || fail 'current shell must be protected'
+! is_protected_pid 99999999 || fail 'ordinary positive PID should not be inherently protected'
+pass 'process termination protected-PID checks'
+
+printf 'YES\n' | (clear_activity_log "$MONITOR_LOG_FILE" >/dev/null) || fail 'clear log operation'
+[[ -s "$MONITOR_LOG_FILE" ]] || fail 'clear log should itself be logged'
+pass 'confirmed log clearing and audit event'
+
+# Exercise the read-only system monitors against the current Linux host.
+display_system_info > "$TMP/system-info.txt"
+grep -q 'Hostname:' "$TMP/system-info.txt" || fail 'system information output'
+printf '100\n' | monitor_cpu > "$TMP/cpu.txt" || fail 'CPU monitor'
+grep -q 'CPU utilization:' "$TMP/cpu.txt" || fail 'CPU utilization output'
+printf '100\n' | monitor_memory > "$TMP/memory.txt" || fail 'memory monitor'
+grep -q 'Total:' "$TMP/memory.txt" || fail 'memory totals output'
+printf '100\n' | monitor_disk > "$TMP/disk.txt" || fail 'disk monitor'
+grep -q 'Filesystem' "$TMP/disk.txt" || fail 'disk table output'
+generate_health_report "$TMP/reports" > "$TMP/report-generation.txt"
+report_path="$(awk -F': ' '/Report generated:/ {print $2}' "$TMP/report-generation.txt")"
+[[ -s "$report_path" ]] || fail 'health report generation'
+grep -q '\[MEMORY\]' "$report_path" || fail 'health report memory section'
+
+# Verify that process termination blocks PID 1 before any signal is sent.
+if printf '1\n' | terminate_process_safely > "$TMP/protected-process.txt" 2>&1; then
+    fail 'protected PID termination should be rejected'
+fi
+grep -q 'protected process' "$TMP/protected-process.txt" || fail 'protected PID warning'
+pass 'system, CPU, memory, disk, report generation and process-safety checks'
+
+# Smoke-test the actual interactive entry point, including clean menu exit.
+printf '0\n' | MONITOR_LOG_FILE="$TMP/menu.log" MONITOR_REPORT_DIR="$TMP/menu-reports" \
+    bash "$PROJECT/scripts/system_monitor.sh" >"$TMP/menu.txt"
+grep -q 'LINUX SYSTEM HEALTH MANAGER' "$TMP/menu.txt" || fail 'interactive menu display'
+grep -q 'Goodbye.' "$TMP/menu.txt" || fail 'interactive menu exit'
+grep -q 'Application exited by user' "$TMP/menu.log" || fail 'interactive exit activity log'
+pass 'interactive application menu startup and graceful exit'
+
+printf 'All Linux monitoring tests passed.\n'

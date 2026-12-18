@@ -1,0 +1,7 @@
+Example output format only; generate a current report by selecting menu option 11.
+STUDENT ACADEMIC PERFORMANCE REPORT
+Registered students: 2
+Total registered courses: 3
+Overall weighted average: 78.08%
+Students passing (average >= 50%): 2
+Students failing (average < 50%): 0

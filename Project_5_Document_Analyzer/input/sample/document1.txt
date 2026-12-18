@@ -1,0 +1,3 @@
+The Internet of Things (IoT) connects sensors and devices.
+A gateway can forward IoT measurements to a monitoring service.
+This sample contains IoT more than once: IoT.

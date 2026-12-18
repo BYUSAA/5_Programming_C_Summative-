@@ -1,0 +1,4 @@
+# Course catalogue example (this is descriptive data, not the database import file).
+CS101 | Introduction to Programming | Maximum: 100
+MA102 | Discrete Mathematics | Maximum: 60
+SE201 | Software Design | Maximum: 100

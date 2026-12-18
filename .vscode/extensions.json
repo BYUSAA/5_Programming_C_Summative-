@@ -1,0 +1,8 @@
+{
+  "recommendations": [
+    "ms-vscode.cpptools",
+    "ms-vscode.makefile-tools",
+    "timonwong.shellcheck",
+    "ms-vscode.cmake-tools"
+  ]
+}

@@ -1,0 +1,6 @@
+Example output format only; generate a live report from menu option 9.
+SALES SUMMARY REPORT
+Transactions: 2
+Total revenue: 50.00
+Average transaction: 25.00
+Total units sold: 13

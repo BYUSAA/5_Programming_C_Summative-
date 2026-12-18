@@ -1,0 +1,8 @@
+DOCUMENT SEARCH REPORT
+Input file: input/sample/document1.txt
+Search keyword: IoT
+Total lines processed: 3
+Keyword occurrences: 4
+Lines containing keyword: 3
+Matching line numbers: 1, 2, 3
+Processing status: SUCCESS

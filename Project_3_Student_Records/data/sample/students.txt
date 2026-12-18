@@ -1,0 +1,5 @@
+S|1001|Ada|Lovelace|Computing|2|2
+C|CS101|Introduction to Programming|90|100
+C|MA102|Discrete Mathematics|42|60
+S|1002|Alan|Turing|Software Engineering|3|1
+C|SE201|Software Design|76|100

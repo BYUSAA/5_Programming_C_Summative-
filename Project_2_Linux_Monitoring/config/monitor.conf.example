@@ -1,0 +1,4 @@
+# Copy to monitor.conf to override defaults. This file is not loaded automatically.
+CPU_THRESHOLD=80
+MEMORY_THRESHOLD=80
+DISK_THRESHOLD=85

@@ -1,0 +1,23 @@
+Sample system health report. Host-specific identifiers and process names have been redacted; the remaining metrics and report sections are from a successful development-environment run.
+
+SYSTEM HEALTH REPORT
+Generated: 2026-12-18 16:23:11 +0000
+
+[SYSTEM]
+Hostname: development-machine (redacted sample)
+Kernel: 6.18.64
+Uptime: up 17 minutes
+
+[CPU]
+Usage snapshot: 0.99%    PID USER     %CPU %MEM COMMAND
+   1001 user      2.0  1.0 example-process
+   1002 user      1.0  0.5 example-worker
+
+[MEMORY]
+               total        used        free      shared  buff/cache   available
+Mem:           5.8Gi       1.1Gi       4.8Gi        12Ki        56Mi       4.7Gi
+Swap:             0B          0B          0B
+
+[DISK]
+Filesystem      Size  Used Avail Use% Mounted on
+overlay          32G  7.3M   30G   1% /

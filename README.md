@@ -50,7 +50,7 @@ Run C applications from their own project directory so their documented relative
 
 ## Automated checks
 
-GitHub Actions runs the root build and test targets on Ubuntu. Arduino circuit behavior must additionally be simulated in Tinkercad; CI cannot verify physical pin wiring, LCD visibility or button behavior.
+GitHub Actions runs strict C builds/tests and sanitizer checks on Ubuntu, and compiles the occupancy sketch for Arduino Uno using Arduino CLI. Arduino circuit behavior must additionally be simulated in Tinkercad; CI cannot verify physical pin wiring, LCD visibility or button behavior.
 
 ## Assessment alignment
 

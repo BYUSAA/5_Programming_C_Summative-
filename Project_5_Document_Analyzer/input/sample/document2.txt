@@ -1,0 +1,3 @@
+Reliable software observes device health.
+IOT and iot are different letter cases of the same search term.
+A line without the requested term is also useful for testing.
