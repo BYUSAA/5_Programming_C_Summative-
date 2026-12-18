@@ -1,0 +1,61 @@
+# Programming C Summative
+
+A five-part individual programming assessment covering Arduino occupancy monitoring, Linux system monitoring, dynamic student records, function-pointer-driven sales processing, and POSIX-thread document analysis.
+
+## Projects
+
+| Project | Main technologies | Entry point | Main evidence |
+|---|---|---|---|
+| 1. Smart Occupancy Monitoring | Arduino Uno, C++, LiquidCrystal, `millis()` | `Project_1_Arduino_Occupancy/src/occupancy_monitor.ino` | Tinkercad circuit and Serial/LCD screenshots |
+| 2. Linux System Health Manager | Bash, `/proc`, `ps`, `free`, `df` | `Project_2_Linux_Monitoring/scripts/system_monitor.sh` | Monitoring, process-safety, reports and log screenshots |
+| 3. Student Academic Records | C11, structures, pointers, dynamic memory, files | `Project_3_Student_Records/src/main.c` | CRUD, search, sort, analytics and persistence tests |
+| 4. Sales Transaction Processing | C11, function pointers, callbacks, dynamic memory | `Project_4_Sales_Management/src/main.c` | Function-pointer dispatch and callback evidence |
+| 5. Multi-threaded Document Analyzer | C11, POSIX threads, file I/O | `Project_5_Document_Analyzer/src/main.c` | Thread status and per-file reports |
+
+## Repository principles
+
+- Each project is independent and has its own README, tests and documentation.
+- Screenshots must be captured from real application executions. No fabricated evidence is committed.
+- `data/runtime`, `logs/runtime`, `reports/generated` and `build` contain generated data and are excluded from version control except for `.gitkeep` placeholders.
+- Sample inputs are committed; generated output is reproducible.
+- Do not place passwords, access tokens, personal student records or other secrets in this repository.
+
+## Quick start (Ubuntu / WSL)
+
+Install the tools:
+
+```bash
+sudo apt update
+sudo apt install -y build-essential make bash coreutils procps util-linux
+```
+
+From the repository root:
+
+```bash
+make all       # build the three C applications
+make test      # run Bash and C integration checks
+make check     # syntax/build/test checks
+make clean     # remove generated build products
+```
+
+Project-specific instructions are in each project's `README.md`.
+
+## Project 1 simulation
+
+Open `Project_1_Arduino_Occupancy/src/occupancy_monitor.ino` in the Arduino IDE or copy it into a Tinkercad Circuits Arduino Uno project. Wiring, library and simulation instructions are in `Project_1_Arduino_Occupancy/documentation/`.
+
+## Data and outputs
+
+Run C applications from their own project directory so their documented relative data and report paths resolve correctly. Sample data is under each project's `data/sample/` or `input/sample/` directory. Runtime databases and reports are generated on first use.
+
+## Automated checks
+
+GitHub Actions runs the root build and test targets on Ubuntu. Arduino circuit behavior must additionally be simulated in Tinkercad; CI cannot verify physical pin wiring, LCD visibility or button behavior.
+
+## Assessment alignment
+
+`docs/requirements_traceability.md` maps assignment requirements to implementation files and verifiable evidence. `docs/evidence_index.md` records the real screenshots/reports collected during final verification.
+
+## Limitations and honest verification status
+
+A successful compiler/test run verifies only the scenarios exercised by those tests. It does not guarantee a particular academic grade or replace the required 10–15-minute live demonstration. Capture the Tinkercad evidence and final demonstration from the actual environment before submission.
