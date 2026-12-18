@@ -11,11 +11,11 @@ Recorded on 2026-12-18. The repository has been verified locally and in GitHub A
 | Project 2 menu smoke test | PASS | The interactive entry point displayed the menu, accepted exit, and logged the exit event. |
 | Project 1 static sketch checks | PASS | Checked required structure, allocation, pointer, LCD, `millis()` and debounce markers, and absence of `delay(`. This does not validate circuit wiring or electrical behavior. |
 
-The local container used GCC 14.2.0. ShellCheck, Valgrind and Arduino CLI were not installed in the local container, so no local result is claimed for those tools.
+Final remote workflow on the verified implementation commit passed both Linux and Arduino jobs. The local container used GCC 14.2.0. ShellCheck, Valgrind and Arduino CLI were not installed in the local container, so no local result is claimed for those tools.
 
 ## Remote GitHub Actions verification
 
-**Result: PASS** — [final GitHub Actions run](https://github.com/BYUSAA/5_Programming_C_Summative-/actions/runs/50339385424) on commit `b4d80d512d2c63833b79d4bed91b40ac09f36169`.
+**Result: PASS** — [final GitHub Actions run](https://github.com/BYUSAA/5_Programming_C_Summative-/actions/runs/50340330503) on commit `8b27cf3a96428cc5bd3e088de653372d4aaa9048`.
 
 | Job / check | Result | Evidence |
 |---|---|---|

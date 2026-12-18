@@ -26,7 +26,7 @@ Install the tools:
 
 ```bash
 sudo apt update
-sudo apt install -y build-essential make bash coreutils procps util-linux
+sudo apt install -y git build-essential make bash coreutils procps util-linux
 ```
 
 From the repository root:
@@ -43,6 +43,10 @@ Project-specific instructions are in each project's `README.md`.
 ## Project 1 simulation
 
 Open `Project_1_Arduino_Occupancy/src/occupancy_monitor.ino` in the Arduino IDE or copy it into a Tinkercad Circuits Arduino Uno project. Wiring, library and simulation instructions are in `Project_1_Arduino_Occupancy/documentation/`.
+
+## Manual run and screenshot guide
+
+For step-by-step instructions to assemble the Tinkercad occupancy circuit, load the sketch, test entry/exit boundary conditions, launch the Linux monitoring manager in Ubuntu/WSL, safely demonstrate process termination and capture each required screenshot, see **[Manual Run and Evidence Guide](docs/manual_run_and_evidence_guide.md)**.
 
 ## Data and outputs
 
@@ -65,4 +69,4 @@ A successful compiler/test run verifies only the scenarios exercised by those te
 - [Technical report (DOCX)](docs/final_submission/Programming_C_Summative_Report.docx)
 - [Technical report (PDF)](docs/final_submission/Programming_C_Summative_Report.pdf)
 
-Fill in the student name/ID and attach the genuine Tinkercad, terminal and live-demo evidence before final LMS submission.
+The report's student name and ID fields have been filled in. Complete the genuine Tinkercad simulation, personal Ubuntu/WSL screenshots and individual live demonstration before the LMS submission.
