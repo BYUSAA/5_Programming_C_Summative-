@@ -1,19 +1,39 @@
 # Test results
 
-Recorded on 2026-12-18 in the provided Linux container. The C compiler was GCC 14.2.0. These results describe the commands actually run here; they are not a claim that Tinkercad or the live presentation has been verified.
+Recorded on 2026-12-18. The repository has been verified locally and in GitHub Actions.
+
+## Local verification
 
 | Command | Result | Notes |
 |---|---|---|
 | `make clean && make check` | PASS | All three C applications compiled with `-std=c11 -Wall -Wextra -Werror -pedantic`; Project 2 Bash checks, C unit/integration tests, Arduino sketch static checks, and Bash syntax checks passed. |
 | `make sanitize-test` | PASS | All three C applications and their unit/integration tests passed with AddressSanitizer and UndefinedBehaviorSanitizer enabled. |
-| Project 2 menu smoke test | PASS | The real interactive entry point displayed its menu, accepted exit, and logged the exit event. |
+| Project 2 menu smoke test | PASS | The interactive entry point displayed the menu, accepted exit, and logged the exit event. |
 | Project 1 static sketch checks | PASS | Checked required structure, allocation, pointer, LCD, `millis()` and debounce markers, and absence of `delay(`. This does not validate circuit wiring or electrical behavior. |
+
+The local container used GCC 14.2.0. ShellCheck, Valgrind and Arduino CLI were not installed in the local container, so no local result is claimed for those tools.
+
+## Remote GitHub Actions verification
+
+**Result: PASS** — [GitHub Actions run #1](https://github.com/BYUSAA/5_Programming_C_Summative-/actions/runs/50339084319) on commit `16681b262a7ace73b878af7ff8f1f9526013cbec`.
+
+| Job / check | Result | Evidence |
+|---|---|---|
+| Strict C build | PASS | All three applications built using `-std=c11 -Wall -Wextra -Werror -pedantic`. |
+| Student Records | PASS | Unit and integration tests passed for CRUD, course management, search/sort, analytics and persistence. |
+| Sales Management | PASS | Unit and integration tests passed for CRUD, function-pointer dispatch, callbacks, search/sort, reports and persistence. |
+| Document Analyzer | PASS | Keyword-search unit tests and multithreaded integration tests passed. |
+| Linux Monitoring | PASS | Bash syntax, thresholds, activity logging, protected-PID checks, confirmed log clearing, CPU/memory/disk monitoring, report generation, process safety, menu startup and graceful exit passed. |
+| Arduino static checks | PASS | Sketch requirements checker passed. |
+| AddressSanitizer / UndefinedBehaviorSanitizer | PASS | The complete C unit and integration suite passed in the sanitizer job. |
+| Arduino Uno compilation | PASS | `arduino-cli compile --fqbn arduino:avr:uno` succeeded with Arduino AVR core 1.8.8 and LiquidCrystal 1.0.7. The compiled sketch used 5,342 bytes (16%) of flash and 281 bytes (13%) of global SRAM. |
 
 ## Checks still requiring the target environment
 
-- Import the Arduino sketch into Tinkercad, assemble the documented circuit, run it, and capture genuine LCD/LED/button/Serial Monitor screenshots.
-- Repeat the Linux shell application checks on the student's own Ubuntu/WSL environment.
-- Perform the 10–15-minute live demonstration and record the actual result.
-- Capture the final submission evidence and update `docs/evidence_index.md` with real screenshots.
+- Import the sketch into Tinkercad, assemble the documented circuit, run button/LCD/LED/Serial Monitor scenarios, and capture genuine simulation screenshots.
+- Repeat the Linux shell application checks on the student's own Ubuntu/WSL environment and capture screenshots from that environment.
+- Capture terminal screenshots showing student CRUD, sales function-pointer/callback execution, and multithreaded processing with per-file reports.
+- Perform and record the required 10–15-minute live demonstration.
+- Update `docs/evidence_index.md` with the captured evidence.
 
-`ShellCheck`, `Valgrind`, and the Arduino CLI were not installed in the local verification environment, so no result is claimed for those tools. GitHub Actions is configured to repeat strict build/tests and ASan/UBSan checks on Ubuntu, and to compile the Arduino sketch for Arduino Uno. The remote CI result must be checked after the commit is pushed.
+A compiler/test pass verifies the scenarios exercised by the suite; it does not prove a live Tinkercad simulation or guarantee a particular academic grade.
