@@ -1,3 +1,13 @@
-# Student records tests
+# Project 3 test suite
 
-`make test` compiles with strict C11 warnings, runs unit coverage for duplicate detection, dynamic growth, weighted averages, allocation-safe score validation and cleanup, then runs non-interactive integration scenarios. Integration coverage includes two-student registration, student update/delete, course creation/mark update, search, manual average sorting, academic analytics, sample-data loading, save/reload and duplicate-ID rejection. All databases used by tests are placed in a temporary directory.
+The unit and integration tests run against the actual C implementation. Unit tests are compiled with the same strict compiler flags as the application. Integration tests use a temporary database path so they do not modify the sample database.
+
+Run:
+
+```bash
+make -C Project_3_Student_Records clean all test
+```
+
+The test suite covers dynamic array growth, nested course ownership, deletion, validation, weighted average, CRUD, search/sort, analytics, file persistence, sample data and corrupt-file safety.
+
+Test fixtures use fictional student names and IDs. Do not replace these with classmates' personal information.
