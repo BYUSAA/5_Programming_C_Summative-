@@ -14,7 +14,11 @@ int main(void)
     SalesDatabase database; const char *path=getenv("SALES_DB_PATH"); int choice;
     if (!path || !*path) path="data/runtime/transactions.db";
     sales_database_init(&database);
-    if (!sales_load(&database,path)) { fputs("Warning: could not load stored transactions; starting empty.\n",stderr); sales_database_init(&database); }
+    if (!sales_load(&database,path)) {
+        fputs("Sales database could not be loaded safely. The original file was left untouched.\n", stderr);
+        sales_database_free(&database);
+        return EXIT_FAILURE;
+    }
     while (1) {
         display_sales_menu(); if (!input_read_int("Select option: ",&choice)) break;
         switch(choice) {

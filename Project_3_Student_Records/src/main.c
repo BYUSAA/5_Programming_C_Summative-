@@ -17,8 +17,10 @@ int main(void)
     if (path == NULL || path[0] == '\0') path = "data/runtime/students.db";
     database_init(&database);
     if (!storage_load(&database, path)) {
-        fprintf(stderr, "Warning: database load failed; continuing with an empty database.\n");
-        database_init(&database);
+        fprintf(stderr,
+                "Student database could not be loaded safely. The original file was left untouched.\n");
+        database_free(&database);
+        return EXIT_FAILURE;
     }
     while (true) {
         display_main_menu();
