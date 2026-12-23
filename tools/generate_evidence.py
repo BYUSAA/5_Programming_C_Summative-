@@ -487,39 +487,69 @@ def main() -> int:
             return capture_command(["bash", str(p2_script)], cwd=run_dir, env=env, input_text=input_text)
 
         p2_scenarios = [
-            ("project2_main_menu.png", "Linux Monitor — Main Menu", "0\n", "Menu rendered from the Bash program's actual output."),
-            ("project2_system_information.png", "Linux Monitor — System Information", "1\n0\n", "Actual hostname, OS, kernel, current time and uptime from this CI runner."),
-            ("project2_cpu_monitoring.png", "Linux Monitor — CPU", "2\n100\n0\n", "Actual /proc/stat CPU sample and process list from this CI runner."),
-            ("project2_memory_monitoring.png", "Linux Monitor — Memory", "3\n100\n0\n", "Actual free-memory statistics from this CI runner."),
-            ("project2_disk_monitoring.png", "Linux Monitor — Disk", "4\n100\n0\n", "Actual df filesystem data from this CI runner."),
-            ("project2_process_search.png", "Linux Monitor — Process Search", "5\npython\n0\n", "Actual ps listing and search output from this CI runner."),
-            ("project2_system_log_inspection.png", "Linux Monitor — System Log Inspection", "10\n0\n", "Reads the controlled readable sample log configured for this test run."),
+            ("project2_main_menu.png", "Linux Monitor — Main Menu", "0\n",
+             "Menu rendered from the Bash application's actual output.",
+             [r"LINUX SYSTEM HEALTH MANAGER", r"^[0-9]+\\.", r"^0\\. Exit", r"Select an option"]),
+            ("project2_system_information.png", "Linux Monitor — System Information", "1\n0\n",
+             "Actual hostname, OS, kernel, current time and uptime from this CI runner.",
+             [r"SYSTEM INFORMATION", r"Hostname:", r"Operating system:", r"Kernel:", r"Architecture:", r"Current date/time:", r"Uptime:"]),
+            ("project2_cpu_monitoring.png", "Linux Monitor — CPU", "2\n100\n0\n",
+             "Actual /proc/stat CPU sample, process snapshot and threshold result from this CI runner.",
+             [r"CPU UTILIZATION", r"CPU utilization:", r"Top CPU processes:", r"PID USER", r"^\\s*[0-9]+\\s+\\S+", r"CPU usage.*threshold", r"CPU threshold", r"WARNING: CPU"]),
+            ("project2_memory_monitoring.png", "Linux Monitor — Memory", "3\n100\n0\n",
+             "Actual free-memory totals and threshold result from this CI runner.",
+             [r"MEMORY UTILIZATION", r"^Total:", r"^Used:", r"^Available:", r"^Utilization:", r"Memory use.*threshold", r"WARNING: Memory"]),
+            ("project2_disk_monitoring.png", "Linux Monitor — Disk", "4\n100\n0\n",
+             "Actual df filesystem table and threshold result from this CI runner.",
+             [r"DISK UTILIZATION", r"Filesystem", r"^/dev/", r"^overlay", r"^tmpfs", r"Disk warning", r"threshold"]),
+            ("project2_process_search.png", "Linux Monitor — Process Search", "5\npython\n0\n",
+             "Actual ps process list and search output from this CI runner.",
+             [r"RUNNING PROCESSES", r"PID USER", r"^\\s*[0-9]+\\s+\\S+", r"Enter process name", r"python"]),
+            ("project2_system_log_inspection.png", "Linux Monitor — System Log Inspection", "10\n0\n",
+             "Reads the controlled readable sample log configured for this test run.",
+             [r"SYSTEM LOG INSPECTION", r"kernel:", r"network:", r"Viewed the last"]),
         ]
-        for filename, title, user_input, subtitle in p2_scenarios:
+        for filename, title, user_input, subtitle, patterns in p2_scenarios:
             output = p2_run(filename, user_input)
+            focused_output = focus_output(output, patterns, limit=24)
             target = SCREENSHOTS / filename
-            render_terminal(title, output, target, subtitle)
+            render_terminal(title, focused_output, target, subtitle)
             generated.append(target)
 
         report_dir = p2_work / "selected-report-location"
         output = p2_run("report", f"7\n{report_dir}\n0\n")
+        report_output = focus_output(output, [
+            r"Report directory", r"Report generated:", r"SYSTEM HEALTH REPORT",
+            r"Generated:", r"\\[SYSTEM\\]", r"Hostname:", r"Kernel:", r"Uptime:",
+            r"\\[CPU\\]", r"Usage snapshot:", r"\\[MEMORY\\]", r"Mem:",
+            r"\\[DISK\\]", r"Filesystem", r"system_health_",
+        ], limit=24)
         target = SCREENSHOTS / "project2_user_selected_health_report.png"
-        render_terminal("Linux Monitor — User-Selected Health Report", output, target,
-                        "Demonstrates menu option 7 using a user-selected output directory.")
+        render_terminal("Linux Monitor — User-Selected Health Report", report_output, target,
+                        "Health report created by the application in a user-selected temporary output directory.")
         generated.append(target)
 
         log_output = p2_run("activity", "8\n0\n")
+        log_focus = focus_output(log_output, [
+            r"ACTIVITY HISTORY", r"Application started", r"Application exited",
+            r"Displayed system", r"CPU usage", r"Memory utilization",
+            r"Disk utilization", r"Viewed the",
+        ], limit=24)
         target = SCREENSHOTS / "project2_activity_log.png"
-        render_terminal("Linux Monitor — Activity History", log_output, target,
+        render_terminal("Linux Monitor — Activity History", log_focus, target,
                         "Actual timestamped activity log generated during this CI evidence run.")
         generated.append(target)
 
         sleeper = subprocess.Popen(["sleep", "60"])
         try:
             term_output = p2_run("termination", f"6\n{sleeper.pid}\nYES\n0\n")
+            term_focus = focus_output(term_output, [
+                r"SAFE PROCESS TERMINATION", r"PID to terminate", r"Target:",
+                r"sleep", r"Send SIGTERM", r"SIGTERM sent", r"could not terminate",
+            ], limit=24)
             target = SCREENSHOTS / "project2_safe_process_termination.png"
-            render_terminal("Linux Monitor — Safe Process Termination", term_output, target,
-                            "Terminates only a disposable sleep process created by this CI evidence run.")
+            render_terminal("Linux Monitor — Safe Process Termination", term_focus, target,
+                            "Confirmed SIGTERM against a disposable sleep process created only for this CI run.")
             generated.append(target)
         finally:
             if sleeper.poll() is None:
