@@ -1,3 +1,11 @@
-# Sales management tests
+# Project 4 test suite
 
-`make test` compiles with strict C11 warnings and runs unit tests for dynamic insertion, duplicate protection, finite numeric validation, function-pointer calculations, predicate callbacks, comparator callbacks, sorting and date validation. Integration tests exercise transaction add/update/delete, function-pointer dispatch, amount/product callbacks, search, sorting, sales reports, sample-data loading, persistence/reload and duplicate-ID rejection. Tests use temporary database files.
+Run from the repository root:
+
+```bash
+make -C Project_4_Sales_Management clean all test
+```
+
+Unit tests verify transaction storage, validation, function-pointer calculations, predicate callbacks and comparator sorting. Integration tests run the actual menu-driven program with fictional data, generate two separate reports, and verify database persistence and corrupted-file handling.
+
+The generated reports are written under the project-local `reports/generated/` folder during tests. Runtime reports are ignored by Git.

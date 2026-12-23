@@ -1,38 +1,68 @@
-# Project 4 — Sales Transaction Processing and Analysis System
+# Project 4 - Sales Transaction Processing and Analysis System
 
-## Build and run
+**Student:** Byusa M Martin De Poles  
+**Student ID:** 811201785  
+**Language:** C11  
+**Interface:** Menu-driven command-line application
 
-```bash
-make
-./build/sales_manager
-```
+## 1. Purpose
 
-The default database is `data/runtime/transactions.db`. To load the provided sample, copy `data/sample/transactions.txt` to that path. Set `SALES_DB_PATH` to use another file. The application loads at startup and saves when requested or on exit.
+This application manages a variable number of sales transactions. Each transaction records an ID, product, quantity, unit price, calculated total and calendar date. The system supports CRUD, search, manual sorting, function-pointer analysis, callback filtering and reporting, and text-file persistence.
 
-## Features
+The required C concepts are demonstrated directly in the running application: a function-pointer array dispatches a selected sales calculation, predicate callbacks are passed to filter/count functions, comparator callbacks control manual sorting, and the transaction list is dynamically allocated.
 
-- Add, display, update and delete sales transactions.
-- Unique positive transaction IDs; positive quantities; non-negative unit prices; validated `YYYY-MM-DD` calendar dates.
-- Transaction totals calculated from quantity × unit price.
-- Function-pointer dispatch for revenue, average transaction, highest/lowest transaction and units sold.
-- Callback predicates for amount and product filtering; callback comparator functions for sorting.
-- Manual linear search and bubble sorting (no `qsort()`).
-- Revenue, average, high/low, units-sold and selected-product revenue summaries, displayed in the terminal and saved to a timestamped report under `reports/generated/`.
-- Dynamic transaction array using checked `realloc()` and `free()`.
-- Text-file persistence, malformed/duplicate row validation and zero-record-safe averages.
+## 2. Build and run
 
-## Function pointers and callbacks
-
-`sales_operation_t` describes the selected analysis operation. The menu selects an array entry and invokes it through that pointer. `transaction_predicate_t` callbacks are passed into filtering/counting routines; comparator callbacks are passed into the manual sorting routine. See `documentation/function_pointer_implementation.md` and `documentation/callback_implementation.md`.
-
-## Tests
+From the repository root:
 
 ```bash
-make clean all test
+make -C Project_4_Sales_Management clean all test
+./Project_4_Sales_Management/build/sales_manager
 ```
 
-The unit test checks dynamic insertion, duplicate rejection, function-pointer calculation, predicate callbacks, comparator sorting, date validation and statistics. Integration tests exercise add, function-pointer execution, callback filtering, report calculations and save/reload.
+The default database is `data/runtime/transactions.db` relative to the Project 4 directory. Set `SALES_DB_PATH=/path/to/file` to select a different database. The supplied sample contains fictional transactions.
 
-## Runtime file format
+## 3. Menu operations
 
-`T|id|product|quantity|unit_price|total|YYYY-MM-DD`. Product text cannot contain `|`. See `documentation/data_format.md`.
+| Option | Operation |
+|---:|---|
+| 1-4 | Add, display, update and delete transactions |
+| 5 | Select a sales operation through a function pointer |
+| 6 | Run a callback predicate to filter/count transactions |
+| 7 | Search by transaction ID, product or exact total amount |
+| 8 | Manually sort by ID, product or amount ascending/descending |
+| 9 | Generate a sales summary and write a timestamped report |
+| 10-11 | Save database or reload from disk |
+| 0 | Save, release memory and exit |
+
+## 4. Calculations and validation
+
+- Transaction total = quantity x unit price.
+- Revenue = sum of transaction totals.
+- Average transaction = revenue / transaction count (zero-safe).
+- Highest/lowest transaction and total units sold are supported.
+- Product revenue comparison is case-insensitive.
+- IDs and quantities must be positive.
+- Unit price is finite and non-negative.
+- Date must be a valid calendar date in `YYYY-MM-DD` form.
+- Transaction totals are recalculated from validated inputs; loaded totals are checked against their source fields.
+
+## 5. Function pointers and callbacks
+
+The `sales_operation_t` type points to a calculation function taking the transaction array and its count. Menu option 5 selects an element of an operation table and invokes it through the pointer.
+
+The `transaction_predicate_t` callback type accepts a transaction plus a context pointer. The filter/count functions call the supplied predicate for each record. The `transaction_compare_t` callback type is used by a manual bubble-sort routine to decide whether adjacent items should swap.
+
+See the implementation notes under `documentation/`.
+
+## 6. Reports and persistence
+
+Reports are created in `reports/generated/` with a unique timestamp plus a random suffix. Multiple reports created within the same second do not overwrite one another. Database saves use a temporary sibling file and atomic rename, so a failed save preserves the previous database. Malformed input data fails closed.
+
+## 7. Tests and evidence
+
+```bash
+make -C Project_4_Sales_Management clean all test
+```
+
+The suite covers transactions, updates, invalid dates/prices, function-pointer dispatch, predicate and comparator callbacks, manual sorting/search, repeated report generation, save/reload and corrupt database preservation. Capture actual execution from Windows Terminal/Ubuntu WSL for your presentation.
