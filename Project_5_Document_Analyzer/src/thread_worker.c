@@ -25,8 +25,18 @@ void *process_document_thread(void *argument)
     while ((length = getline(&line, &capacity, input)) != -1) {
         size_t matches;
         (void)length;
+        if (result->lines_processed == (size_t)-1) {
+            snprintf(result->error_message, sizeof(result->error_message), "Line counter overflow");
+            result->success = false;
+            break;
+        }
         result->lines_processed++;
         matches = count_keyword_occurrences(line, result->keyword);
+        if (matches > (size_t)-1 - result->occurrences) {
+            snprintf(result->error_message, sizeof(result->error_message), "Occurrence counter overflow");
+            result->success = false;
+            break;
+        }
         result->occurrences += matches;
         if (matches > 0) {
             size_t *resized;

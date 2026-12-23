@@ -57,6 +57,20 @@ cp "$TMP/input/two.txt" "$TMP/input/b/shared.txt"
 [[ -s "$TMP/reports/generated/shared_file1_report.txt" ]] || { echo 'First duplicate-basename report missing.' >&2; exit 1; }
 [[ -s "$TMP/reports/generated/shared_file2_report.txt" ]] || { echo 'Second duplicate-basename report missing.' >&2; exit 1; }
 
+
+# A destination collision must produce an error and must not leave a partial report.
+mkdir -p "$TMP/reports/generated/blocked_file1_report.txt"
+if (
+  cd "$TMP"
+  "$BIN" IoT input/one.txt > "$TMP/report-failure.txt" 2>&1
+); then
+  echo 'A report destination that is a directory should fail.' >&2
+  exit 1
+fi
+grep -q 'Failed' "$TMP/report-failure.txt" || { echo 'Report failure was not reflected in the processing result.' >&2; exit 1; }
+[[ -d "$TMP/reports/generated/blocked_file1_report.txt" ]] || { echo 'Report destination directory was unexpectedly replaced.' >&2; exit 1; }
+[[ -z "$(find "$TMP/reports/generated" -maxdepth 1 -name 'blocked_file1_report.txt.tmp.*' -print -quit)" ]] || { echo 'Temporary report file was not cleaned up.' >&2; exit 1; }
+
 # Empty keyword and no arguments should be rejected.
 if "$BIN" '' "$TMP/input/one.txt" >/dev/null 2>&1; then exit 1; fi
 if "$BIN" >/dev/null 2>&1; then exit 1; fi

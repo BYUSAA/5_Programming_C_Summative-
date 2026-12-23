@@ -48,8 +48,9 @@ int main(int argc, char **argv)
         if (status != 0) {
             snprintf(results[i].error_message, sizeof(results[i].error_message), "pthread_create failed: %s", strerror(status));
             results[i].success = false;
-            (void)write_document_report(&results[i]);
-            fprintf(stderr, "[Thread %zu] Creation failed: %s\n", i + 1, strerror(status));
+            if (write_document_report(&results[i]) != 0)
+                fprintf(stderr, "[Thread %zu] ERROR: could not write thread-creation failure report.\n", i + 1);
+            fprintf(stderr, "[Thread %zu] ERROR: worker creation failed: %s\n", i + 1, strerror(status));
         } else {
             thread_created[i] = 1;
             created++;
@@ -59,10 +60,14 @@ int main(int argc, char **argv)
         if (thread_created[i]) {
             int status = pthread_join(threads[i], NULL);
             if (status != 0) {
-                snprintf(results[i].error_message, sizeof(results[i].error_message), "pthread_join failed: %s", strerror(status));
-                results[i].success = false;
-                fprintf(stderr, "[Thread %zu] ERROR: join failed: %s\n", i + 1, strerror(status));
-                (void)write_document_report(&results[i]);
+                /*
+                 * A failed join does not establish that the worker has stopped.
+                 * Do not inspect/free its result memory; process exit reclaims
+                 * the address space and terminates any still-running workers.
+                 */
+                fprintf(stderr, "[Thread %zu] FATAL: pthread_join failed: %s; aborting safely.\n",
+                        i + 1, strerror(status));
+                return EXIT_FAILURE;
             } else {
                 printf("[Thread %zu] Joined successfully.\n", i + 1);
             }
