@@ -34,12 +34,13 @@ int main(int argc, char **argv)
     printf("===== MULTI-THREADED DOCUMENT ANALYZER =====\nSearch keyword: %s\nNumber of input files: %zu\n", keyword, count);
     for (i = 0; i < count; i++) {
         int status;
+        results[i].thread_number = i + 1;
         if (!copy_argument(results[i].input_path, sizeof(results[i].input_path), argv[i + 2]) ||
             !copy_argument(results[i].keyword, sizeof(results[i].keyword), keyword) ||
             !build_report_path(results[i].report_path, sizeof(results[i].report_path), argv[i + 2], i + 1)) {
             snprintf(results[i].error_message, sizeof(results[i].error_message), "Input path or keyword is too long");
             results[i].success = false;
-            fprintf(stderr, "[File %zu] Invalid or excessively long path.\n", i + 1);
+            fprintf(stderr, "[Thread %zu] ERROR: invalid or excessively long input path.\n", i + 1);
             continue;
         }
         printf("[Thread %zu] Creating worker for %s\n", i + 1, results[i].input_path);
@@ -60,6 +61,10 @@ int main(int argc, char **argv)
             if (status != 0) {
                 snprintf(results[i].error_message, sizeof(results[i].error_message), "pthread_join failed: %s", strerror(status));
                 results[i].success = false;
+                fprintf(stderr, "[Thread %zu] ERROR: join failed: %s\n", i + 1, strerror(status));
+                (void)write_document_report(&results[i]);
+            } else {
+                printf("[Thread %zu] Joined successfully.\n", i + 1);
             }
         }
     }

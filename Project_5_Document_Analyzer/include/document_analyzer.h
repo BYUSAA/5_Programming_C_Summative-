@@ -6,6 +6,7 @@
 #define PATH_MAX_LEN 512
 
 typedef struct {
+    size_t thread_number;
     char input_path[PATH_MAX_LEN];
     char keyword[KEYWORD_MAX];
     char report_path[PATH_MAX_LEN];

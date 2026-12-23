@@ -5,7 +5,8 @@ int write_document_report(const DocumentResult *result)
     FILE *output = fopen(result->report_path, "w");
     size_t index;
     if (!output) return -1;
-    fprintf(output, "DOCUMENT SEARCH REPORT\nInput file: %s\nSearch keyword: %s\n", result->input_path, result->keyword);
+    fprintf(output, "DOCUMENT SEARCH REPORT\nWorker thread: %zu\nInput file: %s\nSearch keyword: %s\n",
+            result->thread_number, result->input_path, result->keyword);
     fprintf(output, "Total lines processed: %zu\nKeyword occurrences: %zu\nLines containing keyword: %zu\n",
             result->lines_processed, result->occurrences, result->matching_lines);
     fprintf(output, "Matching line numbers: ");

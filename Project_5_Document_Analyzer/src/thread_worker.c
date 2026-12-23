@@ -13,11 +13,13 @@ void *process_document_thread(void *argument)
     char *line = NULL;
     size_t capacity = 0;
     ssize_t length;
-    printf("[Worker] Processing %s\n", result->input_path);
+    printf("[Thread %zu] Processing %s\n", result->thread_number, result->input_path);
     if (!input) {
         snprintf(result->error_message, sizeof(result->error_message), "Cannot open input file");
         result->success = false;
-        (void)write_document_report(result);
+        if (write_document_report(result) != 0)
+            fprintf(stderr, "[Thread %zu] ERROR: input open failed and failure report could not be written.\n", result->thread_number);
+        fprintf(stderr, "[Thread %zu] ERROR: cannot open %s\n", result->thread_number, result->input_path);
         return result;
     }
     while ((length = getline(&line, &capacity, input)) != -1) {
@@ -62,6 +64,13 @@ void *process_document_thread(void *argument)
         snprintf(result->error_message, sizeof(result->error_message), "Could not write report file");
         result->success = false;
     }
-    printf("[Worker] Finished %s (%zu occurrence(s))\n", result->input_path, result->occurrences);
+    if (result->success) {
+        printf("[Thread %zu] Successfully processed %s (%zu line(s), %zu occurrence(s), %zu matching line(s)).\n",
+               result->thread_number, result->input_path, result->lines_processed,
+               result->occurrences, result->matching_lines);
+    } else {
+        fprintf(stderr, "[Thread %zu] ERROR: %s (%s)\n", result->thread_number,
+                result->input_path, result->error_message);
+    }
     return result;
 }
