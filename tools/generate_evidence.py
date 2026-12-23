@@ -622,21 +622,25 @@ def main() -> int:
         # Use the actual reports written by the worker threads as additional evidence.
         report_files = sorted((p5_dir / "reports" / "generated").glob("*_report.txt"))
         if report_files:
-            report_text = "\n\n".join(path.read_text(encoding="utf-8") for path in report_files[:3])
-            report_focus = focus_output(report_text, [
-                r"^DOCUMENT SEARCH REPORT$",
-                r"^Worker thread:",
-                r"^Input file:",
-                r"^Search keyword:",
-                r"^Total lines processed:",
-                r"^Keyword occurrences:",
-                r"^Lines containing keyword:",
-                r"^Matching line numbers:",
-                r"^Processing status:",
-            ], limit=27)
+            report_summaries = ["PER-FILE DOCUMENT SEARCH REPORTS", "Keyword: IoT"]
+            for report_path in report_files[:3]:
+                fields = {}
+                for line in report_path.read_text(encoding="utf-8").splitlines():
+                    if ": " in line:
+                        key, value = line.split(": ", 1)
+                        fields[key] = value
+                report_summaries.append(
+                    f"Thread {fields.get('Worker thread', '?')} | "
+                    f"{pathlib.Path(fields.get('Input file', report_path.name)).name} | "
+                    f"{fields.get('Total lines processed', '?')} lines | "
+                    f"{fields.get('Keyword occurrences', '?')} occurrences | "
+                    f"{fields.get('Lines containing keyword', '?')} matching lines | "
+                    f"Line(s): {fields.get('Matching line numbers', 'None')} | "
+                    f"{fields.get('Processing status', 'UNKNOWN')}"
+                )
             report_image = SCREENSHOTS / "project5_generated_per_file_reports.png"
-            render_terminal("Document Analyzer - Per-file worker reports", report_focus, report_image,
-                            "Actual individual reports written by all three worker threads in this CI run.")
+            render_terminal("Document Analyzer - Per-file worker reports", "\n".join(report_summaries), report_image,
+                            "Summary extracted from the actual three report files written by worker threads.")
             generated.append(report_image)
 
         # Use a curated subset as a silent narrated-by-text preview (not a student's presentation).
