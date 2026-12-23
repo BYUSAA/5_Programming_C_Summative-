@@ -41,17 +41,27 @@ int main(void)
         case 9: search_students(&database); break;
         case 10: sort_students_interactive(&database); break;
         case 11: analytics_display_report(&database); break;
-        case 12: (void)storage_save(&database, path); break;
+        case 12:
+            if (!storage_save(&database, path))
+                fprintf(stderr, "Save failed. The previous database was preserved.\n");
+            break;
         case 13: if (!storage_load(&database, path)) printf("Reload failed; current in-memory data was retained.\n"); break;
-        case 0:
-            (void)storage_save(&database, path);
+        case 0: {
+            bool saved = storage_save(&database, path);
             database_free(&database);
+            if (!saved) {
+                fprintf(stderr, "Exit completed, but the latest changes were not saved.\n");
+                return EXIT_FAILURE;
+            }
             puts("Goodbye.");
-            return 0;
+            return EXIT_SUCCESS;
+        }
         default: puts("Invalid menu selection."); break;
         }
     }
-    (void)storage_save(&database, path);
-    database_free(&database);
-    return 0;
+    {
+        bool saved = storage_save(&database, path);
+        database_free(&database);
+        return saved ? EXIT_SUCCESS : EXIT_FAILURE;
+    }
 }

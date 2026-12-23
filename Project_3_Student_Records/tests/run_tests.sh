@@ -21,10 +21,20 @@ grep -q 'Overall weighted average: 95.00%' "$OUT"
 grep -q 'Registered students: 2' "$OUT"
 grep -q 'Total registered courses: 2' "$OUT"
 grep -q 'Highest average: Ada Byron' "$OUT"
+grep -q 'Report saved to ' "$OUT" || { echo 'Academic report was not saved successfully.' >&2; exit 1; }
+[[ -s "$TMP/academic-report.txt" ]] || { echo 'Academic report file is empty.' >&2; exit 1; }
 grep -q 'Lowest average: Grace Hopper' "$OUT"
 grep -q 'Student 1002 deleted' "$OUT"
 grep -q '^S|1001|Ada|Byron|Computer Science|3|1$' "$DB"
 ! grep -q '^S|1002|' "$DB"
+
+# A failed report publication must preserve an existing destination directory and marker.
+mkdir "$TMP/protected-report"
+printf 'preserve-report\n' > "$TMP/protected-report/marker.txt"
+printf '11\n0\n' | STUDENT_DB_PATH="$DB" STUDENT_REPORT_PATH="$TMP/protected-report" "$BIN" >"$TMP/report-failure.txt" 2>&1 || true
+grep -q 'Academic report could not be saved' "$TMP/report-failure.txt" || { echo 'Report publication failure was not reported.' >&2; exit 1; }
+grep -q 'preserve-report' "$TMP/protected-report/marker.txt" || { echo 'Failed report damaged its destination.' >&2; exit 1; }
+[[ -z "$(find "$TMP" -maxdepth 1 -name 'protected-report.tmp.*' -type f -print -quit)" ]] || { echo 'Academic report temporary file was not cleaned up.' >&2; exit 1; }
 
 # Reload persisted data and confirm updated student/course marks survive.
 printf '2\n3\n1001\n8\n1001\n0\n' | STUDENT_DB_PATH="$DB" "$BIN" >"$TMP/reload.txt"

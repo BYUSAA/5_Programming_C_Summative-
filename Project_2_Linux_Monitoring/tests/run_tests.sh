@@ -25,8 +25,11 @@ bash -n "$PROJECT/scripts/system_monitor.sh"
 for file in "$PROJECT"/lib/*.sh; do bash -n "$file"; done
 pass 'Bash syntax for application and libraries'
 
-is_number_between 80 0 100 && ! is_number_between 101 0 100 && ! is_number_between abc 0 100 || fail 'threshold validation'
-pass 'threshold validation bounds and nonnumeric input'
+is_number_between 80 0 100 && is_number_between 08 0 100 && is_number_between 0008 0 100 &&
+    ! is_number_between 101 0 100 && ! is_number_between abc 0 100 &&
+    ! is_number_between 999999999999999999999 0 100 || fail 'threshold validation'
+[[ "$(printf '08\n' | read_threshold TEST 80)" == "8" ]] || fail 'leading-zero decimal threshold normalization'
+pass 'threshold validation, decimal leading-zero handling and overflow rejection'
 
 log_event 'test event'
 grep -q 'test event' "$MONITOR_LOG_FILE" || fail 'activity logger writes events'
@@ -69,6 +72,9 @@ selected_result="$(printf '%s\n' "$selected_dir" | read_report_directory "$TMP/d
 generate_health_report "$selected_result" > "$TMP/selected-report.txt"
 grep -q 'Report generated:' "$TMP/selected-report.txt" || fail 'report from user-selected directory'
 [[ -n "$(find "$selected_dir" -maxdepth 1 -name 'system_health_*.txt' -print -quit)" ]] || fail 'selected report file exists'
+generate_health_report "$selected_dir" > "$TMP/selected-report-second.txt"
+selected_report_count="$(find "$selected_dir" -maxdepth 1 -name 'system_health_*.txt' -type f | wc -l)"
+(( selected_report_count == 2 )) || fail 'same-second report generation must not overwrite the first report'
 
 # Verify that process termination blocks PID 1 before any signal is sent.
 if (( EUID == 0 )); then
