@@ -39,7 +39,7 @@ For each valid input, the main thread initializes one `DocumentResult`, creates 
 
 ## Search behavior
 
-Matching is case-insensitive for ASCII text. Occurrences are non-overlapping. A line is counted once in matching-lines even if the keyword occurs several times on that line. Line numbers are 1-based.
+Matching is case-insensitive for ASCII text. Occurrences are non-overlapping. A line is counted once in matching-lines even if the keyword occurs several times on that line. Line numbers are 1-based. The search function treats null line/keyword pointers and empty keywords as zero matches. Before publication, each report's matching line numbers are checked to be non-zero, ascending and within the processed line count.
 
 ## Reports
 

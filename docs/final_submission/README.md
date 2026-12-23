@@ -1,6 +1,6 @@
 # Final submission materials
 
-This directory contains the editable technical report and its PDF export. The report summarizes the five implementations, programming concepts, automated verification, evidence provenance and outstanding manual requirements.
+This directory contains the editable technical report and its PDF export. The report summarizes the five implementations, programming concepts, automated verification, evidence provenance and outstanding manual requirements. The DOCX/PDF are a dated verification snapshot; their run number and source/evidence commit references are recorded in the report and `docs/test_results.md`.
 
 Before uploading:
 1. Open the DOCX and verify your name/ID and course details.

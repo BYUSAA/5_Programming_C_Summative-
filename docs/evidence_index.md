@@ -18,7 +18,7 @@ These images are rendered from actual program output captured by pseudo-terminal
 | `project2_process_search.png` | Actual process listing/search |
 | `project2_safe_process_termination.png` | Confirmed SIGTERM against a disposable CI `sleep` process |
 | `project2_system_log_inspection.png` | Log viewer using a controlled readable test log |
-| `project2_user_selected_health_report.png` | Health report generated to a selected test folder |
+| `project2_user_selected_health_report.png` | Actual generated report read back from the selected directory, showing SYSTEM, CPU, MEMORY and DISK sections |
 | `project2_activity_log.png` | Timestamped activity log |
 | `project3_student_records_workflow.png` | Student CRUD, course, search/sort and academic workflow using fictional records |
 | `project3_academic_report.png` | Actual generated academic report file |
@@ -28,7 +28,7 @@ These images are rendered from actual program output captured by pseudo-terminal
 | `project5_generated_per_file_reports.png` | Summary extracted from the three actual reports written by worker threads |
 | `99_preview_closing_card.png` | Closing card for the silent preview |
 
-Every terminal frame includes a visible `CI RENDER - NOT A PERSONAL WINDOWS SCREENSHOT` marker. The Project 1 image includes a visible mockup disclaimer.
+Every terminal frame includes a visible `CI RENDER - NOT A PERSONAL WINDOWS SCREENSHOT` marker. The Project 1 image includes a visible mockup disclaimer. The Project 2 CPU panel shows the measured percentage and top processes; memory shows totals/used/available; disk shows mounted filesystems; process termination shows confirmed SIGTERM to a disposable CI `sleep` process.
 
 ## B. Personal Windows Surface / Ubuntu WSL screenshots - still required
 

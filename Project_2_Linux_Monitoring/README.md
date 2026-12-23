@@ -70,11 +70,15 @@ Environment overrides:
 - `SYSTEM_LOG_FILE`: optional readable log file for the log-inspection feature.
 - `SYSTEM_LOG_LINES`: number of log lines to display (1-500).
 
-## 5. Safety
+## 5. Measurement and reporting details
+
+The CPU calculation samples `/proc/stat` twice and sums the user-through-steal counters (fields 2-9). Linux `guest` and `guest_nice` are excluded because that time is already included in `user` and `nice`. Threshold input is normalized as decimal, so a leading-zero value such as `08` is treated as eight rather than octal. Health reports use a unique temporary file and atomic rename; two reports created in the same second cannot overwrite one another.
+
+## 6. Safety
 
 The process manager validates numeric PIDs, refuses PID 0, PID 1 and the monitor's own shell/parent shell, refuses to run termination when EUID is root, verifies that the target is owned by the current user, displays the target process, and requires the exact word `YES`. It sends SIGTERM only; it never uses SIGKILL. Use a disposable process such as `sleep 300` for assessment demonstrations.
 
-## 6. Tests and evidence
+## 7. Tests and evidence
 
 Run the integration suite with `bash tests/run_tests.sh`. It checks syntax, thresholds, logging, live system metrics, selected report directories, log inspection, menu operation and process-safety logic. CI tests execute on a Linux runner; capture separate genuine terminal screenshots from your own Windows Surface/Ubuntu WSL session.
 

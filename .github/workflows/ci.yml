@@ -10,6 +10,9 @@ on:
     branches: [main]
     paths-ignore:
       - 'evidence/**'
+      - 'docs/**'
+      - '*.md'
+      - '**/*.md'
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -52,8 +55,6 @@ jobs:
           cp Project_1_Arduino_Occupancy/src/occupancy_monitor.ino \
             "$RUNNER_TEMP/occupancy_monitor/occupancy_monitor.ino"
           arduino-cli compile --fqbn arduino:avr:uno "$RUNNER_TEMP/occupancy_monitor"
-
-
 
   windows-surface-script-validation:
     runs-on: windows-latest

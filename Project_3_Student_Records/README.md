@@ -51,7 +51,7 @@ See [academic calculations](documentation/academic_calculations.md) for formulas
 
 ## 6. Persistent storage
 
-The application writes a complete new database to a unique temporary file in the destination directory, flushes it, synchronizes it, closes it and atomically renames it over the old file. A failed save leaves the previous valid database untouched. Loading occurs into a separate temporary database; malformed or truncated records do not replace the current in-memory data. The main program fails closed if the saved database is corrupt rather than silently replacing it with an empty one.
+The application writes a complete new database to a unique temporary file in the destination directory, flushes it, synchronizes it, closes it and atomically renames it over the old file. A failed save leaves the previous valid database untouched. Loading occurs into a separate temporary database; malformed or truncated records do not replace the current in-memory data. The main program fails closed if the saved database is corrupt rather than silently replacing it with an empty one. Academic reports are also written to a temporary sibling file and atomically renamed only when complete. Set `STUDENT_REPORT_PATH=/path/to/report.txt` to choose the report destination; a failed report write is reported without truncating an existing report.
 
 ## 7. Tests and evidence
 

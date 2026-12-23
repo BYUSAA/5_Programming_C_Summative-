@@ -14,6 +14,8 @@ A five-part individual programming assessment for Byusa M Martin De Poles (Stude
 - [Presentation checklist](docs/presentation/demonstration_checklist.md)
 - [Technical viva questions and concept explanations](docs/presentation/technical_questions.md)
 - [Final submission checklist](docs/final_submission/submission_checklist.md)
+- [Automated verification record](docs/test_results.md)
+- [Evidence provenance index](docs/evidence_index.md)
 
 ## Projects
 

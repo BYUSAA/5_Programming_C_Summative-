@@ -42,6 +42,7 @@ The default database is `data/runtime/transactions.db` relative to the Project 4
 - Average transaction = revenue / transaction count (zero-safe).
 - Highest/lowest transaction and total units sold are supported.
 - Product revenue comparison is case-insensitive.
+- Product text rejects pipe delimiters and carriage-return/newline characters so text fields cannot inject extra database rows.
 - IDs and quantities must be positive.
 - Unit price is finite and non-negative.
 - Date must be a valid calendar date in `YYYY-MM-DD` form.
@@ -57,7 +58,7 @@ See the implementation notes under `documentation/`.
 
 ## 6. Reports and persistence
 
-Reports are created in `reports/generated/` with a unique timestamp plus a random suffix. Multiple reports created within the same second do not overwrite one another. Database saves use a temporary sibling file and atomic rename, so a failed save preserves the previous database. Malformed input data fails closed.
+Reports are created in `reports/generated/` with a unique timestamp plus a random suffix. Multiple reports created within the same second do not overwrite one another. Database saves use a temporary sibling file and atomic rename, so a failed save preserves the previous database. Malformed input data fails closed. The application reports a final save failure with a non-zero exit status rather than silently returning success.
 
 ## 7. Tests and evidence
 
