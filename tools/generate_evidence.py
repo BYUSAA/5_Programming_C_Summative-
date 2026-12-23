@@ -549,9 +549,8 @@ def main() -> int:
             r"Marks updated",
             r"Students sorted",
             r"Ada Byron",
-            r"1001\\s+\\|\\s+Ada Byron",
-        ],
-        ])
+            r"1001\s+\|\s+Ada Byron",
+        ], limit=25)
         p3_image = SCREENSHOTS / "project3_student_records_workflow.png"
         render_terminal("Student Records - Actual CRUD and course workflow", p3_workflow, p3_image,
                         "Actual C application output using fictional students in an isolated CI database.")
@@ -586,7 +585,7 @@ def main() -> int:
             r"Callback operations",
             r"Matching transactions",
             r"Callback matched",
-            r"Notebook\\s+\\|\\s+3 units",
+            r"Notebook\s+\|\s+3 units",
             r"Ergonomic Mouse",
             r"Transactions sorted using",
             r"Report saved to",
