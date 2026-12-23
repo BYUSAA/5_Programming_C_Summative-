@@ -1,5 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 #include "storage.h"
+#include "validation.h"
 #include <errno.h>
 #include <stdio.h>
 #include <stdint.h>
