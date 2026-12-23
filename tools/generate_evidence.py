@@ -113,7 +113,9 @@ def capture_command(
         os.close(master)
 
     output = captured.decode("utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
-    output = re.sub(r"\x1b(?:[@-Z\\-_]|\\[[0-?]*[ -/]*[@-~])", "", output)
+    output = re.sub(r"\x1B\[[0-?]*[ -/]*[@-~]", "", output)
+    output = re.sub(r"\x1B[@-_]", "", output)
+    output = re.sub(r"[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]", "", output)
     if return_code != 0:
         raise RuntimeError(
             f"Command failed ({return_code}): {' '.join(command)}\n{output[-4000:]}"
@@ -148,7 +150,7 @@ def load_ui_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | Imag
 
 
 def render_terminal(title: str, output: str, target: pathlib.Path, subtitle: str) -> None:
-    """Render real CI stdout inside a clearly-labelled Windows 11-style desktop frame."""
+    """Render genuine CI stdout in a clearly-labelled Windows Terminal-style preview."""
     image = Image.new("RGB", (WIDTH, HEIGHT), (12, 31, 57))
     draw = ImageDraw.Draw(image)
     ui = load_ui_font(17)
@@ -161,8 +163,8 @@ def render_terminal(title: str, output: str, target: pathlib.Path, subtitle: str
     draw.ellipse((720, -400, 1740, 680), fill=(18, 53, 96))
     draw.ellipse((930, 400, 1830, 1280), fill=(24, 74, 123))
     draw.rectangle((0, 0, WIDTH, 48), fill=(7, 17, 32))
-    draw.text((26, 13), "Windows 11 desktop preview", font=ui, fill=(214, 228, 245))
-    draw.text((WIDTH - 390, 13), "Surface-style layout  •  1600 × 900", font=tiny, fill=(160, 185, 214))
+    draw.text((26, 13), "Windows 11-style render  •  CI execution evidence", font=ui, fill=(214, 228, 245))
+    draw.text((WIDTH - 430, 13), "Rendered frame  •  1600 × 900", font=tiny, fill=(160, 185, 214))
 
     # Windows Terminal application frame.
     left, top, right, bottom = 70, 76, WIDTH - 70, 805
@@ -170,7 +172,7 @@ def render_terminal(title: str, output: str, target: pathlib.Path, subtitle: str
     draw.rounded_rectangle((left, top, right, top + 66), radius=16, fill=(34, 41, 53))
     draw.rectangle((left, top + 44, right, top + 66), fill=(34, 41, 53))
     draw.rounded_rectangle((left + 18, top + 9, left + 320, top + 52), radius=9, fill=(20, 26, 36))
-    draw.text((left + 34, top + 20), "Ubuntu (WSL)  ▾", font=ui_bold, fill=(239, 244, 250))
+    draw.text((left + 34, top + 20), "Ubuntu (GitHub Actions)  ▾", font=ui_bold, fill=(239, 244, 250))
     draw.text((left + 345, top + 19), "+", font=ui_bold, fill=(214, 226, 241))
     draw.text((left + 390, top + 20), "⌄", font=ui, fill=(169, 187, 210))
     draw.text((left + 520, top + 20), "Windows Terminal  |  " + title[:54], font=tiny, fill=(185, 201, 222))
@@ -185,7 +187,7 @@ def render_terminal(title: str, output: str, target: pathlib.Path, subtitle: str
     canvas_top = top + 67
     draw.rectangle((left + 2, canvas_top, right - 2, bottom - 48), fill=(12, 16, 23))
     draw.text((left + 28, canvas_top + 18),
-              "byusa@surface:~/5_Programming_C_Summative  $  application output",
+              "GitHub Actions  /  Ubuntu hosted runner  /  captured program output",
               font=load_font(14, True), fill=(106, 194, 255))
     draw.text((left + 28, canvas_top + 36), subtitle[:145], font=tiny, fill=(137, 166, 199))
 
@@ -217,8 +219,8 @@ def render_terminal(title: str, output: str, target: pathlib.Path, subtitle: str
 
     status_top = bottom - 48
     draw.rectangle((left + 2, status_top, right - 2, bottom - 2), fill=(30, 45, 63))
-    draw.text((left + 22, status_top + 14), "Ubuntu on WSL  •  Windows Terminal style preview", font=tiny, fill=(184, 208, 234))
-    draw.text((right - 565, status_top + 14), "Real program output captured by CI", font=tiny, fill=(255, 211, 143))
+    draw.text((left + 22, status_top + 14), "Ubuntu hosted runner  •  Windows Terminal-style composition", font=tiny, fill=(184, 208, 234))
+    draw.text((right - 565, status_top + 14), "Actual application output  •  rendered preview", font=tiny, fill=(255, 211, 143))
 
     # Windows 11 centered taskbar.
     task_top = 835
@@ -260,14 +262,14 @@ def render_wokwi_reference(target: pathlib.Path) -> None:
     draw.ellipse((38, 14, 50, 26), fill=(240, 190, 86))
     draw.ellipse((58, 14, 70, 26), fill=(89, 190, 125))
     draw.rounded_rectangle((100, 8, 630, 34), radius=12, fill=(48, 60, 76))
-    draw.text((118, 13), "tinkercad.com/things/occupancy-monitor", font=tiny, fill=(218, 229, 241))
+    draw.text((118, 13), "circuit-reference.local / occupancy-monitor", font=tiny, fill=(218, 229, 241))
     draw.rectangle((0, 42, WIDTH, 100), fill=(255, 255, 255))
-    draw.text((24, 59), "TINKERCAD", font=title_font, fill=(31, 105, 180))
-    draw.text((205, 64), "Circuits  /  Smart Occupancy Monitoring", font=ui_bold, fill=(40, 54, 70))
+    draw.text((24, 59), "CIRCUIT DESIGN", font=title_font, fill=(31, 105, 180))
+    draw.text((250, 64), "Arduino Uno  /  Smart Occupancy Monitoring", font=ui_bold, fill=(40, 54, 70))
     draw.rounded_rectangle((1080, 55, 1200, 87), radius=8, fill=(232, 244, 255), outline=(74, 143, 207), width=1)
-    draw.text((1100, 63), "Circuits", font=ui_bold, fill=(31, 105, 180))
-    draw.text((1220, 64), "Schematic", font=ui, fill=(84, 99, 117))
-    draw.text((1375, 64), "Code", font=ui_bold, fill=(44, 67, 91))
+    draw.text((1092, 63), "Reference", font=ui_bold, fill=(31, 105, 180))
+    draw.text((1220, 64), "Pin map", font=ui, fill=(84, 99, 117))
+    draw.text((1375, 64), "Sketch", font=ui_bold, fill=(44, 67, 91))
 
     # Work area with subtle circuit-grid points.
     canvas_right = 1295
@@ -393,7 +395,7 @@ def render_title_card(title: str, body: list[str], target: pathlib.Path, closing
     draw.ellipse((850, -420, 1830, 680), fill=(21, 66, 116))
     draw.ellipse((920, 430, 1810, 1280), fill=(24, 83, 132))
     draw.rectangle((0, 0, WIDTH, 48), fill=(7, 17, 32))
-    draw.text((28, 14), "Windows 11 Surface • Programming C Summative", font=ui, fill=(221, 232, 246))
+    draw.text((28, 14), "Windows 11-style preview • Programming C Summative", font=ui, fill=(221, 232, 246))
     draw.text((WIDTH - 255, 15), "1600 × 900 preview", font=small, fill=(159, 181, 207))
 
     draw.rounded_rectangle((110, 120, WIDTH - 110, 775), radius=28,
@@ -409,12 +411,12 @@ def render_title_card(title: str, body: list[str], target: pathlib.Path, closing
         y += 72
 
     if not closing:
-        draw.text((160, 690), "Byusa M Martin De Poles  •  Student ID 811201785", font=ui, fill=(175, 198, 224))
+        draw.text((160, 690), "Five-project implementation • reproducible CI program output", font=ui, fill=(175, 198, 224))
     else:
         draw.text((160, 690), "Use real Tinkercad and Surface captures for the assessed submission.", font=ui, fill=(175, 198, 224))
 
-    draw.rounded_rectangle((160, 720, 950, 755), radius=8, fill=(83, 53, 27), outline=(205, 154, 88), width=1)
-    draw.text((178, 730), "AUTOMATED SILENT PREVIEW  •  NOT THE STUDENT PRESENTATION",
+    draw.rounded_rectangle((160, 720, 1080, 755), radius=8, fill=(83, 53, 27), outline=(205, 154, 88), width=1)
+    draw.text((178, 730), "AUTOMATED SILENT PREVIEW  •  NOT A PERSONAL DEVICE CAPTURE",
               font=small, fill=(255, 225, 183))
     draw.rectangle((0, 826, WIDTH, HEIGHT), fill=(30, 42, 58))
     draw.rounded_rectangle((540, 840, 1060, 888), radius=15, fill=(47, 61, 79), outline=(85, 102, 126), width=1)
@@ -731,7 +733,7 @@ def main() -> int:
         "",
         f"Generated screenshots: {len(generated)}",
         "",
-        "Video: `demo video/automated_demo_preview.mp4` — short silent project walkthrough preview. It does not replace the required individual live demonstration or recording.",
+        "Video: `demo video/automated_demo_preview.mp4` — short silent CI-generated project preview. It is not a personal screen recording and does not replace the required narrated 10–15-minute individual demonstration.",
         "",
     ]
     (EVIDENCE / "README.md").write_text("\n".join(manifest), encoding="utf-8")
