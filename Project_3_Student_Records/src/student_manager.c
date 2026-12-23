@@ -182,20 +182,55 @@ void student_update_interactive(StudentDatabase *database)
     printf("Student updated successfully.\n");
 }
 
+bool database_remove_by_id(StudentDatabase *database, int id)
+{
+    Student *resized;
+    size_t index, next_index;
+
+    if (database == NULL || id <= 0)
+        return false;
+
+    for (index = 0; index < database->count; index++) {
+        if (database->students[index].id != id)
+            continue;
+
+        free(database->students[index].courses);
+        for (next_index = index + 1; next_index < database->count; next_index++)
+            database->students[next_index - 1] = database->students[next_index];
+
+        database->count--;
+        memset(&database->students[database->count], 0, sizeof(Student));
+
+        if (database->count == 0) {
+            free(database->students);
+            database->students = NULL;
+            database->capacity = 0;
+        } else if (database->count < database->capacity) {
+            /*
+             * Shrink storage after deletion. If realloc fails, the deletion is
+             * still successful and the existing allocation remains valid.
+             */
+            resized = realloc(database->students,
+                              database->count * sizeof(Student));
+            if (resized != NULL) {
+                database->students = resized;
+                database->capacity = database->count;
+            }
+        }
+        return true;
+    }
+    return false;
+}
+
 void student_delete_interactive(StudentDatabase *database)
 {
     int id;
-    size_t index, course_index;
-    if (!input_read_int("Student ID to delete: ", &id)) return;
-    for (index = 0; index < database->count; index++) {
-        if (database->students[index].id == id) {
-            free(database->students[index].courses);
-            for (course_index = index + 1; course_index < database->count; course_index++)
-                database->students[course_index - 1] = database->students[course_index];
-            database->count--;
-            printf("Student %d deleted.\n", id);
-            return;
-        }
+
+    if (!input_read_int("Student ID to delete: ", &id))
+        return;
+    if (database_remove_by_id(database, id)) {
+        printf("Student %d deleted.\\n", id);
+        return;
     }
-    printf("Student ID %d was not found.\n", id);
+    printf("Student ID %d was not found.\\n", id);
 }

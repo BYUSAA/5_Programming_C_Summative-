@@ -1,4 +1,5 @@
 #include "student.h"
+#include "student_manager.h"
 #include "validation.h"
 #include <assert.h>
 #include <math.h>
@@ -40,6 +41,13 @@ int main(void)
     assert(database.count == 13);
     assert(database.capacity >= database.count);
     assert(database_find_by_id(&database, 1001)->course_count == 1);
+
+    /* Removing a student must release nested courses and compact the array. */
+    assert(database_remove_by_id(&database, 2000));
+    assert(database.count == 12);
+    assert(database_find_by_id(&database, 2000) == NULL);
+    assert(database.capacity >= database.count);
+    assert(!database_remove_by_id(&database, 999999));
     assert(!validation_marks(101.0, 100.0));
     assert(!validation_marks(1.0, 0.0));
     assert(!validation_marks(NAN, 100.0));
