@@ -42,6 +42,17 @@ grep -q 'CS101 - Introduction to Programming' "$TMP/sample-load.txt"
 printf '1\n1001\nOther\nPerson\nComputing\n1\n0\n' | STUDENT_DB_PATH="$DB" "$BIN" >"$TMP/duplicate.txt"
 grep -q 'Registration rejected' "$TMP/duplicate.txt"
 
+# Corrupted input must fail closed and preserve the original database byte-for-byte.
+printf 'S|1001|Ada|Byron|Computer Science|3|1\nC|CS101|Incomplete' > "$TMP/truncated.db"
+before_hash="$(sha256sum "$TMP/truncated.db" | awk '{print $1}')"
+if printf '0\n' | STUDENT_DB_PATH="$TMP/truncated.db" "$BIN" >"$TMP/truncated-load.txt" 2>&1; then
+    echo 'Corrupted student database should not start silently.' >&2
+    exit 1
+fi
+after_hash="$(sha256sum "$TMP/truncated.db" | awk '{print $1}')"
+[[ "$before_hash" == "$after_hash" ]] || { echo 'Corrupted student database was overwritten.' >&2; exit 1; }
+grep -q 'original file was left untouched' "$TMP/truncated-load.txt" || { echo 'Safe student load failure was not explained.' >&2; exit 1; }
+
 # Delete the remaining record and verify the persisted database is empty.
 printf '5\n1001\n0\n' | STUDENT_DB_PATH="$DB" "$BIN" >"$TMP/delete.txt"
 grep -q 'Student 1001 deleted' "$TMP/delete.txt"

@@ -19,7 +19,8 @@ grep -q 'Callback matched 1 transaction' "$OUT"
 grep -q 'Transactions sorted using the selected comparator callback' "$OUT"
 grep -q 'Revenue for Notebook: 37.50' "$OUT"
 grep -q 'Report saved to reports/generated/sales_report_' "$OUT"
-[[ -n "$(find "$ROOT/reports/generated" -maxdepth 1 -name 'sales_report_*.txt' -print -quit)" ]] || { echo 'Sales report file was not generated.' >&2; exit 1; }
+report_count="$(find "$ROOT/reports/generated" -maxdepth 1 -name 'sales_report_*.txt' -type f | wc -l)"
+(( report_count >= 2 )) || { echo "Expected two unique sales report files, found $report_count." >&2; exit 1; }
 grep -q 'Transaction 502 deleted' "$OUT"
 grep -q '^T|501|Notebook|3|12.5|37.5|2026-12-18$' "$DB"
 ! grep -q '^T|502|' "$DB"
@@ -34,6 +35,17 @@ cp "$ROOT/data/sample/transactions.txt" "$TMP/sample-transactions.db"
 printf '2\n0\n' | SALES_DB_PATH="$TMP/sample-transactions.db" "$BIN" >"$TMP/sample-load.txt"
 grep -q 'Loaded 2 transaction(s)' "$TMP/sample-load.txt"
 grep -q 'Notebook' "$TMP/sample-load.txt"
+
+# Corrupted input must fail closed and preserve the original sales database byte-for-byte.
+printf 'T|501|Incomplete' > "$TMP/truncated.db"
+before_hash="$(sha256sum "$TMP/truncated.db" | awk '{print $1}')"
+if printf '0\n' | SALES_DB_PATH="$TMP/truncated.db" "$BIN" >"$TMP/truncated-load.txt" 2>&1; then
+    echo 'Corrupted sales database should not start silently.' >&2
+    exit 1
+fi
+after_hash="$(sha256sum "$TMP/truncated.db" | awk '{print $1}')"
+[[ "$before_hash" == "$after_hash" ]] || { echo 'Corrupted sales database was overwritten.' >&2; exit 1; }
+grep -q 'original file was left untouched' "$TMP/truncated-load.txt" || { echo 'Safe sales load failure was not explained.' >&2; exit 1; }
 
 # Duplicate transaction ID must be rejected.
 printf '1\n501\nDuplicate\n1\n1\n2026-12-18\n0\n' | SALES_DB_PATH="$DB" "$BIN" >"$TMP/duplicate.txt"
