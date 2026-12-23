@@ -17,7 +17,9 @@ grep -q 'Average transaction value: 33.75' "$OUT"
 grep -q 'Callback matched 2 transaction' "$OUT"
 grep -q 'Callback matched 1 transaction' "$OUT"
 grep -q 'Transactions sorted using the selected comparator callback' "$OUT"
-grep -q 'Revenue for Notebook: 37.50' "$OUT"\ngrep -q 'Report saved to reports/generated/sales_report_' "$OUT"\n[[ -n "$(find reports/generated -maxdepth 1 -name 'sales_report_*.txt' -print -quit)" ]] || { echo 'Sales report file was not generated.' >&2; exit 1; }
+grep -q 'Revenue for Notebook: 37.50' "$OUT"
+grep -q 'Report saved to reports/generated/sales_report_' "$OUT"
+[[ -n "$(find "$ROOT/reports/generated" -maxdepth 1 -name 'sales_report_*.txt' -print -quit)" ]] || { echo 'Sales report file was not generated.' >&2; exit 1; }
 grep -q 'Transaction 502 deleted' "$OUT"
 grep -q '^T|501|Notebook|3|12.5|37.5|2026-12-18$' "$DB"
 ! grep -q '^T|502|' "$DB"

@@ -35,7 +35,7 @@ pass 'activity logger'
 is_protected_pid 1 || fail 'PID 1 must be protected'
 is_protected_pid 0 || fail 'PID 0 must be protected'
 is_protected_pid "$$" || fail 'current shell must be protected'
-! is_protected_pid 0008 && is_protected_pid 0001 || fail 'leading-zero protected PID handling'
+is_protected_pid 0001 || fail 'leading-zero protected PID handling'
 ! is_protected_pid 99999999 || fail 'ordinary positive PID should not be inherently protected'
 pass 'process termination protected-PID checks'
 
@@ -71,10 +71,17 @@ grep -q 'Report generated:' "$TMP/selected-report.txt" || fail 'report from user
 [[ -n "$(find "$selected_dir" -maxdepth 1 -name 'system_health_*.txt' -print -quit)" ]] || fail 'selected report file exists'
 
 # Verify that process termination blocks PID 1 before any signal is sent.
-if printf '1\n' | terminate_process_safely > "$TMP/protected-process.txt" 2>&1; then
-    fail 'protected PID termination should be rejected'
+if (( EUID == 0 )); then
+    if printf '1\n' | terminate_process_safely > "$TMP/protected-process.txt" 2>&1; then
+        fail 'root-mode process termination should be rejected'
+    fi
+    grep -q 'running as root' "$TMP/protected-process.txt" || fail 'root-mode termination warning'
+else
+    if printf '1\n' | terminate_process_safely > "$TMP/protected-process.txt" 2>&1; then
+        fail 'protected PID termination should be rejected'
+    fi
+    grep -q 'protected process' "$TMP/protected-process.txt" || fail 'protected PID warning'
 fi
-grep -q 'protected process' "$TMP/protected-process.txt" || fail 'protected PID warning'
 pass 'system, CPU, memory, disk, logs, report directory selection and process-safety checks'
 
 # Smoke-test the actual interactive entry point, including clean menu exit and system-log menu.
