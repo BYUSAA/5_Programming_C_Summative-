@@ -50,4 +50,12 @@ grep -q 'original file was left untouched' "$TMP/truncated-load.txt" || { echo '
 # Duplicate transaction ID must be rejected.
 printf '1\n501\nDuplicate\n1\n1\n2026-12-18\n0\n' | SALES_DB_PATH="$DB" "$BIN" >"$TMP/duplicate.txt"
 grep -q 'Transaction rejected' "$TMP/duplicate.txt"
+# When the database destination parent is unavailable, startup may use an empty
+# database but final persistence must fail and return a non-zero status.
+if printf '0\n' | SALES_DB_PATH="$TMP/missing-parent/transactions.db" "$BIN" >"$TMP/save-failure.txt" 2>&1; then
+  echo 'Expected final save failure to return non-zero.' >&2
+  exit 1
+fi
+grep -q 'latest transactions were not saved' "$TMP/save-failure.txt" || { echo 'Final save failure was not explained.' >&2; exit 1; }
+
 printf 'Sales Management CRUD, function-pointer dispatch, callbacks, search/sort, reports and persistence tests passed.\n'

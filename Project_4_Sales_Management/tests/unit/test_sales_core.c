@@ -35,6 +35,19 @@ int main(void)
     sort_transactions_with_callback(&database, compare_by_amount_descending);
     assert(database.items[0].id == 10);
     assert(!sales_valid_date("2026-02-30"));
+    assert(sales_find_by_id(NULL, 10) == NULL);
+    assert(!sales_append(NULL, &first));
+    assert(transaction_total(NULL) == 0.0);
+    assert(calculate_total_revenue(NULL, 1) == 0.0);
+    assert(count_transactions(NULL, predicate_amount_above, &threshold) == 0);
+    assert(count_transactions(&database, NULL, &threshold) == 0);
+    sort_transactions_with_callback(NULL, NULL);
+    {
+        Transaction invalid = first;
+        strcpy(invalid.product, "Line\nBreak");
+        invalid.total_amount = transaction_total(&invalid);
+        assert(!sales_valid_transaction(&invalid));
+    }
     assert(sales_valid_date("2024-02-29"));
     {
         Transaction invalid = first;

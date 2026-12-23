@@ -33,9 +33,22 @@ int main(void)
         case 9: generate_sales_report(&database); break;
         case 10: (void)sales_save(&database,path); break;
         case 11: if (!sales_load(&database,path)) puts("Reload failed; current in-memory records retained."); break;
-        case 0: (void)sales_save(&database,path); sales_database_free(&database); puts("Goodbye."); return 0;
+        case 0: {
+            bool saved = sales_save(&database, path);
+            sales_database_free(&database);
+            if (!saved) {
+                fputs("Exit completed, but the latest transactions were not saved.\n", stderr);
+                return EXIT_FAILURE;
+            }
+            puts("Goodbye.");
+            return EXIT_SUCCESS;
+        }
         default: puts("Invalid menu selection."); break;
         }
     }
-    (void)sales_save(&database,path); sales_database_free(&database); return 0;
+    {
+        bool saved = sales_save(&database, path);
+        sales_database_free(&database);
+        return saved ? EXIT_SUCCESS : EXIT_FAILURE;
+    }
 }

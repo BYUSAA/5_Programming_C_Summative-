@@ -1,52 +1,121 @@
 #include "sales_manager.h"
 #include "input.h"
 #include "validation.h"
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdint.h>
-#include <stdbool.h>
-void sales_database_init(SalesDatabase *database) { database->items = NULL; database->count = 0; database->capacity = 0; }
-void sales_database_free(SalesDatabase *database) { if (database) { free(database->items); sales_database_init(database); } }
+
+void sales_database_init(SalesDatabase *database)
+{
+    if (database == NULL)
+        return;
+    database->items = NULL;
+    database->count = 0;
+    database->capacity = 0;
+}
+
+void sales_database_free(SalesDatabase *database)
+{
+    if (database == NULL)
+        return;
+    free(database->items);
+    sales_database_init(database);
+}
+
 Transaction *sales_find_by_id(SalesDatabase *database, int id)
 {
-    size_t i; for (i = 0; i < database->count; i++) if (database->items[i].id == id) return &database->items[i]; return NULL;
+    size_t index;
+
+    if (database == NULL || id <= 0)
+        return NULL;
+
+    for (index = 0; index < database->count; index++) {
+        if (database->items[index].id == id)
+            return &database->items[index];
+    }
+    return NULL;
 }
+
 bool sales_append(SalesDatabase *database, const Transaction *transaction)
 {
-    Transaction *resized; size_t capacity;
-    if (!sales_valid_transaction(transaction) || sales_find_by_id(database, transaction->id)) return false;
+    Transaction *resized;
+    size_t next_capacity;
+
+    if (database == NULL || !sales_valid_transaction(transaction) ||
+        sales_find_by_id(database, transaction->id) != NULL)
+        return false;
+
     if (database->count == database->capacity) {
-        capacity = database->capacity ? database->capacity * 2 : 4;
-        if (capacity < database->capacity || capacity > SIZE_MAX / sizeof(Transaction)) return false;
-        resized = realloc(database->items, capacity * sizeof(Transaction));
-        if (!resized) return false;
-        database->items = resized; database->capacity = capacity;
+        next_capacity = database->capacity == 0 ? 4 : database->capacity * 2;
+        if (next_capacity < database->capacity ||
+            next_capacity > SIZE_MAX / sizeof(Transaction))
+            return false;
+
+        resized = realloc(database->items, next_capacity * sizeof(Transaction));
+        if (resized == NULL)
+            return false;
+
+        database->items = resized;
+        database->capacity = next_capacity;
     }
-    database->items[database->count++] = *transaction; return true;
+
+    database->items[database->count++] = *transaction;
+    return true;
 }
-double transaction_total(const Transaction *transaction) { return transaction->quantity * transaction->unit_price; }
+
+double transaction_total(const Transaction *transaction)
+{
+    if (transaction == NULL)
+        return 0.0;
+    return (double)transaction->quantity * transaction->unit_price;
+}
+
 void add_transaction_interactive(SalesDatabase *database)
 {
     Transaction item = {0};
-    if (!input_read_int("Transaction ID: ", &item.id) || !input_read_text("Product name: ", item.product, sizeof(item.product)) ||
-        !input_read_int("Quantity sold: ", &item.quantity) || !input_read_double("Unit price: ", &item.unit_price) ||
-        !input_read_text("Date (YYYY-MM-DD): ", item.date, sizeof(item.date))) return;
+
+    if (database == NULL ||
+        !input_read_int("Transaction ID: ", &item.id) ||
+        !input_read_text("Product name: ", item.product, sizeof(item.product)) ||
+        !input_read_int("Quantity sold: ", &item.quantity) ||
+        !input_read_double("Unit price: ", &item.unit_price) ||
+        !input_read_text("Date (YYYY-MM-DD): ", item.date, sizeof(item.date)))
+        return;
+
     item.total_amount = transaction_total(&item);
-    if (!sales_valid_transaction(&item)) { printf("Invalid transaction: ID and quantity must be positive; date must be YYYY-MM-DD.\n"); return; }
-    if (!sales_append(database, &item)) { printf("Transaction rejected (duplicate ID or allocation failure).\n"); return; }
+    if (!sales_valid_transaction(&item)) {
+        puts("Invalid transaction: ID and quantity must be positive; price and date must be valid.");
+        return;
+    }
+
+    if (!sales_append(database, &item)) {
+        puts("Transaction rejected (duplicate ID or memory allocation failure).");
+        return;
+    }
+
     printf("Transaction %d added; total %.2f.\n", item.id, item.total_amount);
 }
+
 void display_transactions(const SalesDatabase *database)
 {
-    size_t i;
-    if (!database->count) { puts("No transactions recorded."); return; }
+    size_t index;
+
+    if (database == NULL || database->count == 0) {
+        puts("No transactions recorded.");
+        return;
+    }
+
     puts("ID | Product | Quantity | Unit price | Total | Date");
-    for (i = 0; i < database->count; i++) {
-        const Transaction *t = &database->items[i];
-        printf("%d | %s | %d | %.2f | %.2f | %s\n", t->id, t->product, t->quantity, t->unit_price, t->total_amount, t->date);
+    for (index = 0; index < database->count; index++) {
+        const Transaction *transaction = &database->items[index];
+        printf("%d | %s | %d | %.2f | %.2f | %s\n",
+               transaction->id, transaction->product, transaction->quantity,
+               transaction->unit_price, transaction->total_amount,
+               transaction->date);
     }
 }
+
 void update_transaction_interactive(SalesDatabase *database)
 {
     int id, quantity;
@@ -55,12 +124,15 @@ void update_transaction_interactive(SalesDatabase *database)
     Transaction *transaction;
     Transaction candidate;
 
-    if (!input_read_int("Transaction ID to update: ", &id)) return;
+    if (database == NULL || !input_read_int("Transaction ID to update: ", &id))
+        return;
+
     transaction = sales_find_by_id(database, id);
-    if (!transaction) {
+    if (transaction == NULL) {
         puts("Transaction not found.");
         return;
     }
+
     if (!input_read_text("New product: ", product, sizeof(product)) ||
         !input_read_int("New quantity: ", &quantity) ||
         !input_read_double("New unit price: ", &price) ||
@@ -73,6 +145,7 @@ void update_transaction_interactive(SalesDatabase *database)
         puts("Product or date is too long; no changes made.");
         return;
     }
+
     strcpy(candidate.product, product);
     strcpy(candidate.date, date);
     candidate.quantity = quantity;
@@ -87,13 +160,27 @@ void update_transaction_interactive(SalesDatabase *database)
     *transaction = candidate;
     printf("Transaction updated. New total: %.2f.\n", transaction->total_amount);
 }
+
 void delete_transaction_interactive(SalesDatabase *database)
 {
-    int id; size_t i;
-    if (!input_read_int("Transaction ID to delete: ", &id)) return;
-    for (i = 0; i < database->count; i++) if (database->items[i].id == id) {
-        for (; i + 1 < database->count; i++) database->items[i] = database->items[i + 1];
-        database->count--; printf("Transaction %d deleted.\n", id); return;
+    int id;
+    size_t index;
+
+    if (database == NULL || !input_read_int("Transaction ID to delete: ", &id))
+        return;
+
+    for (index = 0; index < database->count; index++) {
+        if (database->items[index].id != id)
+            continue;
+
+        if (index + 1 < database->count) {
+            memmove(&database->items[index], &database->items[index + 1],
+                    (database->count - index - 1) * sizeof(Transaction));
+        }
+        database->count--;
+        printf("Transaction %d deleted.\n", id);
+        return;
     }
+
     puts("Transaction not found.");
 }

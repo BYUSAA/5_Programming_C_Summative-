@@ -25,6 +25,8 @@ bool sales_valid_transaction(const Transaction *transaction)
     if (transaction == NULL || transaction->id <= 0 || transaction->quantity <= 0 ||
         memchr(transaction->product, '\0', sizeof(transaction->product)) == NULL ||
         transaction->product[0] == '\0' || strchr(transaction->product, '|') != NULL ||
+        strchr(transaction->product, '\n') != NULL ||
+        strchr(transaction->product, '\r') != NULL ||
         !isfinite(transaction->unit_price) || transaction->unit_price < 0.0 ||
         transaction->unit_price >= 1.0e12 || !isfinite(transaction->total_amount) || transaction->total_amount < 0.0 ||
         memchr(transaction->date, '\0', sizeof(transaction->date)) == NULL ||
