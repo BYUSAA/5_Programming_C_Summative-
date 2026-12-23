@@ -140,6 +140,11 @@ bool validateExit(const OccupancyRecord *record) {
 }
 
 void registerEntry(OccupancyRecord *record) {
+  if (record == NULL) {
+    Serial.println(F("ERROR: Entry rejected; occupancy record is unavailable."));
+    return;
+  }
+
   if (!validateEntry(record)) {
     record->rejectedEntries++;
     Serial.println(F("ERROR: Entry rejected; facility is at maximum capacity."));
@@ -154,6 +159,11 @@ void registerEntry(OccupancyRecord *record) {
 }
 
 void registerExit(OccupancyRecord *record) {
+  if (record == NULL) {
+    Serial.println(F("ERROR: Exit rejected; occupancy record is unavailable."));
+    return;
+  }
+
   if (!validateExit(record)) {
     record->rejectedExits++;
     Serial.println(F("ERROR: Exit rejected; occupancy is already zero."));
