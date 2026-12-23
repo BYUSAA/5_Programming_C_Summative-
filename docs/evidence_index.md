@@ -2,14 +2,14 @@
 
 This index separates automated program-output renders from evidence the student must capture personally.
 
-## A. CI-generated Windows Terminal-style captures
+## A. CI-generated Windows 11 / Windows Terminal-style captures
 
-These images are generated from actual compiled program output during GitHub Actions and displayed inside a Windows 11/Windows Terminal-style frame. They are **not screenshots of the student's Surface**.
+These images are rendered from actual program output captured by pseudo-terminal executions on GitHub Actions, then placed inside a Windows 11/Windows Terminal-style frame. They are **not screenshots of the student's Surface**.
 
-| File | What the CI run actually exercised |
+| File | What the CI run exercised |
 |---|---|
 | `00_preview_title_card.png` | Intro card for the silent preview |
-| `project1_wokwi_wiring_reference.png` | Generated wiring concept from Wokwi diagram JSON; not a Tinkercad capture |
+| `project1_wokwi_wiring_reference.png` | Generated Arduino wiring concept from Wokwi diagram JSON; not a Tinkercad capture |
 | `project2_main_menu.png` | Bash manager menu and exit |
 | `project2_system_information.png` | System identity and uptime query |
 | `project2_cpu_monitoring.png` | Live CPU sample and top-process output on CI runner |
@@ -24,11 +24,13 @@ These images are generated from actual compiled program output during GitHub Act
 | `project3_academic_report.png` | Actual generated academic report file |
 | `project4_sales_function_pointers_callbacks.png` | Function-pointer operation and predicate/callback workflow |
 | `project4_generated_sales_report.png` | Actual generated timestamped sales report |
-| `project5_multithreaded_document_analysis.png` | Three worker threads process three sample documents |
-| `project5_generated_per_file_reports.png` | Actual reports written by the worker threads |
+| `project5_multithreaded_document_analysis.png` | Three worker threads processing three sample documents, with lifecycle/join output |
+| `project5_generated_per_file_reports.png` | Summary extracted from the three actual reports written by worker threads |
 | `99_preview_closing_card.png` | Closing card for the silent preview |
 
-## B. Personal Windows Surface / Ubuntu WSL screenshots — still required
+Every terminal frame includes a visible `CI RENDER - NOT A PERSONAL WINDOWS SCREENSHOT` marker. The Project 1 image includes a visible mockup disclaimer.
+
+## B. Personal Windows Surface / Ubuntu WSL screenshots - still required
 
 Capture using **Win + Shift + S** while the actual programs are running on your Surface. Save the real captures into `evidence/screenshots/`.
 
@@ -40,27 +42,29 @@ Suggested filenames:
 - `surface_windows_terminal_project4_function_pointer_callback.png`
 - `surface_windows_terminal_project5_thread_summary_reports.png`
 
-Keep the real Windows Terminal title and application output visible. Do not rename a CI-rendered file to imply it came from your Surface.
+Keep the Windows Terminal title and actual output visible. Do not rename a CI-rendered file to imply it came from your Surface.
 
-## C. Tinkercad Circuits screenshots — still required
+## C. Tinkercad Circuits screenshots - still required
 
 The assignment specifies Tinkercad. Open the actual circuit, start simulation, and capture:
-- `surface_tinkercad_complete_circuit.png` — complete Arduino/breadboard/LCD/buttons/LED wiring.
-- `surface_tinkercad_initial_0_of_10.png` — initial LCD and green/red LED state.
-- `surface_tinkercad_person_entering.png` — entry increments occupancy.
-- `surface_tinkercad_person_leaving.png` — exit decrements occupancy.
-- `surface_tinkercad_full_capacity_10_of_10.png` — full state and red LED.
-- `surface_tinkercad_rejected_entry.png` — rejected entry plus Serial message.
-- `surface_tinkercad_zero_occupancy.png` — zero state and green LED.
-- `surface_tinkercad_rejected_exit.png` — rejected exit plus Serial message.
-- `surface_tinkercad_serial_monitor.png` — accepted/rejected counters and current capacity.
+- `surface_tinkercad_complete_circuit.png` - complete Uno/breadboard/LCD/buttons/LED wiring.
+- `surface_tinkercad_initial_0_of_10.png` - initial LCD and green/red LED state.
+- `surface_tinkercad_person_entering.png` - entry increments occupancy.
+- `surface_tinkercad_person_leaving.png` - exit decrements occupancy.
+- `surface_tinkercad_full_capacity_10_of_10.png` - full state and red LED.
+- `surface_tinkercad_rejected_entry.png` - rejected entry plus Serial message.
+- `surface_tinkercad_zero_occupancy.png` - zero state and green LED.
+- `surface_tinkercad_rejected_exit.png` - rejected exit plus Serial message.
+- `surface_tinkercad_serial_monitor.png` - accepted/rejected counters and current capacity.
 
-Save these only after running the Tinkercad simulation. The Wokwi diagram and generated Project 1 image are design references, not Tinkercad evidence.
+Save these only after running the real Tinkercad simulation. The Wokwi JSON and generated Project 1 image are design references, not Tinkercad evidence.
 
-## D. Individual presentation — still required
+## D. Individual presentation - still required
 
-The CI-generated MP4 is a silent preview and does not meet the 10–15-minute Presentation–Recording criterion. Record the student's own narrated walkthrough using the actual Surface and save it as:
+The CI-generated MP4 is an approximately 50-second silent preview with title, project and closing cards. It does not meet the 10-15-minute Presentation-Recording criterion.
+
+Record the student's own narrated walkthrough using the actual Surface and save it as:
 
 `evidence/demo video/Byusa_M_Martin_De_Poles_Presentation.mp4`
 
-Follow `docs/presentation/demonstration_script.md` and complete `docs/presentation/demonstration_checklist.md`.
+Follow `docs/presentation/demonstration_script.md`, `docs/presentation/demonstration_checklist.md` and `docs/presentation/technical_questions.md`.

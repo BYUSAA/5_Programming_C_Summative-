@@ -3,7 +3,7 @@
 **Student:** Byusa M Martin De Poles  
 **Student ID:** 811201785
 
-Use your actual Windows 11 Surface screen. Keep Windows Terminal and the browser ready. The 10-15-minute limit includes explaining the design and showing the applications; do not spend the whole time scrolling source code.
+Use your actual Windows 11 Surface screen. Keep Windows Terminal and the browser ready. Review [technical questions and preparation answers](technical_questions.md) before the demonstration. The 10-15-minute limit includes explaining the design and showing the applications; do not spend the whole time scrolling source code.
 
 ## 0:00-1:00 - Introduction and repository
 
@@ -47,4 +47,4 @@ Summarize the most important programming concepts learned. Be prepared to explai
 - Use fictional student/transaction data.
 - Keep the Tinkercad simulation running and the circuit clearly visible.
 - Do not use the silent automated preview as the assessed presentation.
-- Answer questions in your own words; the lecturer is evaluating your understanding.
+- Answer questions in your own words; the lecturer is evaluating your understanding. Use the technical questions guide as revision, not as a script to memorize.

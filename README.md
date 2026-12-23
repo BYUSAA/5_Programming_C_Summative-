@@ -12,6 +12,7 @@ A five-part individual programming assessment for Byusa M Martin De Poles (Stude
 - [Testing strategy](docs/testing_strategy.md)
 - [Presentation script](docs/presentation/demonstration_script.md)
 - [Presentation checklist](docs/presentation/demonstration_checklist.md)
+- [Technical viva questions and concept explanations](docs/presentation/technical_questions.md)
 - [Final submission checklist](docs/final_submission/submission_checklist.md)
 
 ## Projects
