@@ -1,6 +1,18 @@
 # Programming C Summative
 
-A five-part individual programming assessment covering Arduino occupancy monitoring, Linux system monitoring, dynamic student records, function-pointer-driven sales processing, and POSIX-thread document analysis.
+A five-part individual programming assessment for Byusa M Martin De Poles (Student ID 811201785), covering Arduino occupancy monitoring, Linux system monitoring, dynamic student records, function-pointer-driven sales processing, and POSIX-thread document analysis.
+
+## Assessment and technical documentation
+
+- [Project overview](docs/project_overview.md)
+- [Windows 11 Surface setup and run guide](docs/windows_surface_guide.md)
+- [Development environment](docs/development_setup.md)
+- [Coding standards](docs/coding_standards.md)
+- [Requirements traceability](docs/requirements_traceability.md)
+- [Testing strategy](docs/testing_strategy.md)
+- [Presentation script](docs/presentation/demonstration_script.md)
+- [Presentation checklist](docs/presentation/demonstration_checklist.md)
+- [Final submission checklist](docs/final_submission/submission_checklist.md)
 
 ## Projects
 
@@ -54,6 +66,10 @@ Project-specific instructions are in each project's `README.md`.
 ## Project 1 simulation
 
 Open `Project_1_Arduino_Occupancy/src/occupancy_monitor.ino` in the Arduino IDE or copy it into a Tinkercad Circuits Arduino Uno project. Wiring, library and simulation instructions are in `Project_1_Arduino_Occupancy/documentation/`.
+
+## Windows launcher
+
+The repository includes PowerShell launchers under `tools/windows/`. Run `.\\tools\\windows\\Run-Assessment.ps1 -Project project2` from a PowerShell window opened at the repository root to start the Linux monitor in Ubuntu WSL; use `project3`, `project4`, or `project5` for the C applications. `project1` opens Tinkercad and prints source paths.
 
 ## Manual run and screenshot guide
 
