@@ -43,6 +43,6 @@ The capacity is configured by `MAX_CAPACITY` in the sketch. The sketch allocates
 - `millis()` drives debounce and periodic display refresh without `delay()`.
 - Invalid entry/exit attempts are rejected and logged to Serial.
 
-## Evidence
+## Wokwi source-controlled circuit\n\nA synchronized Wokwi project is available in `wokwi/`. Replace both `diagram.json` and `sketch.ino` in a new Wokwi Arduino Uno project with these files. The JSON defines the LCD, buttons, LEDs, resistors and all virtual wires. Wokwi is supplementary; the assignment specifically names Tinkercad, so use Tinkercad for the graded circuit evidence unless the lecturer approves Wokwi as a substitute. Run `python3 tests/validate_wokwi_diagram.py` and `bash tests/verify_wokwi_sync.sh` to validate the circuit description and keep the two sketches synchronized.\n\n## Evidence
 
 Capture real screenshots in `screenshots/` after simulation: full wiring, startup state, entry, exit, full capacity, rejected entry, zero occupancy, rejected exit and Serial Monitor messages. No placeholder image is treated as evidence.

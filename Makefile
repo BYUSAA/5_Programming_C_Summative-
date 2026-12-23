@@ -1,6 +1,6 @@
 PROJECTS := Project_3_Student_Records Project_4_Sales_Management Project_5_Document_Analyzer
 
-.PHONY: all test check clean project3 project4 project5 bash-test sanitize-test
+.PHONY: all test check clean project3 project4 project5 bash-test arduino-diagram-test sanitize-test
 
 all: project3 project4 project5
 
@@ -13,9 +13,14 @@ project4:
 project5:
 	$(MAKE) -C Project_5_Document_Analyzer all
 
+arduino-diagram-test:
+	python3 Project_1_Arduino_Occupancy/tests/validate_wokwi_diagram.py
+	bash Project_1_Arduino_Occupancy/tests/verify_wokwi_sync.sh
+
 bash-test:
 	bash Project_2_Linux_Monitoring/tests/run_tests.sh
 	bash Project_1_Arduino_Occupancy/tests/verify_sketch.sh
+	$(MAKE) arduino-diagram-test
 
 test:
 	$(MAKE) -C Project_3_Student_Records test
