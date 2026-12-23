@@ -8,7 +8,7 @@ DB="$TMP/transactions.db"
 OUT="$TMP/run.txt"
 
 # Add/update transactions; invoke function pointers and callbacks; search, sort, report, save and delete.
-printf '1\n501\nNotebook\n3\n12.5\n2026-12-18\n1\n502\nMouse\n1\n10\n2026-12-18\n3\n502\nErgonomic Mouse\n2\n15\n2026-12-19\n5\n1\n5\n2\n6\n1\n20\n6\n2\nMouse\n7\nNotebook\n8\n4\n9\nNotebook\n10\n4\n502\n2\n0\n' | SALES_DB_PATH="$DB" "$BIN" >"$OUT"
+printf '1\n501\nNotebook\n3\n12.5\n2026-12-18\n1\n502\nMouse\n1\n10\n2026-12-18\n3\n502\nErgonomic Mouse\n2\n15\n2026-12-19\n5\n1\n5\n2\n6\n1\n20\n6\n2\nMouse\n7\nNotebook\n8\n4\n9\nNotebook\n9\nNotebook\n10\n4\n502\n2\n0\n' | SALES_DB_PATH="$DB" "$BIN" >"$OUT"
 grep -q 'Transaction 501 added; total 37.50' "$OUT"
 grep -q 'Transaction 502 added; total 10.00' "$OUT"
 grep -q 'Transaction updated.' "$OUT"
