@@ -60,10 +60,21 @@ for table in doc.tables:
         for cell in row.cells:
             for paragraph in cell.paragraphs:
                 changed += int(update_paragraph(paragraph))
+footer_text = f"Verified run #{RUN_ID} | Source {SOURCE_SHA} | Evidence {EVIDENCE_SHA}"
 for section in doc.sections:
-    for story in (section.header, section.footer):
-        for paragraph in story.paragraphs:
-            changed += int(update_paragraph(paragraph))
+    footer = section.footer
+    metadata_paragraph = next(
+        (p for p in footer.paragraphs if p.text.startswith("Verified run #")),
+        None,
+    )
+    if metadata_paragraph is None:
+        metadata_paragraph = footer.add_paragraph()
+    metadata_paragraph.text = footer_text
+    metadata_paragraph.alignment = 1
+    for run in metadata_paragraph.runs:
+        run.font.name = "Aptos"
+        run.font.size = __import__("docx").shared.Pt(6.5)
+        run.font.color.rgb = __import__("docx").shared.RGBColor(91, 101, 115)
 
 doc.core_properties.comments = (
     f"Latest successful GitHub Actions run {RUN_ID}; source {SOURCE_SHA}; "
