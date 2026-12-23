@@ -1,6 +1,11 @@
 Smart Occupancy Monitor ready.
 Occupancy: 0/10 | Available: 10 | Entries: 0 | Exits: 0 | Rejected entry/exit: 0/0
+
 ENTRY accepted.
 Occupancy: 1/10 | Available: 9 | Entries: 1 | Exits: 0 | Rejected entry/exit: 0/0
-ERROR: Entry rejected; facility is at maximum capacity.
+
+EXIT accepted.
+Occupancy: 0/10 | Available: 10 | Entries: 1 | Exits: 1 | Rejected entry/exit: 0/0
+
 ERROR: Exit rejected; occupancy is already zero.
+Occupancy: 0/10 | Available: 10 | Entries: 1 | Exits: 1 | Rejected entry/exit: 0/1

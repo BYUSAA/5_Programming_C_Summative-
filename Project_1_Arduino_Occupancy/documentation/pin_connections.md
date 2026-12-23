@@ -1,16 +1,40 @@
 # Pin connections
 
-| Arduino Uno | Component | Connection |
-|---:|---|---|
-| 12 | LCD RS | LCD RS |
-| 11 | LCD Enable | LCD E |
-| 5, 4, 3, 2 | LCD data | LCD D4, D5, D6, D7 respectively |
-| 7 | Entry button | Button between pin 7 and GND; `INPUT_PULLUP` |
-| 8 | Exit button | Button between pin 8 and GND; `INPUT_PULLUP` |
-| 9 | Green LED | Pin → current-limiting resistor → LED anode; cathode → GND |
-| 10 | Red LED | Pin → current-limiting resistor → LED anode; cathode → GND |
-| 5V / GND | LCD | Follow the LCD module pinout; connect VSS to GND and VDD to 5V |
-| GND | LCD contrast | VO through a 10 kΩ potentiometer wiper; potentiometer ends to 5V/GND |
-| 5V | LCD backlight | A/K backlight connections per module, with current limiting if the module does not include it |
+## Arduino Uno pin map
 
-Use a common ground. Check the physical LCD pin labels rather than assuming its header orientation.
+| Uno pin | Component pin | Description |
+|---|---|---|
+| D12 | LCD RS | Register select |
+| D11 | LCD E | Enable |
+| D5 | LCD D4 | LCD data bit 4 |
+| D4 | LCD D5 | LCD data bit 5 |
+| D3 | LCD D6 | LCD data bit 6 |
+| D2 | LCD D7 | LCD data bit 7 |
+| D7 | ENTRY pushbutton terminal 1 | Active-low input |
+| D8 | EXIT pushbutton terminal 1 | Active-low input |
+| D9 | Green LED anode through resistor | Available-capacity indication |
+| D10 | Red LED anode through resistor | Full-capacity indication |
+| 5V | LCD VDD and potentiometer outer terminal | Positive supply |
+| GND | LCD VSS, LCD RW, button terminal 2 and LED cathodes | Common ground |
+
+LCD D0-D3 are not used in 4-bit mode and should remain disconnected.
+
+## LCD contrast and backlight
+
+- LCD VO connects to the centre/wiper pin of a 10 kOhm potentiometer.
+- The potentiometer's other two pins connect to 5V and GND.
+- LCD A (backlight anode) connects to 5V through suitable current limiting if not integrated on the module.
+- LCD K (backlight cathode) connects to GND.
+
+## Pushbutton orientation
+
+Place each 4-pin tactile button across the breadboard's centre trench. The two legs on the same side are internally connected; connect D7/D8 to one side and GND to the opposite side. Since the sketch uses `INPUT_PULLUP`, do not add a pull-down resistor. Pressing the button reads LOW.
+
+## Wiring checklist
+
+- [ ] Common GND connects Arduino, LCD, LEDs and both buttons.
+- [ ] Each LED has its own series resistor.
+- [ ] Button legs cross the breadboard centre gap.
+- [ ] LCD RW is tied to GND.
+- [ ] LCD data lines match the sketch exactly: D4-D7 -> Uno pins 5,4,3,2.
+- [ ] Contrast potentiometer is adjusted until characters are visible.

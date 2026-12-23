@@ -1,48 +1,67 @@
-# Project 1 — Smart Occupancy Monitoring and Access Control
+# Project 1 - Smart Occupancy Monitoring and Access Control System
 
-## Objective
+**Student:** Byusa M Martin De Poles  
+**Student ID:** 811201785  
+**Controller:** Arduino Uno R3  
+**Maximum occupancy:** 10 people  
+**Required simulator:** Tinkercad Circuits
 
-Simulate a facility occupancy counter on an Arduino Uno. Two pull-up push buttons represent entry and exit. A 16×2 LCD shows current and remaining capacity; green/red LEDs indicate available/full status.
+## 1. Purpose
 
-## Hardware
+This project simulates a small facility entrance counter. An ENTRY pushbutton represents a person entering and an EXIT pushbutton represents a person leaving. A 16x2 LCD reports current and remaining capacity. Green means at least one place remains; red means the facility is full.
 
-- Arduino Uno; 16×2 LCD compatible with the `LiquidCrystal` library
-- Two momentary push buttons
-- Green and red LEDs with suitable current-limiting resistors
-- 10 kΩ LCD contrast potentiometer (or suitable contrast arrangement)
-- Breadboard and jumper wires
+The implementation is deliberately non-blocking: it polls the inputs continuously, debounces each button using `millis()`, and refreshes the LCD on a timed schedule. A bounded, dynamically allocated `OccupancyRecord` stores the system state and event counters.
 
-## Pin map
+## 2. Functional behaviour
 
-| Signal | Arduino pin |
-|---|---:|
-| LCD RS, E | 12, 11 |
-| LCD D4–D7 | 5, 4, 3, 2 |
-| Entry button | 7 (button to GND) |
-| Exit button | 8 (button to GND) |
-| Green LED | 9 (through resistor) |
-| Red LED | 10 (through resistor) |
+| Condition | Occupancy change | Green LED | Red LED | Serial output |
+|---|---|---|---|---|
+| Startup | 0 / 10 | ON | OFF | Ready message and statistics |
+| Valid ENTRY | +1 | ON until full | ON only at 10 | ENTRY accepted + statistics |
+| Valid EXIT | -1 | ON | OFF | EXIT accepted + statistics |
+| ENTRY at 10 | None | OFF | ON | Capacity rejection |
+| EXIT at 0 | None | ON | OFF | Zero-occupancy rejection |
 
-Buttons use `INPUT_PULLUP`, so an unpressed button reads HIGH and a press reads LOW. LED cathodes connect to GND. Confirm the LCD pin numbering against the module before wiring.
+The occupancy invariant is always:
 
-## Build and run
+`0 <= currentOccupancy <= maximumCapacity`
 
-1. Create an Arduino Uno circuit in Tinkercad Circuits.
-2. Wire components using `documentation/pin_connections.md`.
-3. Add the source from `src/occupancy_monitor.ino`.
-4. Select Arduino Uno and start simulation.
-5. Open the Serial Monitor and test all scenarios in `tests/manual_test_cases.md`.
+## 3. Hardware and wiring
 
-The capacity is configured by `MAX_CAPACITY` in the sketch. The sketch allocates an `OccupancyRecord` with `malloc()` at startup and checks the allocation result. The record intentionally remains allocated for the lifetime of the running sketch because `loop()` uses it continuously; reset/power-off reclaims the Arduino memory. Arduino Uno SRAM is limited: do not increase fields or capacity storage unnecessarily.
+See:
+- [Component inventory](documentation/component_inventory.md)
+- [Pin connections](documentation/pin_connections.md)
+- [Circuit operation](documentation/circuit_operation.md)
 
-## Required programming concepts
+Important: fit the pushbuttons across the breadboard centre trench and wire each input to GND; the sketch uses `INPUT_PULLUP`, so pressed = LOW. Connect a suitable current-limiting resistor in series with each LED. Use a 10 kOhm potentiometer for LCD contrast in Tinkercad.
 
-- `struct OccupancyRecord` groups occupancy state.
-- A pointer accesses and modifies the record.
-- `malloc()` allocates the record; allocation failure is checked.
-- `millis()` drives debounce and periodic display refresh without `delay()`.
-- Invalid entry/exit attempts are rejected and logged to Serial.
+## 4. Source code
 
-## Wokwi source-controlled circuit\n\nA synchronized Wokwi project is available in `wokwi/`. Replace both `diagram.json` and `sketch.ino` in a new Wokwi Arduino Uno project with these files. The JSON defines the LCD, buttons, LEDs, resistors and all virtual wires. Wokwi is supplementary; the assignment specifically names Tinkercad, so use Tinkercad for the graded circuit evidence unless the lecturer approves Wokwi as a substitute. Run `python3 tests/validate_wokwi_diagram.py` and `bash tests/verify_wokwi_sync.sh` to validate the circuit description and keep the two sketches synchronized.\n\n## Evidence
+Primary Arduino source:
 
-Capture real screenshots in `screenshots/` after simulation: full wiring, startup state, entry, exit, full capacity, rejected entry, zero occupancy, rejected exit and Serial Monitor messages. No placeholder image is treated as evidence.
+`src/occupancy_monitor.ino`
+
+The Wokwi circuit in `wokwi/` is a code-driven development aid. It is not a substitute for the assignment's named Tinkercad simulation unless the instructor explicitly approves that substitution.
+
+## 5. Run in Tinkercad
+
+1. Open [Tinkercad Circuits](https://www.tinkercad.com/).
+2. Create a circuit and add Arduino Uno R3, breadboard, LCD 16x2, two pushbuttons, green/red LEDs, current-limiting resistors and a 10 kOhm potentiometer.
+3. Connect the components using `documentation/pin_connections.md`.
+4. Select Code -> Text, paste the complete `src/occupancy_monitor.ino` and replace any starter code.
+5. Start Simulation and open Serial Monitor at 9600 baud.
+6. Run all cases in `tests/manual_test_cases.md`; record observed results in `tests/manual_test_results.md`.
+7. Capture genuine screenshots of the actual running Tinkercad simulation in `screenshots/` or the central `evidence/screenshots/` folder.
+
+## 6. Build check
+
+The GitHub Actions workflow compiles the sketch for Arduino Uno using Arduino CLI and the LiquidCrystal library. That check proves the sketch compiles for the target board; it does not prove a correctly wired or functioning live circuit.
+
+## 7. Test and evidence
+
+- Automated checks: `tests/verify_sketch.sh`, `tests/validate_wokwi_diagram.py`, and `tests/verify_wokwi_sync.sh`.
+- Manual cases: `tests/manual_test_cases.md`.
+- Live results: `tests/manual_test_results.md` (leave pending until actually observed in Tinkercad).
+- Expected Serial output: `tests/expected_serial_output.txt`.
+
+Do not mark manual tests as passed or describe generated wiring artwork as a Tinkercad screenshot until the simulator has actually been operated.

@@ -1,14 +1,24 @@
-# Test plan
+# Project 1 test plan
 
-Perform each test in a fresh simulation (or reset the Arduino between scenarios where needed). The configured capacity is 10.
+Run each case from a reset state. Use a capacity of 10.
 
-- Startup: LCD 0/10, available 10; green ON, red OFF.
-- One entry: 1/10 and available 9; exactly one count increment per press.
-- One exit after entry: return to 0/10.
-- Fill capacity: 10/10; green OFF, red ON.
-- Attempt entry at 10: count remains 10 and Serial reports rejection.
-- Empty facility: 0/10; green ON, red OFF.
-- Attempt exit at 0: count remains 0 and Serial reports rejection.
-- Button bounce/hold: a single physical press should produce one event; holding does not repeatedly increment.
-- Refresh: display updates without blocking button processing.
-- Allocation failure: inspect code path; Tinkercad does not provide a straightforward deterministic malloc-failure injection test.
+| ID | Action | Expected state | Evidence |
+|---|---|---|---|
+| ARD-01 | Start simulation | 0/10; available 10; green ON; red OFF | LCD + Serial |
+| ARD-02 | Press ENTRY once | 1/10; available 9 | LCD + Serial |
+| ARD-03 | Press EXIT once | 0/10; available 10 | LCD + Serial |
+| ARD-04 | Press ENTRY ten times | 10/10; available 0; green OFF; red ON | LCD + LEDs |
+| ARD-05 | Press ENTRY when full | Count remains 10; rejection counter increments | Serial |
+| ARD-06 | Press EXIT ten times | 0/10; available 10; green ON; red OFF | LCD + LEDs |
+| ARD-07 | Press EXIT when empty | Count remains zero; rejection counter increments | Serial |
+| ARD-08 | Hold ENTRY for 1 second | Only one event for one stable press | Serial count |
+| ARD-09 | Press both buttons separately | Each debounced press is handled without a blocking pause | Serial |
+| ARD-10 | Observe periodic refresh | LCD remains correct while loop continues polling | LCD |
+
+## Allocation failure
+
+The NULL-allocation path is implemented and can be reviewed in source. Tinkercad does not provide a simple deterministic way to force `malloc()` to fail for this one-record allocation. Record this as code-path inspection rather than a simulated pass.
+
+## Results policy
+
+Only enter PASS/FAIL in `tests/manual_test_results.md` after running the case in Tinkercad. Add screenshot filenames and notes for any deviations.
