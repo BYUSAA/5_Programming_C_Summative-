@@ -5,10 +5,10 @@ normalize_decimal() {
 
     [[ "$value" =~ ^[0-9]+$ ]] || return 1
     # Normalize leading zeroes so 08 is treated as decimal eight, not octal.
-    while [[ "\${#value}" -gt 1 && "\${value:0:1}" == "0" ]]; do
-        value="\${value:1}"
+    while [[ "${#value}" -gt 1 && "${value:0:1}" == "0" ]]; do
+        value="${value:1}"
     done
-    [[ "\${#value}" -le 3 ]] || return 1
+    [[ "${#value}" -le 3 ]] || return 1
     printf '%s' "$((10#$value))"
 }
 
@@ -23,7 +23,7 @@ read_menu_choice() {
     local value normalized
     printf 'Select an option: '
     IFS= read -r value || return 1
-    if ! normalized="$(normalize_decimal "$value")" || [[ "\${#normalized}" -gt 2 ]]; then
+    if ! normalized="$(normalize_decimal "$value")" || [[ "${#normalized}" -gt 2 ]]; then
         printf 'Please enter a valid menu option.\n'
         log_event "Invalid menu selection: $value"
         destination='-1'

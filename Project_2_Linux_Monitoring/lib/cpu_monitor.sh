@@ -75,12 +75,12 @@ monitor_cpu() {
     printf 'CPU utilization: %s%%\n' "$usage"
     printf 'Top CPU processes:\n'
     ps -eo pid,user,pcpu,pmem,comm --sort=-pcpu | head -n 11 || true
-    threshold="$(read_threshold CPU "\${CPU_THRESHOLD:-80}")" || return 1
+    threshold="$(read_threshold CPU "${CPU_THRESHOLD:-80}")" || return 1
     if awk -v usage="$usage" -v threshold="$threshold" 'BEGIN { exit !(usage > threshold) }'; then
         printf 'WARNING: CPU usage is above %s%%.\n' "$threshold"
-        log_event "CPU warning: \${usage}% exceeded \${threshold}% threshold"
+        log_event "CPU warning: ${usage}% exceeded ${threshold}% threshold"
     else
         printf 'CPU usage is within the configured threshold (%s%%).\n' "$threshold"
-        log_event "CPU usage \${usage}%; threshold \${threshold}%"
+        log_event "CPU usage ${usage}%; threshold ${threshold}%"
     fi
 }
