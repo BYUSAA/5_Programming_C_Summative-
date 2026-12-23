@@ -20,6 +20,17 @@ A five-part individual programming assessment covering Arduino occupancy monitor
 - Sample inputs are committed; generated output is reproducible.
 - Do not place passwords, access tokens, personal student records or other secrets in this repository.
 
+## Quick start (Windows 11 Surface + Ubuntu/WSL)
+
+Windows users can run the helper from PowerShell in the repository root:
+
+~~~powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\tools\windows\Run-Assessment.ps1 -Project check
+~~~
+
+For WSL setup, individual project launch commands and genuine Surface screenshot capture, see [Windows 11 Surface guide](docs/windows_surface_guide.md).
+
 ## Quick start (Ubuntu / WSL)
 
 Install the tools:

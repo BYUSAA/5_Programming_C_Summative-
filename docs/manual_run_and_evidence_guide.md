@@ -1,10 +1,12 @@
 # Manual Run and Evidence Guide
 
+> Windows 11 Surface users: see [Windows Surface setup and run guide](windows_surface_guide.md) for PowerShell launch commands, WSL setup and real screenshot capture steps.
+
 Student: **Byusa M Martin De Poles**  
 Student ID: **811201785**  
 Repository: <https://github.com/BYUSAA/5_Programming_C_Summative->
 
-This guide covers the two environments that need manual use: Autodesk Tinkercad Circuits for Project 1 and Ubuntu/WSL for Project 2. Capture screenshots only from your actual simulation and terminal runs. Do not use sample output as a substitute for execution evidence.
+This guide covers the two environments that need manual use: Autodesk Tinkercad Circuits for Project 1 and Ubuntu/WSL for Project 2. Windows 11 Surface users can launch WSL commands from PowerShell using tools/windows/Run-Assessment.ps1. Capture screenshots only from your actual simulation and terminal runs. Do not use sample output as a substitute for execution evidence.
 
 ---
 

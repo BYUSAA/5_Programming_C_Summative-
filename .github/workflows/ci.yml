@@ -49,6 +49,31 @@ jobs:
           arduino-cli compile --fqbn arduino:avr:uno "$RUNNER_TEMP/occupancy_monitor"
 
 
+
+  windows-surface-script-validation:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Validate PowerShell launcher syntax
+        shell: pwsh
+        run: |
+          $files = @(
+            "tools/windows/Run-Assessment.ps1",
+            "tools/windows/Prepare-Surface-Evidence.ps1"
+          )
+          foreach ($file in $files) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile(
+              (Join-Path $PWD $file), [ref]$tokens, [ref]$errors
+            ) | Out-Null
+            if ($errors.Count -gt 0) {
+              $errors | Format-List | Out-String | Write-Error
+            }
+            Write-Host "PowerShell syntax passed: $file"
+          }
+
   generate-and-publish-evidence:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: [linux-build-and-test, arduino-build]
