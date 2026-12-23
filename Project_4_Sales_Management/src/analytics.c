@@ -6,7 +6,7 @@
 #include <time.h>
 
 static void write_sales_report(FILE *stream, const SalesDatabase *database,
-                               const char *selected_product)
+                               const char *selected_product, const char *generated_at)
 {
     size_t i;
     double revenue = 0.0, units = 0.0, highest = 0.0, lowest = 0.0;
@@ -27,7 +27,7 @@ static void write_sales_report(FILE *stream, const SalesDatabase *database,
     }
 
     fprintf(stream, "SALES SUMMARY REPORT\n");
-    fprintf(stream, "Generated: %s\n", "timestamp recorded in report filename");
+    fprintf(stream, "Generated: %s\n", generated_at);
     fprintf(stream, "Transactions: %zu\nTotal revenue: %.2f\nAverage transaction: %.2f\n",
             database->count, revenue,
             database->count ? revenue / (double)database->count : 0.0);
@@ -69,13 +69,13 @@ void generate_sales_report(const SalesDatabase *database)
         return;
     }
 
-    write_sales_report(stdout, database, product);
+    write_sales_report(stdout, database, product, timestamp);
     report = fopen(report_path, "w");
     if (report == NULL) {
         perror("Could not create sales report");
         return;
     }
-    write_sales_report(report, database, product);
+    write_sales_report(report, database, product, timestamp);
     if (fclose(report) != 0) {
         perror("Could not finish sales report");
         return;

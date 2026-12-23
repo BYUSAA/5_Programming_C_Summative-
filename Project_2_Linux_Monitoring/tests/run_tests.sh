@@ -35,7 +35,7 @@ pass 'activity logger'
 is_protected_pid 1 || fail 'PID 1 must be protected'
 is_protected_pid 0 || fail 'PID 0 must be protected'
 is_protected_pid "$$" || fail 'current shell must be protected'
-is_protected_pid 0008 && is_protected_pid 0001 || fail 'leading-zero protected PID handling'
+! is_protected_pid 0008 && is_protected_pid 0001 || fail 'leading-zero protected PID handling'
 ! is_protected_pid 99999999 || fail 'ordinary positive PID should not be inherently protected'
 pass 'process termination protected-PID checks'
 
@@ -64,7 +64,7 @@ report_path="$(awk -F': ' '/Report generated:/ {print $2}' "$TMP/report-generati
 grep -q '\[MEMORY\]' "$report_path" || fail 'health report memory section'
 
 selected_dir="$TMP/user-selected-reports"
-printf '%s\n' "$selected_dir" | selected_result="$(read_report_directory "$TMP/default-reports")"
+selected_result="$(printf '%s\n' "$selected_dir" | read_report_directory "$TMP/default-reports")"
 [[ "$selected_result" == "$selected_dir" ]] || fail 'user-selected report directory'
 generate_health_report "$selected_result" > "$TMP/selected-report.txt"
 grep -q 'Report generated:' "$TMP/selected-report.txt" || fail 'report from user-selected directory'
