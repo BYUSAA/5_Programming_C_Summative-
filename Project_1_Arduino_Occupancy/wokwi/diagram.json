@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "author": "Byusa M Martin De Poles",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 35,
+      "left": 15,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-lcd1602",
+      "id": "lcd",
+      "top": -105,
+      "left": 390,
+      "attrs": { "pins": "full", "background": "green", "color": "black" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "entryBtn",
+      "top": 220,
+      "left": 430,
+      "attrs": { "color": "green", "label": "ENTRY" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "exitBtn",
+      "top": 315,
+      "left": 430,
+      "attrs": { "color": "red", "label": "EXIT" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "greenLed",
+      "top": 210,
+      "left": 655,
+      "attrs": { "color": "green", "label": "AVAILABLE" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "greenResistor",
+      "top": 260,
+      "left": 655,
+      "rotate": 90,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "redLed",
+      "top": 335,
+      "left": 655,
+      "attrs": { "color": "red", "label": "FULL" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "redResistor",
+      "top": 385,
+      "left": 655,
+      "rotate": 90,
+      "attrs": { "value": "220" }
+    }
+  ],
+  "connections": [
+    [ "uno:5V", "lcd:VDD", "red", [] ],
+    [ "uno:GND.1", "lcd:VSS", "black", [] ],
+    [ "lcd:RW", "uno:GND.1", "black", [] ],
+    [ "uno:12", "lcd:RS", "green", [] ],
+    [ "uno:11", "lcd:E", "green", [] ],
+    [ "uno:5", "lcd:D4", "green", [] ],
+    [ "uno:4", "lcd:D5", "green", [] ],
+    [ "uno:3", "lcd:D6", "green", [] ],
+    [ "uno:2", "lcd:D7", "green", [] ],
+    [ "uno:5V", "lcd:A", "red", [] ],
+    [ "uno:GND.1", "lcd:K", "black", [] ],
+
+    [ "uno:7", "entryBtn:1.l", "green", [] ],
+    [ "entryBtn:2.l", "uno:GND.1", "black", [] ],
+    [ "uno:8", "exitBtn:1.l", "orange", [] ],
+    [ "exitBtn:2.l", "uno:GND.1", "black", [] ],
+
+    [ "uno:9", "greenResistor:1", "green", [] ],
+    [ "greenResistor:2", "greenLed:A", "green", [] ],
+    [ "greenLed:C", "uno:GND.1", "black", [] ],
+    [ "uno:10", "redResistor:1", "red", [] ],
+    [ "redResistor:2", "redLed:A", "red", [] ],
+    [ "redLed:C", "uno:GND.1", "black", [] ]
+  ],
+  "dependencies": {}
+}
