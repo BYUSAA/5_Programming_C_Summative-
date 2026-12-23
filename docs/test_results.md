@@ -1,39 +1,41 @@
-# Test results
+# Test results and verification record
 
-Recorded on 2026-12-18. The repository has been verified locally and in GitHub Actions.
+Last verified: **2026-12-23**.
 
-## Local verification
+## Final automated verification
 
-| Command | Result | Notes |
+**Result: PASS** — [GitHub Actions run #51379513166](https://github.com/BYUSAA/5_Programming_C_Summative-/actions/runs/51379513166), triggered by source/documentation commit `1184d2ca10f2f056c94bfb724e2164a2944d7d12`. The workflow completed all three jobs successfully. The evidence job then published commit `7427de12cbb26a1006815b566c74b23f230b18ed` to `main`.
+
+| Check | Result | What was verified |
 |---|---|---|
-| `make clean && make check` | PASS | All three C applications compiled with `-std=c11 -Wall -Wextra -Werror -pedantic`; Project 2 Bash checks, C unit/integration tests, Arduino sketch static checks, and Bash syntax checks passed. |
-| `make sanitize-test` | PASS | All three C applications and their unit/integration tests passed with AddressSanitizer and UndefinedBehaviorSanitizer enabled. |
-| Project 2 menu smoke test | PASS | The interactive entry point displayed the menu, accepted exit, and logged the exit event. |
-| Project 1 static sketch checks | PASS | Checked required structure, allocation, pointer, LCD, `millis()` and debounce markers, and absence of `delay(`. This does not validate circuit wiring or electrical behavior. |
+| Strict C build | PASS | Student Records, Sales Management and Document Analyzer compile using `-std=c11 -Wall -Wextra -Werror -pedantic`; Project 5 links with pthread support. |
+| Project 2 Linux manager | PASS | Bash syntax; interactive menu; system information; CPU, memory and disk sampling; threshold validation; process search and safety checks; system-log inspection; user-selected report directory; health report generation; activity history and clearing. |
+| Project 3 Student Records | PASS | Unit and integration coverage for dynamic records, student CRUD, course registration, marks updates, search, manual sorting, weighted academic analytics, duplicate rejection and save/reload persistence. |
+| Project 4 Sales Management | PASS | Unit and integration coverage for transaction CRUD, validation, runtime function-pointer dispatch, predicate callbacks, callback comparators, manual sorting/search, sales analytics, timestamped report output and persistence. |
+| Project 5 Document Analyzer | PASS | Case-insensitive keyword search, occurrence and matching-line counts, exact line numbers, concurrent per-file workers, separate reports, missing-file failure status and duplicate-basename report collision handling. |
+| Project 1 sketch checks | PASS | Static sketch requirements, Wokwi diagram JSON validity, required component definitions and 21 virtual wire connections, plus source/Wokwi sketch synchronization. |
+| AddressSanitizer | PASS | C unit and integration suite under AddressSanitizer and UndefinedBehaviorSanitizer. |
+| Arduino Uno build | PASS | Arduino CLI compilation with Arduino AVR core and LiquidCrystal library. |
+| Evidence generation | PASS | Actual CI program output rendered to screenshots and a silent MP4 preview; files published into the requested evidence folders. |
 
-Final remote workflow on the verified implementation commit passed both Linux and Arduino jobs. The local container used GCC 14.2.0. ShellCheck, Valgrind and Arduino CLI were not installed in the local container, so no local result is claimed for those tools.
+## Evidence files produced by the workflow
 
-## Remote GitHub Actions verification
+The generated screenshot set includes:
+- Project 1 Wokwi wiring reference (not a simulator screenshot).
+- Project 2 main menu, system information, CPU, memory, disk, process search, safe process termination, system-log inspection, user-selected report, and activity-log captures.
+- Project 3 Student Records workflow capture.
+- Project 4 Sales function-pointer/callback/report capture.
+- Project 5 multithreaded analysis and generated per-file reports.
 
-**Result: PASS** — [final GitHub Actions run](https://github.com/BYUSAA/5_Programming_C_Summative-/actions/runs/50340330503) on commit `8b27cf3a96428cc5bd3e088de653372d4aaa9048`.
+The video `evidence/demo video/automated_demo_preview.mp4` is a short silent preview assembled from selected generated screenshots.
 
-| Job / check | Result | Evidence |
-|---|---|---|
-| Strict C build | PASS | All three applications built using `-std=c11 -Wall -Wextra -Werror -pedantic`. |
-| Student Records | PASS | Unit and integration tests passed for CRUD, course management, search/sort, analytics and persistence. |
-| Sales Management | PASS | Unit and integration tests passed for CRUD, function-pointer dispatch, callbacks, search/sort, reports and persistence. |
-| Document Analyzer | PASS | Keyword-search unit tests and multithreaded integration tests passed. |
-| Linux Monitoring | PASS | Bash syntax, thresholds, activity logging, protected-PID checks, confirmed log clearing, CPU/memory/disk monitoring, report generation, process safety, menu startup and graceful exit passed. |
-| Arduino static checks | PASS | Sketch requirements checker passed. |
-| AddressSanitizer / UndefinedBehaviorSanitizer | PASS | The complete C unit and integration suite passed in the sanitizer job. |
-| Arduino Uno compilation | PASS | `arduino-cli compile --fqbn arduino:avr:uno` succeeded with Arduino AVR core 1.8.8 and LiquidCrystal 1.0.7. The compiled sketch used 5,342 bytes (16%) of flash and 281 bytes (13%) of global SRAM. |
+## What is not verified by CI
 
-## Checks still requiring the target environment
+- A real circuit simulation in **Tinkercad** with the physical virtual LCD, buttons and LEDs wired and operated. Wokwi is provided as a code-driven supplementary circuit; the assignment specifically names Tinkercad, so obtain lecturer approval before substituting it.
+- Screenshots taken from the student's own Ubuntu/WSL and Tinkercad sessions.
+- The student's individual 10–15-minute live demonstration or narrated recording.
+- The student's ability to explain the code and answer the lecturer's questions.
 
-- Import the sketch into Tinkercad, assemble the documented circuit, run button/LCD/LED/Serial Monitor scenarios, and capture genuine simulation screenshots.
-- Repeat the Linux shell application checks on the student's own Ubuntu/WSL environment and capture screenshots from that environment.
-- Capture terminal screenshots showing student CRUD, sales function-pointer/callback execution, and multithreaded processing with per-file reports.
-- Perform and record the required 10–15-minute live demonstration.
-- Update `docs/evidence_index.md` with the captured evidence.
+CI-generated screenshots are renders of real program output from the GitHub runner. They are not photographs or screenshots of the student's own computer and do not count as the student's personal Tinkercad circuit evidence. The silent preview does not replace the required individual presentation.
 
-A compiler/test pass verifies the scenarios exercised by the suite; it does not prove a live Tinkercad simulation or guarantee a particular academic grade.
+A passing test suite improves confidence in the tested behavior; it cannot guarantee a particular grade.
