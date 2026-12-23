@@ -1,3 +1,11 @@
-# Document analyzer tests
+# Project 5 test suite
 
-`make test` verifies multiple independent worker threads, case-insensitive repeated matches, per-file reports, missing-file failure reporting, keyword-not-found behavior and invalid CLI arguments. Test output is generated under a temporary directory.
+Run from the repository root:
+
+```bash
+make -C Project_5_Document_Analyzer clean all test
+```
+
+The suite contains a keyword-search unit test and integration tests for multiple file workers, exact report counts and line numbers, case-insensitive matching, missing input, no-match behavior, duplicate input basenames, worker lifecycle messages, report-write collision handling and invalid command-line arguments.
+
+Temporary files are created in a temporary directory and removed when the suite finishes. The tests do not modify the committed sample documents.

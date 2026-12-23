@@ -1,3 +1,7 @@
 # Case-insensitive matching
 
-Each compared character is converted to `unsigned char` before calling `tolower()`. This avoids undefined behavior for negative signed-char values. Matching is byte-oriented and appropriate for the ASCII keywords used in the assignment examples.
+The implementation normalizes each compared character using `tolower((unsigned char)character)`. The cast to unsigned char avoids undefined behavior when plain char is signed and contains a byte greater than 127.
+
+For ASCII text, `IoT`, `iot` and `IOT` match the same keyword. The implementation is byte-oriented; it is not a Unicode case-folding engine. Use ASCII-compatible text for the specified behavior.
+
+Occurrence counting is non-overlapping. Matching line numbers are 1-based. A line appears once in the matching-line list even when multiple keyword occurrences exist on that line.
