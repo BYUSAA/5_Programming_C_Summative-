@@ -16,8 +16,14 @@ int write_document_report(const DocumentResult *result)
     size_t index;
     bool success = false;
 
-    if (result == NULL || result->report_path[0] == '\0')
+    if (result == NULL || result->report_path[0] == '\0' ||
+        memchr(result->report_path, '\0', sizeof(result->report_path)) == NULL ||
+        memchr(result->input_path, '\0', sizeof(result->input_path)) == NULL ||
+        memchr(result->keyword, '\0', sizeof(result->keyword)) == NULL ||
+        (result->matching_lines > 0 && result->matching_line_numbers == NULL)) {
+        errno = EINVAL;
         return -1;
+    }
 
     written = snprintf(temporary_path, sizeof(temporary_path),
                        "%s.tmp.XXXXXX", result->report_path);
@@ -63,8 +69,14 @@ int write_document_report(const DocumentResult *result)
         goto write_error;
 
     for (index = 0; index < result->matching_lines; index++) {
+        size_t line_number = result->matching_line_numbers[index];
+        if (line_number == 0 || line_number > result->lines_processed ||
+            (index > 0 && line_number <= result->matching_line_numbers[index - 1])) {
+            errno = EINVAL;
+            goto write_error;
+        }
         if (fprintf(output, "%s%zu", index == 0 ? "" : ", ",
-                    result->matching_line_numbers[index]) < 0)
+                    line_number) < 0)
             goto write_error;
     }
 

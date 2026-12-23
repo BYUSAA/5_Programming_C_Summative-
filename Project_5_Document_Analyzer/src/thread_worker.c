@@ -9,7 +9,12 @@
 void *process_document_thread(void *argument)
 {
     DocumentResult *result = argument;
-    FILE *input = fopen(result->input_path, "r");
+    FILE *input;
+    if (result == NULL) {
+        fprintf(stderr, "[Thread] ERROR: received a null worker result.\n");
+        return NULL;
+    }
+    input = fopen(result->input_path, "r");
     char *line = NULL;
     size_t capacity = 0;
     ssize_t length;

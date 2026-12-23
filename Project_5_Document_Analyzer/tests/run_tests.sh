@@ -28,6 +28,8 @@ grep -q 'input/two.txt: Completed | 2 lines | 3 occurrences | 2 matching lines' 
 grep -q 'Processing status: SUCCESS' "$TMP/reports/generated/one_file1_report.txt"
 grep -q 'Matching line numbers: 1, 3' "$TMP/reports/generated/one_file1_report.txt"
 grep -q 'Matching line numbers: 1, 2' "$TMP/reports/generated/two_file2_report.txt"
+grep -q 'Matching line numbers: 1, 3' "$TMP/reports/generated/one_file1_report.txt"
+grep -q 'Matching line numbers: 1, 2' "$TMP/reports/generated/two_file2_report.txt"
 grep -q 'Worker thread: 2' "$TMP/reports/generated/two_file2_report.txt"
 
 # Missing input is handled and a failure report is written; overall status is non-zero.
