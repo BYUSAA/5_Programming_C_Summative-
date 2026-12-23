@@ -49,15 +49,43 @@ void display_transactions(const SalesDatabase *database)
 }
 void update_transaction_interactive(SalesDatabase *database)
 {
-    int id, quantity; double price; char product[PRODUCT_NAME_MAX], date[TRANSACTION_DATE_MAX];
-    Transaction *t;
+    int id, quantity;
+    double price;
+    char product[PRODUCT_NAME_MAX], date[TRANSACTION_DATE_MAX];
+    Transaction *transaction;
+    Transaction candidate;
+
     if (!input_read_int("Transaction ID to update: ", &id)) return;
-    t = sales_find_by_id(database, id); if (!t) { puts("Transaction not found."); return; }
-    if (!input_read_text("New product: ", product, sizeof(product)) || !input_read_int("New quantity: ", &quantity) ||
-        !input_read_double("New unit price: ", &price) || !input_read_text("New date (YYYY-MM-DD): ", date, sizeof(date))) return;
-    if (quantity <= 0 || !sales_valid_date(date)) { puts("Invalid quantity or date; no changes made."); return; }
-    strcpy(t->product, product); strcpy(t->date, date); t->quantity = quantity; t->unit_price = price; t->total_amount = transaction_total(t);
-    puts("Transaction updated.");
+    transaction = sales_find_by_id(database, id);
+    if (!transaction) {
+        puts("Transaction not found.");
+        return;
+    }
+    if (!input_read_text("New product: ", product, sizeof(product)) ||
+        !input_read_int("New quantity: ", &quantity) ||
+        !input_read_double("New unit price: ", &price) ||
+        !input_read_text("New date (YYYY-MM-DD): ", date, sizeof(date)))
+        return;
+
+    candidate = *transaction;
+    if (strlen(product) >= sizeof(candidate.product) ||
+        strlen(date) >= sizeof(candidate.date)) {
+        puts("Product or date is too long; no changes made.");
+        return;
+    }
+    strcpy(candidate.product, product);
+    strcpy(candidate.date, date);
+    candidate.quantity = quantity;
+    candidate.unit_price = price;
+    candidate.total_amount = transaction_total(&candidate);
+
+    if (!sales_valid_transaction(&candidate)) {
+        puts("Invalid transaction details; no changes made.");
+        return;
+    }
+
+    *transaction = candidate;
+    printf("Transaction updated. New total: %.2f.\n", transaction->total_amount);
 }
 void delete_transaction_interactive(SalesDatabase *database)
 {

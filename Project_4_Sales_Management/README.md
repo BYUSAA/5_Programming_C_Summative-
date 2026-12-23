@@ -17,7 +17,7 @@ The default database is `data/runtime/transactions.db`. To load the provided sam
 - Function-pointer dispatch for revenue, average transaction, highest/lowest transaction and units sold.
 - Callback predicates for amount and product filtering; callback comparator functions for sorting.
 - Manual linear search and bubble sorting (no `qsort()`).
-- Revenue, average, high/low, units-sold and selected-product revenue summaries.
+- Revenue, average, high/low, units-sold and selected-product revenue summaries, displayed in the terminal and saved to a timestamped report under `reports/generated/`.
 - Dynamic transaction array using checked `realloc()` and `free()`.
 - Text-file persistence, malformed/duplicate row validation and zero-record-safe averages.
 
