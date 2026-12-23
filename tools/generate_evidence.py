@@ -381,6 +381,50 @@ def render_wokwi_reference(target: pathlib.Path) -> None:
     image.save(target, format="PNG", optimize=True)
 
 
+def render_title_card(title: str, body: list[str], target: pathlib.Path, closing: bool = False) -> None:
+    """Build an editorial Windows 11-style intro/closing card for the silent preview."""
+    image = Image.new("RGB", (WIDTH, HEIGHT), (10, 25, 46))
+    draw = ImageDraw.Draw(image)
+    ui = load_ui_font(18)
+    small = load_ui_font(15)
+    heading = load_ui_font(42, True)
+    subheading = load_ui_font(25, True)
+    draw.ellipse((-300, 280, 620, 1200), fill=(17, 62, 111))
+    draw.ellipse((850, -420, 1830, 680), fill=(21, 66, 116))
+    draw.ellipse((920, 430, 1810, 1280), fill=(24, 83, 132))
+    draw.rectangle((0, 0, WIDTH, 48), fill=(7, 17, 32))
+    draw.text((28, 14), "Windows 11 Surface • Programming C Summative", font=ui, fill=(221, 232, 246))
+    draw.text((WIDTH - 255, 15), "1600 × 900 preview", font=small, fill=(159, 181, 207))
+
+    draw.rounded_rectangle((110, 120, WIDTH - 110, 775), radius=28,
+                           fill=(19, 31, 49), outline=(78, 111, 149), width=2)
+    draw.text((165, 175), "INDIVIDUAL PROGRAMMING ASSESSMENT", font=small, fill=(105, 192, 250))
+    draw.text((160, 225), title, font=heading, fill=(246, 249, 253))
+
+    y = 325
+    for line in body:
+        draw.rounded_rectangle((160, y, WIDTH - 160, y + 56), radius=10,
+                               fill=(31, 49, 72), outline=(65, 92, 124), width=1)
+        draw.text((184, y + 15), line, font=subheading if not closing else ui, fill=(224, 235, 248))
+        y += 72
+
+    if not closing:
+        draw.text((160, 690), "Byusa M Martin De Poles  •  Student ID 811201785", font=ui, fill=(175, 198, 224))
+    else:
+        draw.text((160, 690), "Use real Tinkercad and Surface captures for the assessed submission.", font=ui, fill=(175, 198, 224))
+
+    draw.rounded_rectangle((160, 720, 950, 755), radius=8, fill=(83, 53, 27), outline=(205, 154, 88), width=1)
+    draw.text((178, 730), "AUTOMATED SILENT PREVIEW  •  NOT THE STUDENT PRESENTATION",
+              font=small, fill=(255, 225, 183))
+    draw.rectangle((0, 826, WIDTH, HEIGHT), fill=(30, 42, 58))
+    draw.rounded_rectangle((540, 840, 1060, 888), radius=15, fill=(47, 61, 79), outline=(85, 102, 126), width=1)
+    for i, color in enumerate(((92, 175, 239), (57, 145, 224), (85, 180, 125), (181, 135, 73))):
+        x = 680 + i * 49
+        draw.rounded_rectangle((x, 850, x + 30, 878), radius=7, fill=color)
+    draw.text((1370, 850), time.strftime("%H:%M"), font=small, fill=(232, 239, 247))
+    image.save(target, format="PNG", optimize=True)
+
+
 def make_video(slides: list[pathlib.Path], target: pathlib.Path, work_dir: pathlib.Path) -> None:
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
@@ -390,12 +434,12 @@ def make_video(slides: list[pathlib.Path], target: pathlib.Path, work_dir: pathl
         for slide in slides:
             safe_path = str(slide.resolve()).replace("'", "'\\''")
             stream.write(f"file '{safe_path}'\n")
-            stream.write("duration 4\n")
+            stream.write("duration 5\n")
         safe_path = str(slides[-1].resolve()).replace("'", "'\\''")
         stream.write(f"file '{safe_path}'\n")
     subprocess.run(
         [ffmpeg, "-y", "-f", "concat", "-safe", "0", "-i", str(listing),
-         "-vf", "fps=25,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast",
+         "-vf", "fps=25,format=yuv420p", "-an", "-c:v", "libx264", "-preset", "veryfast",
          "-movflags", "+faststart", str(target)],
         check=True,
         stdout=subprocess.PIPE,
@@ -586,14 +630,47 @@ def main() -> int:
             generated.append(report_image)
 
         # Use a curated subset as a silent narrated-by-text preview (not a student's presentation).
+        intro_path = SCREENSHOTS / "00_preview_title_card.png"
+        render_title_card(
+            "Programming C Summative",
+            [
+                "Project 1  •  Smart Occupancy Monitoring",
+                "Project 2  •  Linux System Health Manager",
+                "Project 3  •  Student Academic Records",
+                "Project 4  •  Sales Transactions and Callbacks",
+                "Project 5  •  Multi-threaded Document Analyzer",
+            ],
+            intro_path,
+        )
+        generated.append(intro_path)
+
+        outro_path = SCREENSHOTS / "99_preview_closing_card.png"
+        render_title_card(
+            "Five projects. One assessment.",
+            [
+                "Source, unit tests and integration checks",
+                "Arduino Uno compile and Windows launcher validation",
+                "CI output previews are supplementary evidence",
+                "Tinkercad simulation and individual 10-15 minute presentation remain required",
+            ],
+            outro_path,
+            closing=True,
+        )
+        generated.append(outro_path)
+
         slide_names = [
+            "00_preview_title_card.png",
             "project1_wokwi_wiring_reference.png",
-            "project2_system_information.png",
+            "project2_cpu_monitoring.png",
             "project3_student_records_workflow.png",
+            "project3_academic_report.png",
             "project4_sales_function_pointers_callbacks.png",
+            "project4_generated_sales_report.png",
             "project5_multithreaded_document_analysis.png",
+            "project5_generated_per_file_reports.png",
+            "99_preview_closing_card.png",
         ]
-        slides = [SCREENSHOTS / name for name in slide_names]
+        slides = [SCREENSHOTS / name for name in slide_names if (SCREENSHOTS / name).exists()]
         video_path = VIDEO_DIR / "automated_demo_preview.mp4"
         make_video(slides, video_path, temp)
 
