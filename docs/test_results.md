@@ -4,9 +4,9 @@ Last verified: **23 December 2026**.
 
 ## Final automated verification
 
-**Verification snapshot:** GitHub Actions run [#51424568848](https://github.com/BYUSAA/5_Programming_C_Summative-/actions/runs/51424568848); source commit [c6a615aad2ce7855800864a09f5b6a239ade3362](https://github.com/BYUSAA/5_Programming_C_Summative-/commit/c6a615aad2ce7855800864a09f5b6a239ade3362); evidence commit [bd5e476847eab332b44507dd46a565b5936e6aef](https://github.com/BYUSAA/5_Programming_C_Summative-/commit/bd5e476847eab332b44507dd46a565b5936e6aef).
+**Verification snapshot:** GitHub Actions run [#51424679211](https://github.com/BYUSAA/5_Programming_C_Summative-/actions/runs/51424679211); source commit [54fd4e0774cc9cbf577068b6c10a0e8011eceb5d](https://github.com/BYUSAA/5_Programming_C_Summative-/commit/54fd4e0774cc9cbf577068b6c10a0e8011eceb5d); evidence commit [1f410fdaa0beaba15caf0d3acfe5e299f3e1da5e](https://github.com/BYUSAA/5_Programming_C_Summative-/commit/1f410fdaa0beaba15caf0d3acfe5e299f3e1da5e).
 
-**Result: PASS** — [GitHub Actions run #51424568848](https://github.com/BYUSAA/5_Programming_C_Summative-/actions/runs/51424568848), triggered by source/documentation/workflow commit `c6a615aad2ce7855800864a09f5b6a239ade3362`. All four jobs completed successfully. The evidence-generation job published the regenerated PNG/MP4 bundle to the `main` branch as commit `bd5e476847eab332b44507dd46a565b5936e6aef`.
+**Result: PASS** — [GitHub Actions run #51424679211](https://github.com/BYUSAA/5_Programming_C_Summative-/actions/runs/51424679211), triggered by source/documentation/workflow commit `54fd4e0774cc9cbf577068b6c10a0e8011eceb5d`. All four jobs completed successfully. The evidence-generation job published the regenerated PNG/MP4 bundle to the `main` branch as commit `1f410fdaa0beaba15caf0d3acfe5e299f3e1da5e`.
 
 | Job / check | Result | What was verified |
 |---|---|---|
