@@ -1,10 +1,13 @@
+#define _POSIX_C_SOURCE 200809L
 #include "storage.h"
 #include <errno.h>
 #include <stdio.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <stdbool.h>
 
 /* Use a sibling temporary file so a failed save never truncates the last good database. */
 bool storage_save(const StudentDatabase *database, const char *path)
@@ -129,7 +132,15 @@ bool storage_load(StudentDatabase *database, const char *path)
     }
 
     database_init(&loaded);
-    while (read_complete_record_line(stream, line, sizeof(line))) {
+    while (true) {
+        errno = 0;
+        if (!read_complete_record_line(stream, line, sizeof(line))) {
+            if (errno == EOVERFLOW || ferror(stream)) {
+                fprintf(stderr, "Truncated or unreadable student database record in %s.\n", path);
+                goto load_error;
+            }
+            break;
+        }
         Student student = {0};
         Student *stored;
         int consumed = 0;
