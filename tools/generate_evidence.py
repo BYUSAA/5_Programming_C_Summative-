@@ -549,7 +549,7 @@ def main() -> int:
             r"Marks updated",
             r"Students sorted",
             r"Ada Byron",
-            r"1001 \\| Ada Byron",
+            r"1001\\s+\\|\\s+Ada Byron",
         ],
         ])
         p3_image = SCREENSHOTS / "project3_student_records_workflow.png"
@@ -586,7 +586,7 @@ def main() -> int:
             r"Callback operations",
             r"Matching transactions",
             r"Callback matched",
-            r"Notebook \\| 3 units",
+            r"Notebook\\s+\\|\\s+3 units",
             r"Ergonomic Mouse",
             r"Transactions sorted using",
             r"Report saved to",
@@ -624,9 +624,20 @@ def main() -> int:
         report_files = sorted((p5_dir / "reports" / "generated").glob("*_report.txt"))
         if report_files:
             report_text = "\n\n".join(path.read_text(encoding="utf-8") for path in report_files[:3])
+            report_focus = focus_output(report_text, [
+                r"^DOCUMENT SEARCH REPORT$",
+                r"^Worker thread:",
+                r"^Input file:",
+                r"^Search keyword:",
+                r"^Total lines processed:",
+                r"^Keyword occurrences:",
+                r"^Lines containing keyword:",
+                r"^Matching line numbers:",
+                r"^Processing status:",
+            ], limit=27)
             report_image = SCREENSHOTS / "project5_generated_per_file_reports.png"
-            render_terminal("Document Analyzer - Per-file worker reports", report_text, report_image,
-                            "Actual report files written by the concurrent workers in this CI run.")
+            render_terminal("Document Analyzer - Per-file worker reports", report_focus, report_image,
+                            "Actual individual reports written by all three worker threads in this CI run.")
             generated.append(report_image)
 
         # Use a curated subset as a silent narrated-by-text preview (not a student's presentation).
