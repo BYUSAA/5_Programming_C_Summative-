@@ -90,7 +90,7 @@ This matrix maps the assignment brief to the current implementation. A passing C
 | Prepared 10–15-minute individual demonstration | `docs/presentation/demonstration_script.md`, checklist | Student must perform/record it |
 | Explain purpose, design, programming concepts and code | Project READMEs and implementation documentation | Student must explain in own words |
 | Demonstrate working behavior and error handling | Test scripts and demo sequence | Tinkercad and personal Surface runs required |
-| Answer questions confidently | `docs/presentation/technical_questions.md` (when completed) | Lecturer assesses live |
+| Answer questions confidently | Prepared revision guide at `docs/presentation/technical_questions.md`; use it to practise explaining the implementation in your own words | Lecturer assesses the student's live answers |
 
 ## Status summary
 
