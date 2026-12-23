@@ -1,5 +1,87 @@
 # Development setup
 
-Recommended environment: Windows with Ubuntu WSL 2 or native Ubuntu. Install `build-essential`, `make`, Bash, `procps`, `util-linux` and Git. Use VS Code with the C/C++ and ShellCheck extensions. Arduino Project 1 additionally requires Tinkercad Circuits or Arduino IDE with the LiquidCrystal library.
+## Windows 11 Surface (recommended desktop workflow)
 
-Verify C tools with `gcc --version`, `make --version` and `bash --version`. Run `make all test` from the repository root.
+Use Windows 11 and Windows Terminal as the main desktop. Run Bash, GCC and pthread projects inside Ubuntu on WSL 2.
+
+### Install Ubuntu
+
+Open PowerShell as Administrator:
+
+```powershell
+wsl --install -d Ubuntu
+```
+
+Restart if required, open Ubuntu from the Start menu and create its Linux username/password.
+
+### Install development tools inside Ubuntu
+
+```bash
+sudo apt update
+sudo apt install -y git build-essential make bash coreutils procps util-linux python3
+```
+
+Check WSL:
+
+```powershell
+wsl --status
+wsl --list --verbose
+```
+
+Use WSL 2 for the Ubuntu distribution.
+
+## Clone the repository
+
+From PowerShell:
+
+```powershell
+cd $HOME\Documents
+git clone https://github.com/BYUSAA/5_Programming_C_Summative-.git
+cd 5_Programming_C_Summative-
+```
+
+## Run from PowerShell
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\tools\windows\Run-Assessment.ps1 -Project check
+```
+
+Run one project:
+
+```powershell
+.\tools\windows\Run-Assessment.ps1 -Project project1
+.\tools\windows\Run-Assessment.ps1 -Project project2
+.\tools\windows\Run-Assessment.ps1 -Project project3
+.\tools\windows\Run-Assessment.ps1 -Project project4
+.\tools\windows\Run-Assessment.ps1 -Project project5
+```
+
+The PowerShell launcher locates Ubuntu, maps the current Windows repository path to a WSL path, then runs the appropriate Linux command. Project 1 opens Tinkercad in the browser.
+
+## Individual Linux commands
+
+From Ubuntu in the repository root:
+
+```bash
+make check
+make test
+make clean
+```
+
+Build/run individual applications:
+
+```bash
+bash Project_2_Linux_Monitoring/scripts/system_monitor.sh
+make -C Project_3_Student_Records && ./Project_3_Student_Records/build/student_records
+make -C Project_4_Sales_Management && ./Project_4_Sales_Management/build/sales_manager
+make -C Project_5_Document_Analyzer && ./Project_5_Document_Analyzer/build/document_analyzer "IoT" Project_5_Document_Analyzer/input/sample/document1.txt Project_5_Document_Analyzer/input/sample/document2.txt Project_5_Document_Analyzer/input/sample/document3.txt
+```
+
+## Arduino environment
+
+Use Autodesk Tinkercad Circuits for the assessed simulation. Arduino CLI in CI compiles the sketch for Arduino Uno. The code-driven Wokwi circuit is a supplementary development option; only use it as a Tinkercad replacement if the lecturer approves.
+
+## Visual Studio Code
+
+VS Code can edit the repository folder stored on Windows. For Linux builds, open the folder with the WSL extension or use the PowerShell launcher in Windows Terminal. Keep the repository under your user profile and do not run the process-management demo as Administrator/root.
