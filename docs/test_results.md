@@ -4,52 +4,64 @@ Last verified: **23 December 2026**.
 
 ## Final automated verification
 
-**Result: PASS** — [GitHub Actions run #51405343119](https://github.com/BYUSAA/5_Programming_C_Summative-/actions/runs/51405343119), triggered by source/documentation commit `40366abd29aa55da414f7c165aa1c522747113da`. All four jobs completed successfully. The evidence-generation job published the final PNG/MP4 bundle to the `main` branch; the current evidence publication commit is `d1916c2f2830600f0308330cd0cecfd6da6b43e5`.
+**Result: PASS** — [GitHub Actions run #51416193428](https://github.com/BYUSAA/5_Programming_C_Summative-/actions/runs/51416193428), triggered by source/documentation/workflow commit `9f4232c38197f898457ad95864c31bfb2d9c0c86`. All four jobs completed successfully. The evidence-generation job published the regenerated PNG/MP4 bundle to the `main` branch as commit `bfcd1b25673b5578c6d62e1c3e83bdf9884f54f0`.
 
 | Job / check | Result | What was verified |
 |---|---|---|
-| Linux build and integration | PASS | Strict C11 compilation for Projects 3-5; Bash syntax and integration checks for Project 2; Project 1 sketch, Wokwi diagram and sketch synchronization checks. |
-| AddressSanitizer / UndefinedBehaviorSanitizer | PASS | C unit and integration suites executed with memory/undefined-behavior instrumentation. |
+| Linux build and integration | PASS | `make check` completed: strict C11 builds for Projects 3-5; Bash syntax and integration checks for Project 2; Arduino sketch static validation; Wokwi diagram validation and sketch synchronization. |
+| AddressSanitizer / UndefinedBehaviorSanitizer | PASS | C unit and integration suites executed with memory and undefined-behavior instrumentation. |
 | Arduino Uno compile | PASS | Arduino CLI compiled the occupancy sketch for `arduino:avr:uno` with the AVR platform and LiquidCrystal library. |
 | Windows PowerShell validation | PASS | PowerShell parser validated both Windows Surface helper scripts on a Windows GitHub Actions runner. |
-| Evidence generation and publication | PASS | Actual program commands ran through pseudo-terminals, interactive input echo was captured, Windows 11-style frames were rendered, the silent MP4 preview was created and binary assets were published to `main`. |
+| Evidence generation and publication | PASS | Actual application commands ran through pseudo-terminals, interactive input echo was captured, Windows 11-style frames were rendered, the silent MP4 preview was created and PNG/MP4 assets were pushed to `main`. |
 
 ## Project-level verification detail
 
 ### Project 1 - Arduino
 
-- Sketch static requirements checked: named pin definitions, OccupancyRecord structure, checked dynamic allocation, pointer usage, `millis()`, `INPUT_PULLUP`, and no blocking `delay()`.
+- Sketch static requirements checked: named pin definitions, `OccupancyRecord` structure, checked dynamic allocation, pointer usage, `millis()`, `INPUT_PULLUP`, and no blocking `delay()`.
 - Wokwi JSON was parsed and validated for required parts and 21 virtual connections; the Wokwi sketch is checked for synchronization with the primary sketch.
 - Arduino Uno target compilation passed.
-- **Not verified:** a live Tinkercad circuit, LCD contrast, button behavior, LED behavior and the Serial Monitor in the student's own account. Those are still manual assessment activities.
+- **Not verified:** a live Tinkercad circuit, LCD contrast, button behavior, LED behavior and Serial Monitor in the student's own account. Those remain manual assessment activities.
 
 ### Project 2 - Linux System Health Manager
 
-The Bash test suite checks shell syntax, menu startup/exit, system information, CPU/memory/disk sampling, threshold validation, process search/safety, root-mode termination refusal, log viewing/clearing, system-log inspection, user-selected report directories and health report generation.
+The Bash test suite checks shell syntax, menu startup/exit, system information, CPU/memory/disk sampling, threshold validation, process search and safety, root-mode termination refusal, log viewing/clearing, system-log inspection, user-selected report directories and health report generation.
+
+Additional regression cases verify that leading-zero thresholds are interpreted as decimal (for example, `08`), oversized values are rejected, Linux guest CPU counters are not double-counted, and two health reports created in the same second receive distinct filenames.
 
 ### Project 3 - Student Records
 
 The strict build, unit/integration tests and sanitizers cover dynamic student/course arrays, CRUD, course/marks updates, deletion/compaction, duplicate rejection, search, manual sorting, weighted academic analytics, sample data, save/reload and corrupt/truncated database handling.
 
+Academic-report publication uses a temporary sibling file and atomic rename. Tests check successful report creation and preservation of an existing destination on failed publication. The integration run also exercises the selected `STUDENT_REPORT_PATH` output.
+
 ### Project 4 - Sales Management
 
-The strict build, unit/integration tests and sanitizers cover transaction CRUD, numeric/date validation, function-pointer dispatch, predicate callbacks, comparator callbacks, manual search/sort, report calculation, multiple report generation, persistence and corrupt/truncated database handling.
+The strict build, unit/integration tests and sanitizers cover transaction CRUD, numeric/date validation, function-pointer dispatch, predicate callbacks, comparator callbacks, manual search/sort, report calculation, repeated report generation, persistence and corrupt/truncated database handling.
+
+Additional API guards cover null database/callback inputs. Product text rejects pipe delimiters and carriage-return/newline characters so serialized rows cannot be injected. A final database-save failure returns a non-zero process status.
 
 ### Project 5 - Document Analyzer
 
 The strict build, unit/integration tests and sanitizers cover case-insensitive/non-overlapping matching, occurrence and matching-line counts, exact line numbers, one worker per input, thread creation/join status, missing-file handling, duplicate input basenames, report collision handling and per-file report output.
 
+The keyword search handles null line/keyword pointers safely. Before an atomic report is published, the matching line numbers are checked to be non-zero, strictly ascending and within the processed line count.
+
 ## Evidence files published
 
 The central `evidence/screenshots/` folder contains **19 PNGs**:
 - A generated Arduino wiring concept (explicitly labelled mockup, not a Tinkercad capture).
-- Linux monitor output views.
+- Focused Linux monitor views, including the measured CPU percentage, memory totals/available value, mounted filesystems, safe process termination, activity history and the actual user-selected health-report file contents.
 - Student Records workflow and generated academic report.
 - Sales function-pointer/callback output and generated sales report.
-- Multi-threaded worker output and the summary extracted from all three actual per-file reports.
+- Multi-threaded worker output and summaries from the actual per-file reports.
 - Intro and closing cards for the automated preview.
 
 The `evidence/demo video/automated_demo_preview.mp4` is an approximately **50-second silent preview** with title/closing cards. It is not the individual 10-15-minute presentation.
+
+## Workflow behavior
+
+Main-branch runs are serialized so concurrent evidence publishers cannot race while committing binary PNG/MP4 files. Documentation-only pushes (`docs/**` and Markdown files) are excluded from the CI push trigger; source, workflow and tooling changes still trigger verification.
 
 ## Checks that still require the student
 
