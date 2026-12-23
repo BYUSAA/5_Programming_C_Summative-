@@ -1,9 +1,27 @@
+#define _POSIX_C_SOURCE 200809L
 #include "analytics.h"
 #include "input.h"
 #include <stdio.h>
+#include <ctype.h>
+#include <errno.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <time.h>
+#include <unistd.h>
+
+static bool product_names_equal(const char *left, const char *right)
+{
+    size_t index = 0;
+    if (left == NULL || right == NULL)
+        return false;
+    while (left[index] != '\0' && right[index] != '\0') {
+        if (tolower((unsigned char)left[index]) !=
+            tolower((unsigned char)right[index]))
+            return false;
+        index++;
+    }
+    return left[index] == right[index];
+}
 
 static void write_sales_report(FILE *stream, const SalesDatabase *database,
                                const char *selected_product, const char *generated_at)
@@ -22,7 +40,7 @@ static void write_sales_report(FILE *stream, const SalesDatabase *database,
             lowest = transaction->total_amount;
         if (selected_product != NULL &&
             strcmp(selected_product, "-") != 0 &&
-            strcmp(transaction->product, selected_product) == 0)
+            product_names_equal(transaction->product, selected_product))
             product_revenue += transaction->total_amount;
     }
 
@@ -44,11 +62,14 @@ static void write_sales_report(FILE *stream, const SalesDatabase *database,
 void generate_sales_report(const SalesDatabase *database)
 {
     char product[64];
-    char report_path[256];
+    char temporary_path[256];
+    char report_path[264];
     char timestamp[32];
     time_t now = time(NULL);
     struct tm *local_time = localtime(&now);
-    FILE *report;
+    FILE *report = NULL;
+    int descriptor = -1;
+    bool published = false;
 
     if (!input_read_text("Product name for product revenue (or - to skip): ",
                          product, sizeof(product)))
@@ -58,27 +79,67 @@ void generate_sales_report(const SalesDatabase *database)
         strcpy(timestamp, "undated");
     }
 
-    (void)mkdir("reports", 0755);
-    if (mkdir("reports/generated", 0755) != 0) {
-        /* Existing report directory is expected; fopen below verifies access. */
+    if (mkdir("reports", 0755) != 0 && errno != EEXIST) {
+        perror("Could not create reports directory");
+        return;
     }
-    if (snprintf(report_path, sizeof(report_path),
-                 "reports/generated/sales_report_%s.txt", timestamp) >=
-        (int)sizeof(report_path)) {
+    if (mkdir("reports/generated", 0755) != 0 && errno != EEXIST) {
+        perror("Could not create generated reports directory");
+        return;
+    }
+
+    if (snprintf(temporary_path, sizeof(temporary_path),
+                 "reports/generated/sales_report_%s_XXXXXX", timestamp) >=
+        (int)sizeof(temporary_path)) {
         fputs("Sales report path is too long.\n", stderr);
         return;
     }
 
-    write_sales_report(stdout, database, product, timestamp);
-    report = fopen(report_path, "w");
+    /* mkstemp gives every report a unique name, even within the same second. */
+    descriptor = mkstemp(temporary_path);
+    if (descriptor < 0) {
+        perror("Could not create unique sales report");
+        return;
+    }
+    report = fdopen(descriptor, "w");
     if (report == NULL) {
-        perror("Could not create sales report");
+        perror("Could not open sales report stream");
+        close(descriptor);
+        unlink(temporary_path);
         return;
     }
+    descriptor = -1;
+
+    write_sales_report(stdout, database, product, timestamp);
     write_sales_report(report, database, product, timestamp);
-    if (fclose(report) != 0) {
-        perror("Could not finish sales report");
-        return;
+
+    if (fflush(report) != 0 || fsync(fileno(report)) != 0) {
+        perror("Could not flush sales report");
+        goto cleanup;
     }
+    if (fclose(report) != 0) {
+        report = NULL;
+        perror("Could not close sales report");
+        goto cleanup;
+    }
+    report = NULL;
+
+    if (snprintf(report_path, sizeof(report_path), "%s.txt", temporary_path) >=
+        (int)sizeof(report_path)) {
+        fputs("Final sales report path is too long.\n", stderr);
+        goto cleanup;
+    }
+    if (rename(temporary_path, report_path) != 0) {
+        perror("Could not publish sales report");
+        goto cleanup;
+    }
+
     printf("Report saved to %s\n", report_path);
+    published = true;
+
+cleanup:
+    if (report != NULL)
+        (void)fclose(report);
+    if (!published)
+        (void)unlink(temporary_path);
 }
