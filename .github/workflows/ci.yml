@@ -1,5 +1,10 @@
 name: Build and test
 
+# Serialize main-branch evidence publishing so parallel runs cannot conflict on binary PNG/MP4 outputs.
+concurrency:
+  group: programming-c-summative-${{ github.ref }}
+  cancel-in-progress: false
+
 on:
   push:
     branches: [main]
