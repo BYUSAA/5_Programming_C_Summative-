@@ -3,6 +3,8 @@ name: Build and test
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'evidence/**'
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -45,3 +47,40 @@ jobs:
           cp Project_1_Arduino_Occupancy/src/occupancy_monitor.ino \
             "$RUNNER_TEMP/occupancy_monitor/occupancy_monitor.ino"
           arduino-cli compile --fqbn arduino:avr:uno "$RUNNER_TEMP/occupancy_monitor"
+
+
+  generate-and-publish-evidence:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [linux-build-and-test, arduino-build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Install evidence rendering tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential make ffmpeg python3-pil fonts-dejavu-core bash coreutils procps util-linux
+      - name: Build applications for evidence capture
+        run: make all
+      - name: Capture reproducible program-output evidence and demo preview
+        run: python3 tools/generate_evidence.py
+      - name: Publish generated evidence to main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -Eeuo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add evidence/
+          if git diff --cached --quiet; then
+            echo "Evidence outputs are unchanged; no commit is necessary."
+            exit 0
+          fi
+          git commit -m "docs(evidence): add CI captures and demo preview"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main

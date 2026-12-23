@@ -1,10 +1,10 @@
 # Evidence index
 
-Only add evidence captured from the actual Tinkercad simulator or program execution. The checked-in sample reports and automated test outputs are useful test fixtures, not substitutes for the student's own screenshots.
+Evidence is separated by provenance. CI-generated terminal images are reproducible captures of actual program output in GitHub Actions. They are not screenshots of the student's desktop. The Project 1 wiring graphic is generated from `diagram.json`, not from a simulator. Only add genuine Tinkercad screenshots after operating the simulator; do not describe a wiring reference or CI render as Tinkercad evidence.
 
 ## Project 1 - Arduino occupancy circuit
 
-Save genuine Tinkercad screenshots in `Project_1_Arduino_Occupancy/screenshots/`.
+Save genuine Tinkercad screenshots in `evidence/screenshots/` (or `Project_1_Arduino_Occupancy/screenshots/`) after running the actual circuit. The generated `project1_wokwi_wiring_reference.png` is only a wiring reference; Wokwi is supplemental, and the rubric explicitly says Tinkercad.
 
 | Filename | Required proof | Status |
 |---|---|---|
@@ -21,7 +21,7 @@ Save genuine Tinkercad screenshots in `Project_1_Arduino_Occupancy/screenshots/`
 
 ## Project 2 - Linux System Health Manager
 
-Save genuine Ubuntu/WSL screenshots in `Project_2_Linux_Monitoring/screenshots/`.
+Use the CI-generated `project2_*.png` captures as reproducible program-output evidence, then add your own Ubuntu/WSL screenshots to `evidence/screenshots/` for the personal environment demonstration.
 
 | Filename | Required proof | Status |
 |---|---|---|
@@ -54,3 +54,8 @@ The automated Linux tests already cover shell syntax, thresholds, activity loggi
 | 10-15-minute individual live demonstration or recording showing the five projects and explaining implementation decisions | Student to perform/record |
 
 See [Manual Run and Evidence Guide](manual_run_and_evidence_guide.md) for exact steps and screenshot filenames.
+
+
+## CI-generated evidence
+
+The GitHub Actions workflow produces images under `evidence/screenshots/` by rendering actual program output from successful CI executions. It also creates `evidence/demo video/automated_demo_preview.mp4`, a short silent project walkthrough. These generated files support the demonstration but do not meet the separate requirement for the student's narrated 10–15-minute live demonstration/recording. Your genuine Tinkercad circuit screenshots remain outstanding until the circuit is run in Tinkercad.

@@ -56,6 +56,10 @@ Run C applications from their own project directory so their documented relative
 
 GitHub Actions runs strict C builds/tests and sanitizer checks on Ubuntu, and compiles the occupancy sketch for Arduino Uno using Arduino CLI. Arduino circuit behavior must additionally be simulated in Tinkercad; CI cannot verify physical pin wiring, LCD visibility or button behavior.
 
+## Evidence and demonstration files
+
+The `evidence/` directory contains CI-rendered program-output captures and a short silent demo preview generated from actual executions on GitHub Actions. These are supplementary technical evidence—not screenshots of your own desktop, not Tinkercad simulator captures, and not a replacement for your required individual 10–15-minute presentation. Add your genuine Tinkercad screenshots and your own narrated demonstration before final submission. See [evidence/README.md](evidence/README.md).
+
 ## Assessment alignment
 
 `docs/requirements_traceability.md` maps assignment requirements to implementation files and verifiable evidence. `docs/evidence_index.md` records the real screenshots/reports collected during final verification.
