@@ -25,6 +25,35 @@ if not DOCX_PATH.is_file() or not RESULTS_PATH.is_file():
     raise SystemExit("The current DOCX report and docs/test_results.md must exist")
 
 
+def normalize_manual_page_breaks(document) -> int:
+    """Move legacy page breaks onto the next heading to avoid orphan blank pages."""
+    paragraphs = list(document.paragraphs)
+    normalized = 0
+    for index, paragraph in enumerate(paragraphs):
+        page_breaks = paragraph._element.xpath('.//w:br[@w:type="page"]')
+        if not page_breaks:
+            continue
+
+        next_content = next(
+            (candidate for candidate in paragraphs[index + 1:] if candidate.text.strip()),
+            None,
+        )
+        if next_content is not None:
+            next_content.paragraph_format.page_break_before = True
+
+        for page_break in page_breaks:
+            page_break.getparent().remove(page_break)
+            normalized += 1
+
+        # These paragraphs exist only to hold the page break; remove the empty spacer too.
+        if not paragraph.text.strip() and not paragraph._element.xpath(".//w:t"):
+            parent = paragraph._element.getparent()
+            if parent is not None:
+                parent.remove(paragraph._element)
+
+    return normalized
+
+
 def update_paragraph(paragraph) -> bool:
     original = "".join(run.text for run in paragraph.runs)
     if not original:
@@ -55,6 +84,7 @@ def update_paragraph(paragraph) -> bool:
 
 
 doc = Document(DOCX_PATH)
+normalized_page_breaks = normalize_manual_page_breaks(doc)
 changed = 0
 for paragraph in doc.paragraphs:
     changed += int(update_paragraph(paragraph))
@@ -86,6 +116,15 @@ doc.core_properties.comments = (
     "remains the student's responsibility."
 )
 doc.save(DOCX_PATH)
+
+remaining_manual_breaks = sum(
+    len(paragraph._element.xpath('.//w:br[@w:type="page"]'))
+    for paragraph in doc.paragraphs
+)
+if remaining_manual_breaks:
+    raise SystemExit(
+        f"Report still contains {remaining_manual_breaks} manual page break(s)"
+    )
 
 results = RESULTS_PATH.read_text(encoding="utf-8")
 results = re.sub(r"(GitHub Actions run #)\d+", rf"\g<1>{RUN_ID}", results)
@@ -120,4 +159,7 @@ for section in doc.sections:
 for value in (RUN_ID, SOURCE_SHA, EVIDENCE_SHA):
     if value not in all_text or value not in results:
         raise SystemExit(f"Verification identifier was not propagated: {value}")
-print(f"Updated submission report metadata in {changed} paragraph(s); run {RUN_ID}.")
+print(
+    f"Updated submission report metadata in {changed} paragraph(s); "
+    f"normalized {normalized_page_breaks} legacy page break(s); run {RUN_ID}."
+)
