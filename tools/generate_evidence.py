@@ -518,15 +518,19 @@ def main() -> int:
 
         report_dir = p2_work / "selected-report-location"
         output = p2_run("report", f"7\n{report_dir}\n0\n")
-        report_output = focus_output(output, [
-            r"Report directory", r"Report generated:", r"SYSTEM HEALTH REPORT",
-            r"Generated:", r"[[]SYSTEM[]]", r"Hostname:", r"Kernel:", r"Uptime:",
-            r"[[]CPU[]]", r"Usage snapshot:", r"[[]MEMORY[]]", r"Mem:",
-            r"[[]DISK[]]", r"Filesystem", r"system_health_",
-        ], limit=24)
+        report_files = sorted(report_dir.glob("system_health_*.txt"))
+        if not report_files:
+            raise RuntimeError("The user-selected health report was not created by the application.")
+        report_path = report_files[-1]
+        report_contents = report_path.read_text(encoding="utf-8")
+        report_output = (
+            f"User-selected destination: {report_dir}\n"
+            f"Generated report: {report_path.name}\n\n"
+            f"{report_contents}"
+        )
         target = SCREENSHOTS / "project2_user_selected_health_report.png"
         render_terminal("Linux Monitor — User-Selected Health Report", report_output, target,
-                        "Health report created by the application in a user-selected temporary output directory.")
+                        "Actual report file read back from the output directory selected during the Bash menu session.")
         generated.append(target)
 
         log_output = p2_run("activity", "8\n0\n")
