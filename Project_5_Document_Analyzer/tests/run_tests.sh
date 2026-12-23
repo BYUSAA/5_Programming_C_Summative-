@@ -59,10 +59,11 @@ cp "$TMP/input/two.txt" "$TMP/input/b/shared.txt"
 
 
 # A destination collision must produce an error and must not leave a partial report.
+cp "$TMP/input/one.txt" "$TMP/input/blocked.txt"
 mkdir -p "$TMP/reports/generated/blocked_file1_report.txt"
 if (
   cd "$TMP"
-  "$BIN" IoT input/one.txt > "$TMP/report-failure.txt" 2>&1
+  "$BIN" IoT input/blocked.txt > "$TMP/report-failure.txt" 2>&1
 ); then
   echo 'A report destination that is a directory should fail.' >&2
   exit 1
