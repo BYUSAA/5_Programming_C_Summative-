@@ -4,7 +4,10 @@ from __future__ import annotations
 import os
 import re
 from pathlib import Path
+
 from docx import Document
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.shared import Pt, RGBColor
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCX_PATH = ROOT / "docs" / "final_submission" / "Programming_C_Summative_Report.docx"
@@ -22,7 +25,7 @@ if not DOCX_PATH.is_file() or not RESULTS_PATH.is_file():
     raise SystemExit("The current DOCX report and docs/test_results.md must exist")
 
 
-def update_paragraph(paragraph):
+def update_paragraph(paragraph) -> bool:
     original = "".join(run.text for run in paragraph.runs)
     if not original:
         return False
@@ -60,21 +63,22 @@ for table in doc.tables:
         for cell in row.cells:
             for paragraph in cell.paragraphs:
                 changed += int(update_paragraph(paragraph))
+
 footer_text = f"Verified run #{RUN_ID} | Source {SOURCE_SHA} | Evidence {EVIDENCE_SHA}"
 for section in doc.sections:
     footer = section.footer
     metadata_paragraph = next(
-        (p for p in footer.paragraphs if p.text.startswith("Verified run #")),
+        (paragraph for paragraph in footer.paragraphs if paragraph.text.startswith("Verified run #")),
         None,
     )
     if metadata_paragraph is None:
         metadata_paragraph = footer.add_paragraph()
     metadata_paragraph.text = footer_text
-    metadata_paragraph.alignment = 1
+    metadata_paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
     for run in metadata_paragraph.runs:
         run.font.name = "Aptos"
-        run.font.size = __import__("docx").shared.Pt(6.5)
-        run.font.color.rgb = __import__("docx").shared.RGBColor(91, 101, 115)
+        run.font.size = Pt(6.5)
+        run.font.color.rgb = RGBColor(91, 101, 115)
 
 doc.core_properties.comments = (
     f"Latest successful GitHub Actions run {RUN_ID}; source {SOURCE_SHA}; "
@@ -89,10 +93,30 @@ results = re.sub(r"(actions/runs/)\d+", rf"\g<1>{RUN_ID}", results)
 results = re.sub(r"(triggered by source/documentation/workflow commit .)[0-9a-f]{40}(.)", rf"\g<1>{SOURCE_SHA}\g<2>", results)
 results = re.sub(r"(published the regenerated PNG/MP4 bundle to the .main. branch as commit .)[0-9a-f]{40}(.)", rf"\g<1>{EVIDENCE_SHA}\g<2>", results)
 results = re.sub(r"(published commit .)[0-9a-f]{40}(.)", rf"\g<1>{EVIDENCE_SHA}\g<2>", results)
+snapshot = (
+    f"**Verification snapshot:** GitHub Actions run [#{RUN_ID}]"
+    f"(https://github.com/BYUSAA/5_Programming_C_Summative-/actions/runs/{RUN_ID}); "
+    f"source commit [{SOURCE_SHA}]"
+    f"(https://github.com/BYUSAA/5_Programming_C_Summative-/commit/{SOURCE_SHA}); "
+    f"evidence commit [{EVIDENCE_SHA}]"
+    f"(https://github.com/BYUSAA/5_Programming_C_Summative-/commit/{EVIDENCE_SHA})."
+)
+if "**Verification snapshot:**" in results:
+    results = re.sub(r"\*\*Verification snapshot:\*\*[^\n]*", snapshot, results, count=1)
+else:
+    marker = "## Final automated verification\n\n"
+    if marker not in results:
+        raise SystemExit("Could not find the automated verification section in docs/test_results.md")
+    results = results.replace(marker, marker + snapshot + "\n\n", 1)
 RESULTS_PATH.write_text(results, encoding="utf-8")
 
-all_text = "\n".join(p.text for p in doc.paragraphs)
-all_text += "\n" + "\n".join(cell.text for table in doc.tables for row in table.rows for cell in row.cells)
+all_text = "\n".join(paragraph.text for paragraph in doc.paragraphs)
+all_text += "\n" + "\n".join(
+    cell.text for table in doc.tables for row in table.rows for cell in row.cells
+)
+for section in doc.sections:
+    all_text += "\n" + "\n".join(paragraph.text for paragraph in section.header.paragraphs)
+    all_text += "\n" + "\n".join(paragraph.text for paragraph in section.footer.paragraphs)
 for value in (RUN_ID, SOURCE_SHA, EVIDENCE_SHA):
     if value not in all_text or value not in results:
         raise SystemExit(f"Verification identifier was not propagated: {value}")
