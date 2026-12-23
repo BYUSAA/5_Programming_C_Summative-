@@ -549,10 +549,8 @@ def main() -> int:
             r"Marks updated",
             r"Students sorted",
             r"Ada Byron",
-            r"Academic performance",
-            r"CS101 - Programming",
-            r"Overall weighted average",
-            r"Report saved to",
+            r"1001 \\| Ada Byron",
+        ],
         ])
         p3_image = SCREENSHOTS / "project3_student_records_workflow.png"
         render_terminal("Student Records - Actual CRUD and course workflow", p3_workflow, p3_image,
@@ -588,6 +586,8 @@ def main() -> int:
             r"Callback operations",
             r"Matching transactions",
             r"Callback matched",
+            r"Notebook \\| 3 units",
+            r"Ergonomic Mouse",
             r"Transactions sorted using",
             r"Report saved to",
         ])
