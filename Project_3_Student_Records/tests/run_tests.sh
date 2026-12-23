@@ -8,7 +8,7 @@ DB="$TMP/students.db"
 OUT="$TMP/first-run.txt"
 
 # Register two students and courses; update identity and course marks; search, sort and report.
-printf '1\n1001\nAda\nLovelace\nComputing\n2\n1\n1002\nGrace\nHopper\nComputing\n1\n6\n1001\nCS101\nProgramming\n90\n100\n6\n1002\nCS102\nAlgorithms\n40\n100\n4\n1001\nAda\nByron\nComputer Science\n3\n7\n1001\nCS101\n95\n9\nByron\n10\n3\n8\n1001\n11\n5\n1002\n2\n0\n' | STUDENT_DB_PATH="$DB" "$BIN" >"$OUT"
+printf '1\n1001\nAda\nLovelace\nComputing\n2\n1\n1002\nGrace\nHopper\nComputing\n1\n6\n1001\nCS101\nProgramming\n90\n100\n6\n1002\nCS102\nAlgorithms\n40\n100\n4\n1001\nAda\nByron\nComputer Science\n3\n7\n1001\nCS101\n95\n9\nByron\n10\n3\n8\n1001\n11\n5\n1002\n2\n0\n' | STUDENT_DB_PATH="$DB" STUDENT_REPORT_PATH="$TMP/academic-report.txt" "$BIN" >"$OUT"
 grep -q 'Student 1001 registered successfully' "$OUT"
 grep -q 'Student 1002 registered successfully' "$OUT"
 grep -q 'Course CS101 added' "$OUT"
