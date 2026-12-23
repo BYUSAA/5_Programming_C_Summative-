@@ -1,35 +1,52 @@
-# Project 5 — Multi-threaded Document Search and Analysis System
+# Project 5 - Multi-threaded Document Search and Analysis System
+
+**Student:** Byusa M Martin De Poles  
+**Student ID:** 811201785  
+**Language:** C11  
+**Concurrency API:** POSIX threads (pthreads)
+
+## Purpose
+
+The program searches one or more text files for a keyword. It creates one POSIX worker thread per input file, joins every successfully created worker, summarizes the outcome and writes a separate report for every input.
+
+Reports contain the input path, worker number, keyword, total lines processed, non-overlapping keyword occurrence count, matching-line count, exact 1-based matching line numbers and processing status.
 
 ## Build and run
 
+From the repository root:
+
 ```bash
-make
+make -C Project_5_Document_Analyzer clean all test
+./Project_5_Document_Analyzer/build/document_analyzer "IoT" \
+  Project_5_Document_Analyzer/input/sample/document1.txt \
+  Project_5_Document_Analyzer/input/sample/document2.txt \
+  Project_5_Document_Analyzer/input/sample/document3.txt
+```
+
+Or from the project directory:
+
+```bash
+cd Project_5_Document_Analyzer
+make clean all test
 ./build/document_analyzer "IoT" input/sample/document1.txt input/sample/document2.txt input/sample/document3.txt
 ```
 
-Run from this project directory. Each input file is assigned to one POSIX worker thread. Reports are created under `reports/generated/` using the sanitized input basename plus its argument index, so repeated basenames in different folders do not overwrite one another. Example reports generated from the included sample documents are in `reports/examples/`.
+Usage: `document_analyzer <keyword> <file1> [file2 ...]`. A non-empty keyword and at least one file are required. Up to 256 input files are supported per run.
 
-## Features
+## Thread lifecycle
 
-- Command-line keyword and multiple file arguments.
-- One `pthread_create()` worker per valid input file and `pthread_join()` for each successfully created worker.
-- Independent per-thread result structures and per-file reports.
-- `getline()`-based line reading; total lines, non-overlapping case-insensitive keyword occurrences, matching-line count and exact 1-based matching line numbers.
-- Handles missing/unreadable input files, invalid arguments, oversized paths/keywords, allocation errors, report errors and pthread creation/join errors.
-- Reports contain input path, keyword, counters, matching line numbers and SUCCESS/FAILED status.
+For each valid input, the main thread initializes one `DocumentResult`, creates a worker with `pthread_create()`, records whether creation succeeded, joins every created worker with `pthread_join()`, and reads the result only after successful join. Each worker owns its counters, matching-line array and unique report path.
 
-## Thread design
+## Search behavior
 
-Each worker writes only to its own `DocumentResult`; no shared mutable counters or common report stream are used. Therefore these result updates do not require a mutex. The main thread reads results only after joining workers. The program returns a non-zero status if any input worker fails.
+Matching is case-insensitive for ASCII text. Occurrences are non-overlapping. A line is counted once in matching-lines even if the keyword occurs several times on that line. Line numbers are 1-based.
 
-## Tests
+## Reports
 
-```bash
-make clean all test
-```
+Reports are written to `reports/generated/`. A sanitized basename plus input index gives each input a unique name, for example `document1_file1_report.txt`. Reports are written to a unique temporary sibling file, flushed and synchronized, then renamed only after complete output is ready.
 
-Unit tests cover case-insensitive matching and repeated occurrences. Integration tests cover multiple files, counts, exact line-number lists, separate reports, missing input, no-match behavior and invalid command-line arguments.
+## Error handling and tests
 
-## Report naming
+Invalid arguments, overlong paths/keywords, allocation failures, thread creation/join errors, missing/unreadable files, read errors and report-write errors are handled. Run `make -C Project_5_Document_Analyzer clean all test` for unit/integration coverage.
 
-For `input/sample/document1.txt` supplied as the first input produces `reports/generated/document1_file1_report.txt`. The input index guarantees a distinct report filename even when two files share the same basename.
+See the `documentation/` directory for thread design, line-matching rules, report format, file handling and test cases.
