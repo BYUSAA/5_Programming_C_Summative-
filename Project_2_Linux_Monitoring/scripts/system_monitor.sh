@@ -20,7 +20,7 @@ fi
 : "${MEMORY_THRESHOLD:=80}"
 : "${DISK_THRESHOLD:=85}"
 
-for module in common system_info cpu_monitor memory_monitor disk_monitor process_manager report_generator activity_logger input_validation; do
+for module in common system_info cpu_monitor memory_monitor disk_monitor process_manager report_generator activity_logger input_validation system_log_viewer; do
     # shellcheck source=/dev/null
     source "$LIB_DIR/$module.sh"
 done
@@ -40,12 +40,13 @@ show_menu() {
 7. Generate a system health report
 8. View activity history
 9. Clear activity log
+10. Inspect system logs
 0. Exit
 MENU
 }
 
 main() {
-    local choice
+    local choice selected_report_dir
     while true; do
         show_menu
         if ! read_menu_choice choice; then
@@ -60,11 +61,19 @@ main() {
             4) monitor_disk ;;
             5) view_or_search_processes ;;
             6) terminate_process_safely ;;
-            7) generate_health_report "$REPORT_DIR" ;;
+            7)
+                if selected_report_dir="$(read_report_directory "$REPORT_DIR")"; then
+                    generate_health_report "$selected_report_dir"
+                else
+                    printf 'Report generation cancelled because the destination is unavailable.\n' >&2
+                    log_event 'Report generation cancelled: invalid destination directory'
+                fi
+                ;;
             8) view_activity_log "$LOG_FILE" ;;
             9) clear_activity_log "$LOG_FILE" ;;
+            10) view_system_logs ;;
             0) log_event "Application exited by user"; printf 'Goodbye.\n'; return 0 ;;
-            *) printf 'Invalid menu choice.\n' ;;
+            *) printf 'Invalid menu choice. Select an option from 0 to 10.\n' ;;
         esac
         printf '\n'
     done

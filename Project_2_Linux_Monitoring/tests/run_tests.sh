@@ -16,6 +16,7 @@ source "$PROJECT/lib/cpu_monitor.sh"
 source "$PROJECT/lib/memory_monitor.sh"
 source "$PROJECT/lib/disk_monitor.sh"
 source "$PROJECT/lib/report_generator.sh"
+source "$PROJECT/lib/system_log_viewer.sh"
 
 pass() { printf 'PASS: %s\n' "$1"; }
 fail() { printf 'FAIL: %s\n' "$1" >&2; exit 1; }
@@ -34,12 +35,19 @@ pass 'activity logger'
 is_protected_pid 1 || fail 'PID 1 must be protected'
 is_protected_pid 0 || fail 'PID 0 must be protected'
 is_protected_pid "$$" || fail 'current shell must be protected'
+is_protected_pid 0008 && is_protected_pid 0001 || fail 'leading-zero protected PID handling'
 ! is_protected_pid 99999999 || fail 'ordinary positive PID should not be inherently protected'
 pass 'process termination protected-PID checks'
 
 printf 'YES\n' | (clear_activity_log "$MONITOR_LOG_FILE" >/dev/null) || fail 'clear log operation'
 [[ -s "$MONITOR_LOG_FILE" ]] || fail 'clear log should itself be logged'
 pass 'confirmed log clearing and audit event'
+
+# Verify an explicit user-selected log file can be inspected without root access.
+printf 'kernel: sample boot message\nnetwork: interface ready\n' > "$TMP/system.log"
+system_output="$(SYSTEM_LOG_FILE="$TMP/system.log" SYSTEM_LOG_LINES=2 view_system_logs)"
+grep -q 'kernel: sample boot message' <<<"$system_output" || fail 'system log file inspection'
+pass 'system log inspection from an explicit readable file'
 
 # Exercise the read-only system monitors against the current Linux host.
 display_system_info > "$TMP/system-info.txt"
@@ -55,19 +63,28 @@ report_path="$(awk -F': ' '/Report generated:/ {print $2}' "$TMP/report-generati
 [[ -s "$report_path" ]] || fail 'health report generation'
 grep -q '\[MEMORY\]' "$report_path" || fail 'health report memory section'
 
+selected_dir="$TMP/user-selected-reports"
+printf '%s\n' "$selected_dir" | selected_result="$(read_report_directory "$TMP/default-reports")"
+[[ "$selected_result" == "$selected_dir" ]] || fail 'user-selected report directory'
+generate_health_report "$selected_result" > "$TMP/selected-report.txt"
+grep -q 'Report generated:' "$TMP/selected-report.txt" || fail 'report from user-selected directory'
+[[ -n "$(find "$selected_dir" -maxdepth 1 -name 'system_health_*.txt' -print -quit)" ]] || fail 'selected report file exists'
+
 # Verify that process termination blocks PID 1 before any signal is sent.
 if printf '1\n' | terminate_process_safely > "$TMP/protected-process.txt" 2>&1; then
     fail 'protected PID termination should be rejected'
 fi
 grep -q 'protected process' "$TMP/protected-process.txt" || fail 'protected PID warning'
-pass 'system, CPU, memory, disk, report generation and process-safety checks'
+pass 'system, CPU, memory, disk, logs, report directory selection and process-safety checks'
 
-# Smoke-test the actual interactive entry point, including clean menu exit.
-printf '0\n' | MONITOR_LOG_FILE="$TMP/menu.log" MONITOR_REPORT_DIR="$TMP/menu-reports" \
-    bash "$PROJECT/scripts/system_monitor.sh" >"$TMP/menu.txt"
+# Smoke-test the actual interactive entry point, including clean menu exit and system-log menu.
+printf '10\n0\n' | SYSTEM_LOG_FILE="$TMP/system.log" MONITOR_LOG_FILE="$TMP/menu.log" \
+    MONITOR_REPORT_DIR="$TMP/menu-reports" bash "$PROJECT/scripts/system_monitor.sh" >"$TMP/menu.txt"
 grep -q 'LINUX SYSTEM HEALTH MANAGER' "$TMP/menu.txt" || fail 'interactive menu display'
+grep -q 'Inspect system logs' "$TMP/menu.txt" || fail 'system log menu option'
+grep -q 'kernel: sample boot message' "$TMP/menu.txt" || fail 'system log menu operation'
 grep -q 'Goodbye.' "$TMP/menu.txt" || fail 'interactive menu exit'
 grep -q 'Application exited by user' "$TMP/menu.log" || fail 'interactive exit activity log'
-pass 'interactive application menu startup and graceful exit'
+pass 'interactive menu startup, system log inspection and graceful exit'
 
 printf 'All Linux monitoring tests passed.\n'

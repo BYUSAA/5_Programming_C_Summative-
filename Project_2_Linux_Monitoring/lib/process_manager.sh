@@ -17,16 +17,30 @@ view_or_search_processes() {
 
 is_protected_pid() {
     local pid="$1"
+    local decimal_pid
     [[ "$pid" =~ ^[0-9]+$ ]] || return 0
-    (( pid <= 1 || pid == $$ || pid == PPID ))
+    # Linux PIDs are small integers. Reject oversized values before Bash arithmetic.
+    [[ "${#pid}" -le 10 ]] || return 0
+    decimal_pid=$((10#$pid))
+    (( decimal_pid <= 1 || decimal_pid == $$ ||
+       decimal_pid == BASHPID || decimal_pid == PPID ))
 }
 
 terminate_process_safely() {
-    local pid owner current answer
+    local pid owner current answer confirmed_owner
     print_section 'SAFE PROCESS TERMINATION'
+
+    # A root shell can signal critical services even when they are not owned by
+    # an ordinary user. Refuse termination entirely when the monitor is elevated.
+    if (( EUID == 0 )); then
+        printf 'Process termination is disabled when running as root. Start the monitor as a normal user.\n' >&2
+        log_event 'Blocked process termination because the monitor is running as root'
+        return 1
+    fi
+
     printf 'PID to terminate: '
     IFS= read -r pid || return 1
-    if [[ ! "$pid" =~ ^[1-9][0-9]*$ ]]; then
+    if [[ ! "$pid" =~ ^[1-9][0-9]*$ || "${#pid}" -gt 10 ]]; then
         printf 'Invalid PID.\n' >&2
         log_event "Rejected invalid PID: $pid"
         return 1
@@ -41,13 +55,14 @@ terminate_process_safely() {
         log_event "Termination requested for unavailable PID $pid"
         return 1
     fi
-    owner="$(ps -o user= -p "$pid" | xargs)"
+    owner="$(ps -o user= -p "$pid" 2>/dev/null | xargs)"
     current="$(id -un)"
-    if [[ "$owner" != "$current" ]]; then
-        printf 'Refusing to terminate PID %s: it is owned by %s, not %s.\n' "$pid" "$owner" "$current" >&2
-        log_event "Blocked termination of PID $pid owned by $owner"
+    if [[ -z "$owner" || "$owner" != "$current" ]]; then
+        printf 'Refusing to terminate PID %s: it is owned by %s, not %s.\n' "$pid" "${owner:-unknown}" "$current" >&2
+        log_event "Blocked termination of PID $pid owned by ${owner:-unknown}"
         return 1
     fi
+
     printf 'Target: '
     ps -p "$pid" -o pid,user,pcpu,pmem,comm
     printf 'Send SIGTERM to PID %s? Type YES to confirm: ' "$pid"
@@ -57,6 +72,21 @@ terminate_process_safely() {
         log_event "Termination cancelled for PID $pid"
         return 0
     fi
+
+    # Recheck existence and ownership immediately before signalling to reduce
+    # the risk of acting on a PID that has exited and been reused.
+    if ! kill -0 "$pid" 2>/dev/null; then
+        printf 'PID %s is no longer running; no signal was sent.\n' "$pid"
+        log_event "PID $pid exited before termination"
+        return 1
+    fi
+    confirmed_owner="$(ps -o user= -p "$pid" 2>/dev/null | xargs)"
+    if [[ "$confirmed_owner" != "$current" ]]; then
+        printf 'PID ownership changed; refusing to send a signal.\n' >&2
+        log_event "Ownership changed before terminating PID $pid"
+        return 1
+    fi
+
     if kill -TERM "$pid" 2>/dev/null; then
         printf 'SIGTERM sent to PID %s. The process may take time to exit.\n' "$pid"
         log_event "Sent SIGTERM to PID $pid"
