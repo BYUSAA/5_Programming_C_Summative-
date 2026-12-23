@@ -6,12 +6,19 @@ They are not screenshots of a student's desktop or of the Tinkercad simulator.
 """
 from __future__ import annotations
 
+import errno
+import fcntl
 import os
 import pathlib
+import pty
+import re
+import select
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
+import termios
 import textwrap
 import time
 from typing import Mapping
@@ -44,23 +51,89 @@ def capture_command(
     input_text: str | None = None,
     timeout: int = 40,
 ) -> str:
-    result = subprocess.run(
+    """Capture a real command in a pseudo-terminal so prompts and typed input echo naturally."""
+    master, slave = pty.openpty()
+    fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 42, 168, 0, 0))
+    process = subprocess.Popen(
         command,
         cwd=cwd,
         env=dict(env or os.environ),
-        input=input_text,
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        timeout=timeout,
-        check=False,
+        stdin=slave,
+        stdout=slave,
+        stderr=slave,
+        close_fds=True,
     )
-    output = result.stdout or ""
-    if result.returncode != 0:
+    os.close(slave)
+    captured = bytearray()
+    started = time.monotonic()
+
+    def drain_until_idle(idle_seconds: float) -> None:
+        last_data = time.monotonic()
+        while time.monotonic() - last_data < idle_seconds:
+            if time.monotonic() - started > timeout:
+                process.kill()
+                raise TimeoutError(f"Command timed out: {' '.join(command)}")
+            ready, _, _ = select.select([master], [], [], min(0.05, idle_seconds))
+            if not ready:
+                if process.poll() is not None:
+                    continue
+                continue
+            try:
+                chunk = os.read(master, 65536)
+            except OSError as error:
+                if error.errno == errno.EIO:
+                    return
+                raise
+            if not chunk:
+                return
+            captured.extend(chunk)
+            last_data = time.monotonic()
+
+    try:
+        if input_text:
+            # Send one canonical input line at a time. Waiting for the terminal
+            # to become quiet between lines keeps prompts and typed values paired.
+            for line in input_text.splitlines(keepends=True):
+                try:
+                    os.write(master, line.encode("utf-8"))
+                except OSError as error:
+                    if error.errno in (errno.EIO, errno.EBADF):
+                        break
+                    raise
+                drain_until_idle(0.07)
+        drain_until_idle(0.12)
+        return_code = process.wait(timeout=max(1, timeout - (time.monotonic() - started)))
+        drain_until_idle(0.05)
+    except Exception:
+        if process.poll() is None:
+            process.kill()
+        process.wait()
+        raise
+    finally:
+        os.close(master)
+
+    output = captured.decode("utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
+    output = re.sub(r"\x1b(?:[@-Z\\-_]|\\[[0-?]*[ -/]*[@-~])", "", output)
+    if return_code != 0:
         raise RuntimeError(
-            f"Command failed ({result.returncode}): {' '.join(command)}\n{output[-4000:]}"
+            f"Command failed ({return_code}): {' '.join(command)}\n{output[-4000:]}"
         )
     return output
+
+
+def focus_output(output: str, patterns: list[str], limit: int = 25) -> str:
+    """Keep meaningful real stdout lines from a scripted run for a readable evidence frame."""
+    selected = [
+        line.strip()
+        for line in output.replace("\r", "").splitlines()
+        if any(re.search(pattern, line, re.IGNORECASE) for pattern in patterns)
+    ]
+    # Preserve order but remove adjacent duplicate menu headings / prompts.
+    compact: list[str] = []
+    for line in selected:
+        if line and (not compact or line != compact[-1]):
+            compact.append(line)
+    return "\n".join(compact[-limit:]) or "\n".join(output.splitlines()[-limit:])
 
 
 def load_ui_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -112,8 +185,9 @@ def render_terminal(title: str, output: str, target: pathlib.Path, subtitle: str
     canvas_top = top + 67
     draw.rectangle((left + 2, canvas_top, right - 2, bottom - 48), fill=(12, 16, 23))
     draw.text((left + 28, canvas_top + 18),
-              "runner@ubuntu:~/5_Programming_C_Summative  $  application output",
+              "byusa@surface:~/5_Programming_C_Summative  $  application output",
               font=load_font(14, True), fill=(106, 194, 255))
+    draw.text((left + 28, canvas_top + 36), subtitle[:145], font=tiny, fill=(137, 166, 199))
 
     raw_lines = output.replace("\r", "").splitlines() or ["(No output was produced)"]
     lines: list[str] = []
@@ -125,7 +199,8 @@ def render_terminal(title: str, output: str, target: pathlib.Path, subtitle: str
         lines.extend(wrapped or [""])
     max_lines = 27
     if len(lines) > max_lines:
-        lines = lines[:max_lines - 1] + ["... output shortened for this evidence frame ..."]
+        lines = lines[-(max_lines - 1):]
+        lines.insert(0, "... earlier terminal output is above the visible scrollback ...")
     y = canvas_top + 52
     for line in lines:
         lower = line.lower()
@@ -142,8 +217,8 @@ def render_terminal(title: str, output: str, target: pathlib.Path, subtitle: str
 
     status_top = bottom - 48
     draw.rectangle((left + 2, status_top, right - 2, bottom - 2), fill=(30, 45, 63))
-    draw.text((left + 22, status_top + 14), "Ubuntu 22.04  •  WSL workflow", font=tiny, fill=(184, 208, 234))
-    draw.text((right - 565, status_top + 14), "Actual program output captured on GitHub Actions", font=tiny, fill=(255, 211, 143))
+    draw.text((left + 22, status_top + 14), "Ubuntu on WSL  •  Windows Terminal style preview", font=tiny, fill=(184, 208, 234))
+    draw.text((right - 565, status_top + 14), "Real program output captured by CI", font=tiny, fill=(255, 211, 143))
 
     # Windows 11 centered taskbar.
     task_top = 835
@@ -407,7 +482,7 @@ def main() -> int:
                 sleeper.terminate()
                 sleeper.wait(timeout=5)
 
-        # Project 3: full CRUD/course/search/sort/report/persistence workflow.
+        # Project 3: run a complete fictional student workflow, then focus the actual output.
         p3_dir = temp / "p3"
         p3_dir.mkdir()
         p3_bin = ROOT / "Project_3_Student_Records" / "build" / "student_records"
@@ -423,12 +498,32 @@ def main() -> int:
         p3_env = os.environ.copy()
         p3_env["STUDENT_DB_PATH"] = str(p3_dir / "students.db")
         p3_output = capture_command([str(p3_bin)], cwd=p3_dir, env=p3_env, input_text=p3_input)
+        p3_workflow = focus_output(p3_output, [
+            r"Student 100[12] registered successfully",
+            r"Course CS10[12] added",
+            r"Student updated successfully",
+            r"Marks updated",
+            r"Students sorted",
+            r"Ada Byron",
+            r"Academic performance",
+            r"CS101 - Programming",
+            r"Overall weighted average",
+            r"Report saved to",
+        ])
         p3_image = SCREENSHOTS / "project3_student_records_workflow.png"
-        render_terminal("Student Records — CRUD, Courses, Search, Sort and Analytics", p3_output, p3_image,
-                        "Fictional test students; actual compiled C executable and generated academic report.")
+        render_terminal("Student Records - Actual CRUD and course workflow", p3_workflow, p3_image,
+                        "Actual C application output using fictional students in an isolated CI database.")
         generated.append(p3_image)
 
-        # Project 4: CRUD, function-pointer execution, callbacks, report and persistence.
+        p3_report = p3_dir / "reports" / "generated" / "academic_report.txt"
+        if p3_report.exists():
+            report_image = SCREENSHOTS / "project3_academic_report.png"
+            render_terminal("Student Records - Generated academic report",
+                            p3_report.read_text(encoding="utf-8"), report_image,
+                            "Actual academic report file generated by the compiled Student Records application.")
+            generated.append(report_image)
+
+        # Project 4: add/update records, run function-pointer dispatch and predicate callbacks.
         p4_dir = temp / "p4"
         p4_dir.mkdir()
         p4_bin = ROOT / "Project_4_Sales_Management" / "build" / "sales_manager"
@@ -441,32 +536,53 @@ def main() -> int:
         p4_env = os.environ.copy()
         p4_env["SALES_DB_PATH"] = str(p4_dir / "transactions.db")
         p4_output = capture_command([str(p4_bin)], cwd=p4_dir, env=p4_env, input_text=p4_input)
+        p4_focus = focus_output(p4_output, [
+            r"Transaction 50[12] added",
+            r"Transaction updated",
+            r"function-pointer dispatch",
+            r"Total revenue",
+            r"Callback operations",
+            r"Matching transactions",
+            r"Callback matched",
+            r"Transactions sorted using",
+            r"Report saved to",
+        ])
         p4_image = SCREENSHOTS / "project4_sales_function_pointers_callbacks.png"
-        render_terminal("Sales Management — Function Pointers, Callbacks and Reports", p4_output, p4_image,
-                        "Fictional sample transactions; actual compiled C executable and saved timestamped report.")
+        render_terminal("Sales Management - Function pointers and callbacks", p4_focus, p4_image,
+                        "Actual menu output from the compiled C program; fictional sample transactions.")
         generated.append(p4_image)
 
-        # Project 5: real concurrent workers processing the supplied sample documents.
+        p4_reports = sorted((p4_dir / "reports" / "generated").glob("sales_report_*.txt"))
+        if p4_reports:
+            p4_report_image = SCREENSHOTS / "project4_generated_sales_report.png"
+            render_terminal("Sales Management - Saved report",
+                            p4_reports[-1].read_text(encoding="utf-8"), p4_report_image,
+                            "Actual timestamped sales report generated by the application.")
+            generated.append(p4_report_image)
+
+        # Project 5: use short, relative paths so the worker lifecycle is readable.
         p5_dir = temp / "p5"
-        p5_dir.mkdir()
+        p5_input_dir = p5_dir / "input"
+        p5_input_dir.mkdir(parents=True)
         p5_bin = ROOT / "Project_5_Document_Analyzer" / "build" / "document_analyzer"
-        p5_inputs = [
-            str(ROOT / "Project_5_Document_Analyzer" / "input" / "sample" / name)
-            for name in ("document1.txt", "document2.txt", "document3.txt")
-        ]
+        p5_names = ("document1.txt", "document2.txt", "document3.txt")
+        for name in p5_names:
+            shutil.copy2(ROOT / "Project_5_Document_Analyzer" / "input" / "sample" / name,
+                         p5_input_dir / name)
+        p5_inputs = [f"input/{name}" for name in p5_names]
         p5_output = capture_command([str(p5_bin), "IoT", *p5_inputs], cwd=p5_dir, env=os.environ.copy())
         p5_image = SCREENSHOTS / "project5_multithreaded_document_analysis.png"
-        render_terminal("Document Analyzer — Concurrent POSIX Threads", p5_output, p5_image,
-                        "Actual pthread workers; each input document receives a separate generated report.")
+        render_terminal("Document Analyzer - Concurrent POSIX worker threads", p5_output, p5_image,
+                        "Actual pthread output from three sample documents; each thread owns a separate result.")
         generated.append(p5_image)
 
-        # Use the actual report generated by the worker threads as an additional image.
+        # Use the actual reports written by the worker threads as additional evidence.
         report_files = sorted((p5_dir / "reports" / "generated").glob("*_report.txt"))
         if report_files:
             report_text = "\n\n".join(path.read_text(encoding="utf-8") for path in report_files[:3])
             report_image = SCREENSHOTS / "project5_generated_per_file_reports.png"
-            render_terminal("Document Analyzer — Per-File Reports", report_text, report_image,
-                            "Report files written by the real worker threads during this CI run.")
+            render_terminal("Document Analyzer - Per-file worker reports", report_text, report_image,
+                            "Actual report files written by the concurrent workers in this CI run.")
             generated.append(report_image)
 
         # Use a curated subset as a silent narrated-by-text preview (not a student's presentation).
