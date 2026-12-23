@@ -7,7 +7,7 @@ make
 ./build/document_analyzer "IoT" input/sample/document1.txt input/sample/document2.txt input/sample/document3.txt
 ```
 
-Run from this project directory. Each input file is assigned to one POSIX worker thread. Reports are created under `reports/generated/` using the input basename. Example reports generated from the included sample documents are in `reports/examples/`.
+Run from this project directory. Each input file is assigned to one POSIX worker thread. Reports are created under `reports/generated/` using the sanitized input basename plus its argument index, so repeated basenames in different folders do not overwrite one another. Example reports generated from the included sample documents are in `reports/examples/`.
 
 ## Features
 
@@ -32,4 +32,4 @@ Unit tests cover case-insensitive matching and repeated occurrences. Integration
 
 ## Report naming
 
-For `input/sample/document1.txt`, the default report is `reports/generated/document1_report.txt`. Keep input basenames unique within a run so reports do not overwrite one another.
+For `input/sample/document1.txt` supplied as the first input produces `reports/generated/document1_file1_report.txt`. The input index guarantees a distinct report filename even when two files share the same basename.

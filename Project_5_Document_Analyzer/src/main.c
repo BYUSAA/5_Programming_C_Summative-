@@ -36,7 +36,7 @@ int main(int argc, char **argv)
         int status;
         if (!copy_argument(results[i].input_path, sizeof(results[i].input_path), argv[i + 2]) ||
             !copy_argument(results[i].keyword, sizeof(results[i].keyword), keyword) ||
-            !build_report_path(results[i].report_path, sizeof(results[i].report_path), argv[i + 2])) {
+            !build_report_path(results[i].report_path, sizeof(results[i].report_path), argv[i + 2], i + 1)) {
             snprintf(results[i].error_message, sizeof(results[i].error_message), "Input path or keyword is too long");
             results[i].success = false;
             fprintf(stderr, "[File %zu] Invalid or excessively long path.\n", i + 1);
