@@ -22,7 +22,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "evidence"
 SCREENSHOTS = EVIDENCE / "screenshots"
 VIDEO_DIR = EVIDENCE / "demo video"
-WIDTH, HEIGHT = 1440, 900
+WIDTH, HEIGHT = 1600, 900
 
 
 def load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -63,19 +63,57 @@ def capture_command(
     return output
 
 
+def load_ui_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    candidates = [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf",
+    ]
+    for candidate in candidates:
+        if pathlib.Path(candidate).exists():
+            return ImageFont.truetype(candidate, size=size)
+    return ImageFont.load_default()
+
+
 def render_terminal(title: str, output: str, target: pathlib.Path, subtitle: str) -> None:
-    image = Image.new("RGB", (WIDTH, HEIGHT), (17, 24, 39))
+    """Render real CI stdout inside a clearly-labelled Windows 11-style desktop frame."""
+    image = Image.new("RGB", (WIDTH, HEIGHT), (12, 31, 57))
     draw = ImageDraw.Draw(image)
-    draw.rounded_rectangle((30, 25, WIDTH - 30, HEIGHT - 25), radius=20, fill=(9, 14, 24), outline=(70, 83, 103), width=2)
-    draw.rounded_rectangle((30, 25, WIDTH - 30, 112), radius=20, fill=(30, 41, 59))
-    draw.rectangle((30, 85, WIDTH - 30, 112), fill=(30, 41, 59))
-    draw.ellipse((55, 55, 73, 73), fill=(239, 90, 90))
-    draw.ellipse((85, 55, 103, 73), fill=(235, 190, 75))
-    draw.ellipse((115, 55, 133, 73), fill=(82, 190, 120))
-    title_font = load_font(24, True)
-    body_font = load_font(18)
-    small_font = load_font(13)
-    draw.text((165, 47), title[:76], font=title_font, fill=(238, 243, 250))
+    ui = load_ui_font(17)
+    ui_bold = load_ui_font(18, True)
+    body_font = load_font(17)
+    tiny = load_ui_font(12)
+
+    # Soft Windows-style desktop background.
+    draw.ellipse((-220, 250, 720, 1190), fill=(20, 63, 111))
+    draw.ellipse((720, -400, 1740, 680), fill=(18, 53, 96))
+    draw.ellipse((930, 400, 1830, 1280), fill=(24, 74, 123))
+    draw.rectangle((0, 0, WIDTH, 48), fill=(7, 17, 32))
+    draw.text((26, 13), "Windows 11 desktop preview", font=ui, fill=(214, 228, 245))
+    draw.text((WIDTH - 390, 13), "Surface-style layout  •  1600 × 900", font=tiny, fill=(160, 185, 214))
+
+    # Windows Terminal application frame.
+    left, top, right, bottom = 70, 76, WIDTH - 70, 805
+    draw.rounded_rectangle((left, top, right, bottom), radius=16, fill=(18, 22, 31), outline=(96, 116, 143), width=2)
+    draw.rounded_rectangle((left, top, right, top + 66), radius=16, fill=(34, 41, 53))
+    draw.rectangle((left, top + 44, right, top + 66), fill=(34, 41, 53))
+    draw.rounded_rectangle((left + 18, top + 9, left + 320, top + 52), radius=9, fill=(20, 26, 36))
+    draw.text((left + 34, top + 20), "Ubuntu (WSL)  ▾", font=ui_bold, fill=(239, 244, 250))
+    draw.text((left + 345, top + 19), "+", font=ui_bold, fill=(214, 226, 241))
+    draw.text((left + 390, top + 20), "⌄", font=ui, fill=(169, 187, 210))
+    draw.text((left + 520, top + 20), "Windows Terminal  |  " + title[:54], font=tiny, fill=(185, 201, 222))
+
+    # Windows window controls.
+    control_y = top + 33
+    for x in (right - 112, right - 74):
+        draw.rectangle((x - 13, control_y - 8, x + 13, control_y + 8), outline=(160, 176, 198), width=1)
+    draw.line((right - 36, control_y - 8, right - 20, control_y + 8), fill=(235, 169, 169), width=2)
+    draw.line((right - 36, control_y + 8, right - 20, control_y - 8), fill=(235, 169, 169), width=2)
+
+    canvas_top = top + 67
+    draw.rectangle((left + 2, canvas_top, right - 2, bottom - 48), fill=(12, 16, 23))
+    draw.text((left + 28, canvas_top + 18),
+              "runner@ubuntu:~/5_Programming_C_Summative  $  application output",
+              font=load_font(14, True), fill=(106, 194, 255))
 
     raw_lines = output.replace("\r", "").splitlines() or ["(No output was produced)"]
     lines: list[str] = []
@@ -83,72 +121,188 @@ def render_terminal(title: str, output: str, target: pathlib.Path, subtitle: str
         if not line:
             lines.append("")
             continue
-        wrapped = textwrap.wrap(line, width=112, replace_whitespace=False, drop_whitespace=False)
+        wrapped = textwrap.wrap(line, width=124, replace_whitespace=False, drop_whitespace=False)
         lines.extend(wrapped or [""])
-    max_lines = 31
+    max_lines = 27
     if len(lines) > max_lines:
-        lines = lines[:max_lines - 1] + ["... output shortened for evidence image ..."]
-    y = 145
+        lines = lines[:max_lines - 1] + ["... output shortened for this evidence frame ..."]
+    y = canvas_top + 52
     for line in lines:
-        draw.text((62, y), line, font=body_font, fill=(180, 225, 190) if line.strip().startswith(("PASS:", "ENTRY accepted", "EXIT accepted", "[Worker]")) else (215, 224, 238))
+        lower = line.lower()
+        if line.strip().startswith(("PASS:", "[Thread", "[Worker]")) or "successfully" in lower or "completed" in lower:
+            fill = (128, 220, 165)
+        elif "error" in lower or "warning" in lower or "failed" in lower:
+            fill = (255, 174, 135)
+        else:
+            fill = (221, 228, 238)
+        draw.text((left + 28, y), line, font=body_font, fill=fill)
         y += 22
-        if y > HEIGHT - 100:
+        if y > bottom - 104:
             break
 
-    draw.line((58, HEIGHT - 92, WIDTH - 58, HEIGHT - 92), fill=(65, 77, 96), width=1)
-    draw.text((62, HEIGHT - 75), subtitle[:150], font=small_font, fill=(245, 190, 105))
+    status_top = bottom - 48
+    draw.rectangle((left + 2, status_top, right - 2, bottom - 2), fill=(30, 45, 63))
+    draw.text((left + 22, status_top + 14), "Ubuntu 22.04  •  WSL workflow", font=tiny, fill=(184, 208, 234))
+    draw.text((right - 565, status_top + 14), "Actual program output captured on GitHub Actions", font=tiny, fill=(255, 211, 143))
+
+    # Windows 11 centered taskbar.
+    task_top = 835
+    draw.rounded_rectangle((330, task_top, 1270, 888), radius=17, fill=(28, 39, 54), outline=(83, 105, 132), width=1)
+    sx, sy = 472, 852
+    draw.rectangle((sx, sy, sx + 12, sy + 12), fill=(91, 172, 240))
+    draw.rectangle((sx + 15, sy, sx + 27, sy + 12), fill=(91, 172, 240))
+    draw.rectangle((sx, sy + 15, sx + 12, sy + 27), fill=(91, 172, 240))
+    draw.rectangle((sx + 15, sy + 15, sx + 27, sy + 27), fill=(91, 172, 240))
+    draw.rounded_rectangle((530, 850, 760, 876), radius=12, fill=(44, 57, 75))
+    draw.text((547, 855), "Search", font=tiny, fill=(175, 192, 213))
+    for i, color in enumerate(((65, 147, 222), (84, 181, 126), (196, 143, 78), (115, 148, 219))):
+        x = 795 + i * 53
+        draw.rounded_rectangle((x, 850, x + 31, 881), radius=8, fill=color)
+    draw.text((1300, 849), time.strftime("%H:%M"), font=tiny, fill=(230, 239, 248))
+    draw.text((1300, 868), time.strftime("%d/%m/%Y"), font=tiny, fill=(186, 204, 224))
+    draw.rounded_rectangle((42, 788, 565, 820), radius=8, fill=(76, 54, 29), outline=(205, 154, 88), width=1)
+    draw.text((55, 797), "CI RENDER  •  NOT A PERSONAL WINDOWS SCREENSHOT", font=tiny, fill=(255, 225, 183))
     image.save(target, format="PNG", optimize=True)
 
 
 def render_wokwi_reference(target: pathlib.Path) -> None:
-    diagram_path = ROOT / "Project_1_Arduino_Occupancy" / "wokwi" / "diagram.json"
+    """Render a detailed Windows/Tinkercad-style circuit concept; never claim it is a live capture."""
     import json
 
+    diagram_path = ROOT / "Project_1_Arduino_Occupancy" / "wokwi" / "diagram.json"
     diagram = json.loads(diagram_path.read_text(encoding="utf-8"))
     parts = {part["id"]: part for part in diagram["parts"]}
-    image = Image.new("RGB", (WIDTH, HEIGHT), (15, 23, 42))
+    image = Image.new("RGB", (WIDTH, HEIGHT), (238, 243, 249))
     draw = ImageDraw.Draw(image)
-    title_font = load_font(30, True)
-    head_font = load_font(21, True)
-    body_font = load_font(18)
-    small_font = load_font(14)
-    draw.text((55, 42), "PROJECT 1 — SMART OCCUPANCY MONITOR", font=title_font, fill=(230, 241, 255))
-    draw.text((57, 92), "Wokwi circuit reference generated from the checked-in diagram.json", font=body_font, fill=(151, 185, 217))
+    ui = load_ui_font(15)
+    ui_bold = load_ui_font(17, True)
+    title_font = load_ui_font(23, True)
+    tiny = load_ui_font(12)
 
-    # Visual wiring map: descriptive reference, not a simulator screenshot.
-    draw.rounded_rectangle((60, 190, 500, 610), radius=26, fill=(25, 79, 133), outline=(105, 180, 236), width=4)
-    draw.text((100, 220), "ARDUINO UNO R3", font=head_font, fill=(255, 255, 255))
-    pin_rows = [
-        ("D12 / D11", "LCD RS / E"), ("D5 / D4 / D3 / D2", "LCD D4–D7"),
-        ("D7", "ENTRY button"), ("D8", "EXIT button"),
-        ("D9", "GREEN LED"), ("D10", "RED LED"),
-        ("5V / GND", "LCD power / common ground"),
+    # Browser chrome and Tinkercad-inspired application header.
+    draw.rectangle((0, 0, WIDTH, 42), fill=(27, 37, 51))
+    draw.ellipse((18, 14, 30, 26), fill=(240, 108, 98))
+    draw.ellipse((38, 14, 50, 26), fill=(240, 190, 86))
+    draw.ellipse((58, 14, 70, 26), fill=(89, 190, 125))
+    draw.rounded_rectangle((100, 8, 630, 34), radius=12, fill=(48, 60, 76))
+    draw.text((118, 13), "tinkercad.com/things/occupancy-monitor", font=tiny, fill=(218, 229, 241))
+    draw.rectangle((0, 42, WIDTH, 100), fill=(255, 255, 255))
+    draw.text((24, 59), "TINKERCAD", font=title_font, fill=(31, 105, 180))
+    draw.text((205, 64), "Circuits  /  Smart Occupancy Monitoring", font=ui_bold, fill=(40, 54, 70))
+    draw.rounded_rectangle((1080, 55, 1200, 87), radius=8, fill=(232, 244, 255), outline=(74, 143, 207), width=1)
+    draw.text((1100, 63), "Circuits", font=ui_bold, fill=(31, 105, 180))
+    draw.text((1220, 64), "Schematic", font=ui, fill=(84, 99, 117))
+    draw.text((1375, 64), "Code", font=ui_bold, fill=(44, 67, 91))
+
+    # Work area with subtle circuit-grid points.
+    canvas_right = 1295
+    draw.rectangle((0, 100, canvas_right, 826), fill=(246, 249, 252))
+    for x in range(24, canvas_right, 20):
+        for y in range(118, 820, 20):
+            draw.ellipse((x, y, x + 2, y + 2), fill=(220, 229, 238))
+
+    # Breadboard with power rails and contact rows.
+    bx1, by1, bx2, by2 = 665, 385, 1235, 735
+    draw.rounded_rectangle((bx1, by1, bx2, by2), radius=12, fill=(246, 247, 244), outline=(167, 176, 184), width=3)
+    draw.line((bx1 + 18, by1 + 24, bx2 - 18, by1 + 24), fill=(220, 83, 84), width=3)
+    draw.line((bx1 + 18, by1 + 44, bx2 - 18, by1 + 44), fill=(61, 133, 209), width=3)
+    draw.line((bx1 + 18, by2 - 44, bx2 - 18, by2 - 44), fill=(220, 83, 84), width=3)
+    draw.line((bx1 + 18, by2 - 24, bx2 - 18, by2 - 24), fill=(61, 133, 209), width=3)
+    draw.text((bx1 + 18, by1 + 2), "+", font=tiny, fill=(200, 68, 69))
+    draw.text((bx1 + 18, by1 + 30), "−", font=tiny, fill=(53, 120, 193))
+    draw.line((bx1 + 20, by1 + 174, bx2 - 20, by1 + 174), fill=(193, 199, 204), width=2)
+    for row in range(10):
+        for col in range(47):
+            x = bx1 + 29 + col * 11
+            y = by1 + 82 + row * 9
+            draw.ellipse((x, y, x + 3, y + 3), fill=(126, 137, 145))
+
+    # Arduino Uno board, USB, microcontroller and headers.
+    ax1, ay1, ax2, ay2 = 85, 340, 610, 705
+    draw.rounded_rectangle((ax1, ay1, ax2, ay2), radius=28, fill=(36, 112, 169), outline=(20, 73, 117), width=4)
+    draw.rounded_rectangle((ax1 - 48, ay1 + 100, ax1 + 28, ay1 + 190), radius=10, fill=(165, 174, 182), outline=(96, 107, 117), width=3)
+    draw.text((ax1 + 40, ay1 + 24), "ARDUINO", font=title_font, fill=(246, 251, 255))
+    draw.text((ax1 + 255, ay1 + 31), "UNO R3", font=title_font, fill=(246, 251, 255))
+    draw.rounded_rectangle((ax1 + 194, ay1 + 125, ax1 + 390, ay1 + 263), radius=8, fill=(24, 31, 40), outline=(182, 195, 205), width=3)
+    for pin in range(14):
+        x = ax1 + 42 + pin * 34
+        draw.rounded_rectangle((x, ay1 + 4, x + 12, ay1 + 16), radius=3, fill=(25, 35, 44), outline=(199, 207, 213), width=1)
+        draw.text((x - 2, ay1 + 22), str(pin), font=tiny, fill=(245, 248, 252))
+    for pin in range(6):
+        x = ax1 + 350 + pin * 31
+        draw.rounded_rectangle((x, ay2 - 19, x + 12, ay2 - 7), radius=3, fill=(25, 35, 44), outline=(199, 207, 213), width=1)
+        draw.text((x, ay2 - 43), f"A{pin}", font=tiny, fill=(245, 248, 252))
+    draw.text((ax1 + 35, ay2 - 66), "DIGITAL PINS  |  POWER  |  ANALOG IN", font=tiny, fill=(231, 241, 250))
+
+    # LCD 1602 with example initial state.
+    lx1, ly1, lx2, ly2 = 720, 145, 1180, 315
+    draw.rounded_rectangle((lx1, ly1, lx2, ly2), radius=12, fill=(55, 64, 65), outline=(38, 47, 49), width=4)
+    draw.rectangle((lx1 + 28, ly1 + 27, lx2 - 28, ly2 - 34), fill=(101, 151, 103), outline=(28, 52, 32), width=4)
+    draw.text((lx1 + 54, ly1 + 53), "Inside: 0/10", font=load_font(24, True), fill=(12, 43, 22))
+    draw.text((lx1 + 54, ly1 + 92), "Available: 10", font=load_font(24, True), fill=(12, 43, 22))
+    draw.text((lx1 + 28, ly2 - 23), "LCD 16x2  •  RS 12  E 11  D4–D7: 5,4,3,2", font=tiny, fill=(237, 243, 244))
+
+    def draw_button(x: int, y: int, color: tuple[int, int, int], label: str) -> None:
+        draw.rounded_rectangle((x, y, x + 112, y + 70), radius=10, fill=(212, 218, 224), outline=(115, 128, 139), width=2)
+        draw.ellipse((x + 28, y + 8, x + 84, y + 58), fill=color, outline=(80, 89, 100), width=2)
+        draw.text((x + 12, y + 75), label, font=ui_bold, fill=(43, 57, 70))
+    draw_button(735, 495, (58, 171, 104), "ENTRY · D7")
+    draw_button(885, 495, (202, 76, 79), "EXIT · D8")
+
+    # Status LEDs and current-limiting resistors.
+    draw.ellipse((1070, 508, 1126, 564), fill=(78, 199, 126), outline=(33, 102, 63), width=3)
+    draw.text((1050, 574), "GREEN · D9", font=tiny, fill=(38, 78, 54))
+    draw.rounded_rectangle((1138, 526, 1225, 547), radius=7, fill=(225, 207, 166), outline=(137, 122, 91), width=2)
+    draw.ellipse((1070, 632, 1126, 688), fill=(214, 78, 77), outline=(113, 44, 45), width=3)
+    draw.text((1050, 700), "RED · D10", font=tiny, fill=(106, 42, 42))
+    draw.rounded_rectangle((1138, 650, 1225, 671), radius=7, fill=(225, 207, 166), outline=(137, 122, 91), width=2)
+
+    # Color-coded wire routes derived from the source pin map.
+    wires = [
+        ([(610, 375), (650, 375), (650, 220), (720, 220)], (54, 156, 86), 5),
+        ([(610, 392), (642, 392), (642, 240), (720, 240)], (43, 85, 166), 5),
+        ([(610, 420), (652, 420), (652, 525), (735, 525)], (66, 166, 111), 4),
+        ([(610, 443), (635, 443), (635, 568), (885, 568)], (224, 124, 58), 4),
+        ([(610, 466), (645, 466), (645, 536), (1070, 536)], (51, 148, 91), 4),
+        ([(610, 488), (660, 488), (660, 660), (1070, 660)], (200, 70, 75), 4),
     ]
-    y = 280
-    for pin, function in pin_rows:
-        draw.rounded_rectangle((92, y, 455, y + 38), radius=8, fill=(35, 101, 163))
-        draw.text((108, y + 7), pin, font=small_font, fill=(255, 255, 255))
-        draw.text((285, y + 7), function, font=small_font, fill=(220, 238, 255))
-        y += 46
+    for points, color, width in wires:
+        draw.line(points, fill=color, width=width, joint="curve")
 
-    components = [
-        ("LCD 16x2", "RS 12 · E 11 · D4–D7: 5,4,3,2", (34, 117, 100)),
-        ("ENTRY pushbutton", "D7 ↔ GND · INPUT_PULLUP", (55, 91, 144)),
-        ("EXIT pushbutton", "D8 ↔ GND · INPUT_PULLUP", (55, 91, 144)),
-        ("GREEN LED", "D9 through 220Ω · cathode GND", (31, 129, 89)),
-        ("RED LED", "D10 through 220Ω · cathode GND", (160, 66, 66)),
-    ]
-    y = 190
-    for name, detail, color in components:
-        draw.rounded_rectangle((610, y, 1365, y + 72), radius=14, fill=color, outline=(210, 225, 242), width=2)
-        draw.text((640, y + 11), name, font=head_font, fill=(255, 255, 255))
-        draw.text((640, y + 42), detail, font=small_font, fill=(242, 247, 252))
-        y += 88
+    # Components sidebar.
+    draw.rectangle((canvas_right, 100, WIDTH, 826), fill=(255, 255, 255), outline=(203, 213, 224), width=2)
+    draw.text((1320, 124), "COMPONENTS", font=ui_bold, fill=(49, 65, 82))
+    draw.rounded_rectangle((1320, 163, 1575, 199), radius=7, fill=(247, 249, 251), outline=(190, 201, 213), width=1)
+    draw.text((1332, 173), "Search components", font=tiny, fill=(121, 135, 150))
+    component_labels = ["Arduino Uno R3", "Breadboard", "LCD 16x2", "Pushbutton ×2", "LED Green / Red", "220Ω Resistors", "Jumper wires"]
+    y = 224
+    for label in component_labels:
+        draw.rounded_rectangle((1320, y, 1575, y + 52), radius=8, fill=(248, 250, 252), outline=(221, 227, 234), width=1)
+        draw.ellipse((1333, y + 15, 1353, y + 35), fill=(86, 153, 207))
+        draw.text((1364, y + 17), label, font=tiny, fill=(54, 68, 84))
+        y += 62
 
-    draw.rounded_rectangle((60, 690, 1365, 790), radius=14, fill=(58, 43, 25), outline=(215, 157, 71), width=2)
-    draw.text((85, 707), "IMPORTANT EVIDENCE LABEL", font=head_font, fill=(255, 207, 130))
-    draw.text((85, 746), "This is a generated wiring reference from diagram.json — NOT a screenshot of a live Wokwi/Tinkercad simulation.", font=small_font, fill=(255, 235, 207))
-    draw.text((60, 830), f"Verified parts in JSON: {len(parts)} · virtual connections: {len(diagram.get('connections', []))}", font=small_font, fill=(161, 181, 206))
+    draw.rounded_rectangle((35, 760, 1260, 811), radius=9, fill=(94, 58, 27), outline=(203, 151, 82), width=2)
+    draw.text((54, 770), "ILLUSTRATIVE CIRCUIT MOCKUP — NOT A LIVE TINKERCAD / WOKWI SCREENSHOT", font=ui_bold, fill=(255, 226, 182))
+    draw.text((54, 792), "Pin map: LCD D12/D11/D5/D4/D3/D2  •  Entry D7  •  Exit D8  •  Green D9  •  Red D10",
+              font=tiny, fill=(255, 240, 216))
+
+    # Windows 11 taskbar.
+    draw.rectangle((0, 826, WIDTH, HEIGHT), fill=(30, 42, 58))
+    draw.rounded_rectangle((505, 838, 1095, 887), radius=16, fill=(47, 61, 79), outline=(85, 102, 126), width=1)
+    draw.rectangle((655, 850, 670, 865), fill=(92, 175, 239))
+    draw.rectangle((674, 850, 689, 865), fill=(92, 175, 239))
+    draw.rectangle((655, 870, 670, 885), fill=(92, 175, 239))
+    draw.rectangle((674, 870, 689, 885), fill=(92, 175, 239))
+    draw.rounded_rectangle((711, 850, 870, 876), radius=12, fill=(60, 75, 94))
+    draw.text((728, 855), "Search", font=tiny, fill=(190, 205, 222))
+    for i, color in enumerate(((57, 145, 224), (85, 180, 125), (181, 135, 73))):
+        x = 900 + i * 44
+        draw.rounded_rectangle((x, 848, x + 30, 878), radius=7, fill=color)
+    draw.text((1402, 844), time.strftime("%H:%M"), font=tiny, fill=(232, 239, 247))
+    draw.text((1402, 866), time.strftime("%d/%m/%Y"), font=tiny, fill=(188, 205, 224))
+    draw.text((24, 867), "Generated concept preview  •  use Tinkercad for assessed simulation evidence", font=tiny, fill=(214, 223, 235))
+    draw.text((35, 118), f"Diagram JSON: {len(parts)} defined parts  •  {len(diagram.get('connections', []))} connections", font=tiny, fill=(101, 119, 138))
     image.save(target, format="PNG", optimize=True)
 
 
