@@ -298,9 +298,10 @@ def render_wokwi_reference(target: pathlib.Path) -> None:
     ax1, ay1, ax2, ay2 = 85, 340, 610, 705
     draw.rounded_rectangle((ax1, ay1, ax2, ay2), radius=28, fill=(36, 112, 169), outline=(20, 73, 117), width=4)
     draw.rounded_rectangle((ax1 - 48, ay1 + 100, ax1 + 28, ay1 + 190), radius=10, fill=(165, 174, 182), outline=(96, 107, 117), width=3)
-    draw.text((ax1 + 40, ay1 + 24), "ARDUINO", font=title_font, fill=(246, 251, 255))
-    draw.text((ax1 + 255, ay1 + 31), "UNO R3", font=title_font, fill=(246, 251, 255))
+    # Keep the board branding below the pin labels so the header remains readable.
+    draw.text((ax1 + 58, ay1 + 52), "ARDUINO UNO R3", font=ui_bold, fill=(246, 251, 255))
     draw.rounded_rectangle((ax1 + 194, ay1 + 125, ax1 + 390, ay1 + 263), radius=8, fill=(24, 31, 40), outline=(182, 195, 205), width=3)
+    draw.text((ax1 + 250, ay1 + 188), "ATmega328P", font=tiny, fill=(182, 195, 205))
     for pin in range(14):
         x = ax1 + 42 + pin * 34
         draw.rounded_rectangle((x, ay1 + 4, x + 12, ay1 + 16), radius=3, fill=(25, 35, 44), outline=(199, 207, 213), width=1)
@@ -358,6 +359,23 @@ def render_wokwi_reference(target: pathlib.Path) -> None:
         draw.ellipse((1333, y + 15, 1353, y + 35), fill=(86, 153, 207))
         draw.text((1364, y + 17), label, font=tiny, fill=(54, 68, 84))
         y += 62
+
+    # A compact pin-level summary makes the drawing traceable to all 21 JSON connections.
+    draw.text((1320, y + 1), "WIRING MAP · 21 LINKS", font=ui_bold, fill=(49, 65, 82))
+    y += 22
+    wiring_lines = [
+        "POWER: 5V -> LCD VDD, A",
+        "GROUND: GND -> VSS, RW, K",
+        "LCD: D12 -> RS | D11 -> E",
+        "DATA: D5/D4/D3/D2 -> D4/D5/D6/D7",
+        "ENTRY: D7 -> button; button -> GND",
+        "EXIT: D8 -> button; button -> GND",
+        "GREEN: D9 -> 220R -> LED A; C -> GND",
+        "RED: D10 -> 220R -> LED A; C -> GND",
+    ]
+    for line in wiring_lines:
+        draw.text((1322, y), line, font=tiny, fill=(84, 100, 116))
+        y += 16
 
     draw.rounded_rectangle((35, 760, 1260, 811), radius=9, fill=(94, 58, 27), outline=(203, 151, 82), width=2)
     draw.text((54, 770), "ILLUSTRATIVE CIRCUIT MOCKUP — NOT A LIVE TINKERCAD / WOKWI SCREENSHOT", font=ui_bold, fill=(255, 226, 182))
@@ -427,22 +445,53 @@ def render_title_card(title: str, body: list[str], target: pathlib.Path, closing
     image.save(target, format="PNG", optimize=True)
 
 
-def make_video(slides: list[pathlib.Path], target: pathlib.Path, work_dir: pathlib.Path) -> None:
+def make_video(slides: list[pathlib.Path], target: pathlib.Path, _work_dir: pathlib.Path) -> None:
+    """Create a silent 25-fps preview with gentle fades between verified evidence frames."""
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
         raise RuntimeError("ffmpeg is required to create the requested demo preview video")
-    listing = work_dir / "video_concat.txt"
-    with listing.open("w", encoding="utf-8") as stream:
-        for slide in slides:
-            safe_path = str(slide.resolve()).replace("'", "'\\''")
-            stream.write(f"file '{safe_path}'\n")
-            stream.write("duration 5\n")
-        safe_path = str(slides[-1].resolve()).replace("'", "'\\''")
-        stream.write(f"file '{safe_path}'\n")
+    if not slides:
+        raise ValueError("At least one evidence slide is required for the demo preview")
+
+    frame_seconds = 5.0
+    fade_seconds = 0.30
+    frames_per_second = 25
+    command = [ffmpeg, "-y"]
+    for slide in slides:
+        if not slide.is_file():
+            raise FileNotFoundError(f"Evidence slide is missing: {slide}")
+        command.extend([
+            "-loop", "1", "-framerate", str(frames_per_second),
+            "-t", f"{frame_seconds:.2f}", "-i", str(slide),
+        ])
+
+    filters: list[str] = []
+    for index in range(len(slides)):
+        filters.append(
+            f"[{index}:v]scale={WIDTH}:{HEIGHT}:flags=lanczos,setsar=1,"
+            f"fps={frames_per_second},format=yuv420p,"
+            f"fade=t=in:st=0:d={fade_seconds:.2f},"
+            f"fade=t=out:st={frame_seconds - fade_seconds:.2f}:d={fade_seconds:.2f},"
+            f"setpts=PTS-STARTPTS[v{index}]"
+        )
+    inputs = "".join(f"[v{index}]" for index in range(len(slides)))
+    filters.append(f"{inputs}concat=n={len(slides)}:v=1:a=0[out]")
+
+    command.extend([
+        "-filter_complex", ";".join(filters),
+        "-map", "[out]",
+        "-an",
+        "-c:v", "libx264",
+        "-preset", "medium",
+        "-crf", "19",
+        "-pix_fmt", "yuv420p",
+        "-movflags", "+faststart",
+        "-metadata", "title=Programming C Summative - CI evidence preview",
+        "-metadata", "comment=Silent generated preview; not a personal device recording",
+        str(target),
+    ])
     subprocess.run(
-        [ffmpeg, "-y", "-f", "concat", "-safe", "0", "-i", str(listing),
-         "-vf", "fps=25,format=yuv420p", "-an", "-c:v", "libx264", "-preset", "veryfast",
-         "-movflags", "+faststart", str(target)],
+        command,
         check=True,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
