@@ -489,13 +489,13 @@ def main() -> int:
         p2_scenarios = [
             ("project2_main_menu.png", "Linux Monitor — Main Menu", "0\n",
              "Menu rendered from the Bash application's actual output.",
-             [r"LINUX SYSTEM HEALTH MANAGER", r"^[0-9]+\\.", r"^0\\. Exit", r"Select an option"]),
+             [r"LINUX SYSTEM HEALTH MANAGER", r"^[0-9]+[.]", r"^0[.] Exit", r"Select an option"]),
             ("project2_system_information.png", "Linux Monitor — System Information", "1\n0\n",
              "Actual hostname, OS, kernel, current time and uptime from this CI runner.",
              [r"SYSTEM INFORMATION", r"Hostname:", r"Operating system:", r"Kernel:", r"Architecture:", r"Current date/time:", r"Uptime:"]),
             ("project2_cpu_monitoring.png", "Linux Monitor — CPU", "2\n100\n0\n",
              "Actual /proc/stat CPU sample, process snapshot and threshold result from this CI runner.",
-             [r"CPU UTILIZATION", r"CPU utilization:", r"Top CPU processes:", r"PID USER", r"^\\s*[0-9]+\\s+\\S+", r"CPU usage.*threshold", r"CPU threshold", r"WARNING: CPU"]),
+             [r"CPU UTILIZATION", r"CPU utilization:", r"Top CPU processes:", r"PID USER", r"^[ ]*[0-9]+[ ]+[^ ]+", r"CPU usage.*threshold", r"CPU threshold", r"WARNING: CPU"]),
             ("project2_memory_monitoring.png", "Linux Monitor — Memory", "3\n100\n0\n",
              "Actual free-memory totals and threshold result from this CI runner.",
              [r"MEMORY UTILIZATION", r"^Total:", r"^Used:", r"^Available:", r"^Utilization:", r"Memory use.*threshold", r"WARNING: Memory"]),
@@ -504,7 +504,7 @@ def main() -> int:
              [r"DISK UTILIZATION", r"Filesystem", r"^/dev/", r"^overlay", r"^tmpfs", r"Disk warning", r"threshold"]),
             ("project2_process_search.png", "Linux Monitor — Process Search", "5\npython\n0\n",
              "Actual ps process list and search output from this CI runner.",
-             [r"RUNNING PROCESSES", r"PID USER", r"^\\s*[0-9]+\\s+\\S+", r"Enter process name", r"python"]),
+             [r"RUNNING PROCESSES", r"PID USER", r"^[ ]*[0-9]+[ ]+[^ ]+", r"Enter process name", r"python"]),
             ("project2_system_log_inspection.png", "Linux Monitor — System Log Inspection", "10\n0\n",
              "Reads the controlled readable sample log configured for this test run.",
              [r"SYSTEM LOG INSPECTION", r"kernel:", r"network:", r"Viewed the last"]),
@@ -520,9 +520,9 @@ def main() -> int:
         output = p2_run("report", f"7\n{report_dir}\n0\n")
         report_output = focus_output(output, [
             r"Report directory", r"Report generated:", r"SYSTEM HEALTH REPORT",
-            r"Generated:", r"\\[SYSTEM\\]", r"Hostname:", r"Kernel:", r"Uptime:",
-            r"\\[CPU\\]", r"Usage snapshot:", r"\\[MEMORY\\]", r"Mem:",
-            r"\\[DISK\\]", r"Filesystem", r"system_health_",
+            r"Generated:", r"[[]SYSTEM[]]", r"Hostname:", r"Kernel:", r"Uptime:",
+            r"[[]CPU[]]", r"Usage snapshot:", r"[[]MEMORY[]]", r"Mem:",
+            r"[[]DISK[]]", r"Filesystem", r"system_health_",
         ], limit=24)
         target = SCREENSHOTS / "project2_user_selected_health_report.png"
         render_terminal("Linux Monitor — User-Selected Health Report", report_output, target,
