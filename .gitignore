@@ -9,6 +9,10 @@
 **/document_analyzer
 
 # Runtime data and generated output (sample/example files remain tracked)
+# Runtime output created when project executables are launched from the repository root
+/data/
+/reports/
+
 Project_2_Linux_Monitoring/logs/runtime/*
 !Project_2_Linux_Monitoring/logs/runtime/.gitkeep
 Project_2_Linux_Monitoring/reports/generated/*
