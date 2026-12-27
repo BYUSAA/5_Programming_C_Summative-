@@ -5,6 +5,7 @@ import os
 import re
 from datetime import datetime, timezone
 from pathlib import Path
+from datetime import datetime, timezone
 
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -133,6 +134,8 @@ if remaining_manual_breaks:
     )
 
 results = RESULTS_PATH.read_text(encoding="utf-8")
+verification_date = datetime.now(timezone.utc).strftime("%d %B %Y")
+results = re.sub(r"Last verified: \\*\\*[^*]+\\*\\*\\.", f"Last verified: **{verification_date}**.", results, count=1)
 verification_date = datetime.now(timezone.utc).strftime("%d %B %Y")
 results = re.sub(r"Last successful automated verification: \*\*[^\n]+\*\*\.", f"Last successful automated verification: **{verification_date}**.", results, count=1)
 results = re.sub(r"(GitHub Actions run #)\d+", rf"\g<1>{RUN_ID}", results)
