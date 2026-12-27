@@ -3,13 +3,13 @@
 > Simulator documentation was refreshed on 27 December 2026. The CI snapshot below is still the most recently recorded automated run at the time of this edit; it has not yet re-run against the documentation/helper changes. Live Wokwi behavior remains a manual check and is not marked PASS here.
 
 
-Last successful automated verification: **23 December 2026**.
+Last successful automated verification: **27 December 2026**.
 
 ## Final automated verification
 
-**Verification snapshot:** GitHub Actions run [#51622406247](https://github.com/BYUSAA/5_Programming_C_Summative-/actions/runs/51622406247); source commit [b3c1c07aff5169593f851d47ee3cbad2acfa1230](https://github.com/BYUSAA/5_Programming_C_Summative-/commit/b3c1c07aff5169593f851d47ee3cbad2acfa1230); evidence commit [220bcbd109c0defdafba85c1f08be816484833ad](https://github.com/BYUSAA/5_Programming_C_Summative-/commit/220bcbd109c0defdafba85c1f08be816484833ad).
+**Verification snapshot:** GitHub Actions run [#52157382376](https://github.com/BYUSAA/5_Programming_C_Summative-/actions/runs/52157382376); source commit [18805af7744c5dbf8c4b0aa0210466c5f969dcf7](https://github.com/BYUSAA/5_Programming_C_Summative-/commit/18805af7744c5dbf8c4b0aa0210466c5f969dcf7); evidence commit [07715e2292084ce1192f5ce9fd03eaee9c8d0f0d](https://github.com/BYUSAA/5_Programming_C_Summative-/commit/07715e2292084ce1192f5ce9fd03eaee9c8d0f0d).
 
-**Result: PASS** — [GitHub Actions run #51622406247](https://github.com/BYUSAA/5_Programming_C_Summative-/actions/runs/51622406247), triggered by source/documentation/workflow commit `b3c1c07aff5169593f851d47ee3cbad2acfa1230`. All four jobs completed successfully. The evidence-generation job published the regenerated PNG/MP4 bundle to the `main` branch as commit `220bcbd109c0defdafba85c1f08be816484833ad`.
+**Result: PASS** — [GitHub Actions run #52157382376](https://github.com/BYUSAA/5_Programming_C_Summative-/actions/runs/52157382376), triggered by source/documentation/workflow commit `18805af7744c5dbf8c4b0aa0210466c5f969dcf7`. All four jobs completed successfully. The evidence-generation job published the regenerated PNG/MP4 bundle to the `main` branch as commit `07715e2292084ce1192f5ce9fd03eaee9c8d0f0d`.
 
 | Job / check | Result | What was verified |
 |---|---|---|
