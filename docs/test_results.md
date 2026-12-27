@@ -1,6 +1,6 @@
 # Test results and verification record
 
-> Simulator documentation was refreshed on 27 December 2026. The CI snapshot below is still the most recently recorded automated run at the time of this edit; it has not yet re-run against the documentation/helper changes. Live Wokwi behavior remains a manual check and is not marked PASS here.
+> Wokwi documentation, launcher guidance and evidence instructions are aligned with the supplied project. Automated checks verify compilation and repository consistency; live Wokwi button/LCD/LED behavior remains a separate manual check and is not marked PASS here.
 
 
 Last successful automated verification: **27 December 2026**.
