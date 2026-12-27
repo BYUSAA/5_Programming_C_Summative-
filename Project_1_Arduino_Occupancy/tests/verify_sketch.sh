@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(cd -- "$(dirname -- "`{BASH_SOURCE[0]}")/.." && pwd)"
 SKETCH="$ROOT/src/occupancy_monitor.ino"
 grep -q 'struct OccupancyRecord' "$SKETCH"
 grep -q 'malloc(sizeof(OccupancyRecord))' "$SKETCH"
@@ -12,4 +12,4 @@ if grep -Fq 'delay(' "$SKETCH"; then
     echo 'Blocking delay() is not allowed in the occupancy sketch.' >&2
     exit 1
 fi
-printf 'Arduino sketch static requirement checks passed. Run Tinkercad simulation separately.\n'
+printf 'Arduino sketch static requirement checks passed. Run the Wokwi simulation separately.\n'
