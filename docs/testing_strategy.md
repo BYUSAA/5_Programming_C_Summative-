@@ -35,4 +35,4 @@ AddressSanitizer and UndefinedBehaviorSanitizer are run on the C unit/integratio
 
 ## 6. Target-environment manual testing
 
-The automated pipeline cannot verify Tinkercad wiring, physical virtual button operation, LCD contrast, a student's personal WSL configuration or the human presentation. Those must be performed and evidenced manually. Record observed results instead of pre-marking them as passed.
+The automated pipeline cannot verify Wokwi wiring, physical virtual button operation, LCD contrast, a student's personal WSL configuration or the human presentation. Those must be performed and evidenced manually. Record observed results instead of pre-marking them as passed.
