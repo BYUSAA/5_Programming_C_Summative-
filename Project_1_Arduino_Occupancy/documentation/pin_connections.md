@@ -1,8 +1,10 @@
-# Pin connections
+# Wokwi pin connections
+
+The following table matches `wokwi/diagram.json` and `src/occupancy_monitor.ino`.
 
 ## Arduino Uno pin map
 
-| Uno pin | Component pin | Description |
+| Uno pin / supply | Wokwi component pin | Description |
 |---|---|---|
 | D12 | LCD RS | Register select |
 | D11 | LCD E | Enable |
@@ -10,34 +12,42 @@
 | D4 | LCD D5 | LCD data bit 5 |
 | D3 | LCD D6 | LCD data bit 6 |
 | D2 | LCD D7 | LCD data bit 7 |
-| D7 | ENTRY pushbutton terminal 1 | Active-low input |
-| D8 | EXIT pushbutton terminal 1 | Active-low input |
-| D9 | Green LED anode through 220-330 ohm resistor | Available-capacity indication |
-| D10 | Red LED anode through 220-330 ohm resistor | Full-capacity indication |
-| 5V | LCD VDD and potentiometer outer terminal | Positive supply |
-| GND | LCD VSS, LCD RW, button terminal 2, LED cathodes and potentiometer outer terminal | Common ground |
-| Potentiometer wiper | LCD V0 / VO | LCD contrast adjustment |
+| D7 | ENTRY button terminal 1 | Active-low input |
+| D8 | EXIT button terminal 1 | Active-low input |
+| D9 | Green LED anode through 220 Ω resistor | Available-capacity indication |
+| D10 | Red LED anode through 220 Ω resistor | Full-capacity indication |
+| 5V | LCD VDD and LCD backlight A | Positive supply |
+| GND | LCD VSS, LCD RW, LCD K, both button terminal 2 pins and both LED cathodes | Common ground |
 
-LCD D0-D3 are not used in 4-bit mode and should remain disconnected.
+LCD D0–D3 are unused because the sketch operates the LCD in 4-bit mode.
 
-## LCD contrast and backlight
+## Pushbutton behavior
 
-- LCD VO connects to the centre/wiper pin of a 10 kOhm potentiometer.
-- The potentiometer's other two pins connect to 5V and GND.
-- LCD A (backlight anode) connects to 5V through suitable current limiting if not integrated on the module.
-- LCD K (backlight cathode) connects to GND.
-- Wokwi's standard LCD1602 model does not simulate the V0 contrast voltage; the potentiometer is needed for a realistic Tinkercad/physical LCD build.
+Each pushbutton connects its signal terminal to the assigned digital input and its other terminal to GND. The sketch configures both pins as `INPUT_PULLUP`:
 
-## Pushbutton orientation
+- Released button: HIGH.
+- Pressed button: LOW.
 
-Place each 4-pin tactile button across the breadboard's centre trench. The two legs on the same side are internally connected; connect D7/D8 to one side and GND to the opposite side. Since the sketch uses INPUT_PULLUP, do not add a pull-down resistor. Pressing the button reads LOW.
+No external pull-down resistor is used.
 
-## Wiring checklist
+## LED wiring
 
-- [ ] Common GND connects Arduino, LCD, LEDs, both buttons and potentiometer.
-- [ ] Each LED has its own series resistor.
-- [ ] Button legs cross the breadboard centre gap.
-- [ ] LCD RW is tied to GND.
-- [ ] LCD data lines match the sketch exactly: D4-D7 -> Uno pins 5,4,3,2.
-- [ ] Potentiometer wiper goes to LCD V0; outer legs go to 5V/GND.
-- [ ] Contrast is adjusted until characters are visible.
+- Green: Arduino D9 → 220 Ω resistor → green LED anode; green LED cathode → GND.
+- Red: Arduino D10 → 220 Ω resistor → red LED anode; red LED cathode → GND.
+
+Each LED has its own series resistor.
+
+## Wokwi LCD model
+
+The Wokwi diagram uses the virtual LCD1602 component directly. The model does not expose the LCD contrast input as a separately wired potentiometer connection. A breadboard and contrast potentiometer are therefore not part of this checked-in Wokwi design.
+
+## Wiring validation
+
+Run:
+
+~~~bash
+python3 Project_1_Arduino_Occupancy/tests/validate_wokwi_diagram.py
+bash Project_1_Arduino_Occupancy/tests/verify_wokwi_sync.sh
+~~~
+
+The validator checks the required component identifiers, all 21 expected connections, the two 220 Ω resistor values and the LiquidCrystal dependency.
