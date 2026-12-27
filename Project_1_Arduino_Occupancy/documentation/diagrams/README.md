@@ -1,9 +1,10 @@
-# Project 1 diagrams
+# Project 1 diagrams and captures
 
-This folder is reserved for source diagrams that explain the occupancy controller.
+The editable simulator circuit is maintained in `../wokwi/diagram.json`.
 
-Recommended files:
-- `circuit_wiring.png`: captured circuit layout from the actual Tinkercad project after it has been assembled.
-- `system_flowchart.png`: flow from debounced entry/exit press through capacity validation, state update, LED control and LCD/Serial refresh.
+Recommended project documentation:
 
-The central `evidence/screenshots/project1_wokwi_wiring_reference.png` is a generated concept preview, not a live Tinkercad screenshot. Replace/add a real circuit capture only after the Tinkercad simulation has been run.
+- `wokwi_live_circuit.png`: screenshot captured from the running Wokwi project.
+- `system_flowchart.png`: flow from debounced ENTRY/EXIT press through capacity validation, state update, LED control and LCD/Serial refresh.
+
+The central `evidence/screenshots/project1_wokwi_wiring_reference.png` is a generated concept preview, not a live Wokwi screenshot. Add genuine captures only after opening and running the [live project](https://wokwi.com/projects/484587573021609985).
