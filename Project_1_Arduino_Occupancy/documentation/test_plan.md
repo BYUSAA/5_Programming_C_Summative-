@@ -17,8 +17,8 @@ Run each case from a reset state. Use a capacity of 10.
 
 ## Allocation failure
 
-The NULL-allocation path is implemented and can be reviewed in source. Tinkercad does not provide a simple deterministic way to force `malloc()` to fail for this one-record allocation. Record this as code-path inspection rather than a simulated pass.
+The NULL-allocation path is implemented and can be reviewed in source. The Wokwi browser simulation does not provide a deterministic way to force `malloc()` to fail for this one-record allocation. Record this as code-path inspection rather than a simulated pass.
 
 ## Results policy
 
-Only enter PASS/FAIL in `tests/manual_test_results.md` after running the case in Tinkercad. Add screenshot filenames and notes for any deviations.
+Only enter PASS/FAIL in `tests/manual_test_results.md` after running the case in Wokwi. Add screenshot filenames and notes for any deviations.
