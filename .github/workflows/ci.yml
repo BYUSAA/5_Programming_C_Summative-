@@ -52,7 +52,7 @@ jobs:
       - name: Compile occupancy monitor for Arduino Uno
         run: |
           mkdir -p "$RUNNER_TEMP/occupancy_monitor"
-          cp Project_1_Arduino_Occupancy/src/occupancy_monitor.ino \
+          cp Project_1_Arduino_Occupancy/wokwi/sketch.ino \
             "$RUNNER_TEMP/occupancy_monitor/occupancy_monitor.ino"
           arduino-cli compile --fqbn arduino:avr:uno "$RUNNER_TEMP/occupancy_monitor"
 
