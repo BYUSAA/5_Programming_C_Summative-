@@ -94,6 +94,11 @@ for table in doc.tables:
         for cell in row.cells:
             for paragraph in cell.paragraphs:
                 changed += int(update_paragraph(paragraph))
+for section in doc.sections:
+    for paragraph in section.header.paragraphs:
+        changed += int(update_paragraph(paragraph))
+    for paragraph in section.footer.paragraphs:
+        changed += int(update_paragraph(paragraph))
 
 footer_text = f"Verified run #{RUN_ID} | Source {SOURCE_SHA} | Evidence {EVIDENCE_SHA}"
 for section in doc.sections:
