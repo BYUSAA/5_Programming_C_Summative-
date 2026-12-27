@@ -5,7 +5,6 @@ import os
 import re
 from datetime import datetime, timezone
 from pathlib import Path
-from datetime import datetime, timezone
 
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
