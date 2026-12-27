@@ -67,12 +67,19 @@ The launcher maps the current Windows repository path into WSL. Project 2 runs a
 
 ## 4. Arduino circuit on your Surface
 
-The assignment specifically asks for **Wokwi**. Open Edge/Chrome and visit <https://www.Wokwi.com/>. Open your circuit or create a new Circuits design. Place the Arduino Uno R3, breadboard, 16x2 LCD, two push buttons, green/red LEDs and the required resistors. Use the actual pin table in the project documentation at Project_1_Arduino_Occupancy/documentation/pin_connections.md.
+Project 1 now uses the supplied [Wokwi simulation](https://wokwi.com/projects/484587573021609985).
 
-Paste the Arduino sketch from Project_1_Arduino_Occupancy/src/occupancy_monitor.ino into **Code → Text**, start the simulation, and open Serial Monitor at 9600 baud.
+1. Open the link in Edge or Chrome.
+2. Confirm the project contains an Arduino Uno R3, LCD1602, ENTRY and EXIT pushbuttons, green/red status LEDs and two 220 Ω resistors.
+3. Click **Start Simulation**.
+4. Open the Serial Monitor and set it to **9600 baud**.
+5. Press and release ENTRY and EXIT to confirm the counter responds.
+6. Run the full-capacity and zero-occupancy boundary tests described in `Project_1_Arduino_Occupancy/tests/manual_test_cases.md`.
 
-The checked-in Wokwi project files are the source of truth for the live simulator link. The primary sketch and Wokwi sketch are synchronized and validated by make check.
+The editable Wokwi project files are under `Project_1_Arduino_Occupancy/wokwi/`. The primary Arduino source is `Project_1_Arduino_Occupancy/src/occupancy_monitor.ino`. The Wokwi sketch is checked for synchronization with the primary source.
 
+This virtual design uses the Wokwi LCD1602 directly. It does not require a breadboard or separate LCD contrast potentiometer.
+ 
 ## 5. Capture real screenshots on Windows
 
 Create the target folder:
