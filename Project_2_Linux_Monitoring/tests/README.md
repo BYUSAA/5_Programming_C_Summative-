@@ -18,4 +18,4 @@ The integration suite covers:
 - Process termination safety, including the elevated-shell refusal.
 - Menu entry, log-inspection option and clean exit.
 
-Add manual Tinkercad/Ubuntu screenshots only after observing the application in the real target environment.
+Add Project 2 terminal screenshots only after observing the application in your own Ubuntu/WSL environment.
