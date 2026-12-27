@@ -1,106 +1,108 @@
 # Programming C Summative
 
-A five-part individual programming assessment for Byusa M Martin De Poles (Student ID 811201785), covering Arduino occupancy monitoring, Linux system monitoring, dynamic student records, function-pointer-driven sales processing, and POSIX-thread document analysis.
+**Student:** Byusa M Martin De Poles  
+**Student ID:** 811201785  
+**Repository:** https://github.com/BYUSAA/5_Programming_C_Summative-  
+**Project refresh:** 27 December 2026
 
-## Assessment and technical documentation
+A five-part individual programming assessment covering Arduino occupancy monitoring, Linux system monitoring, student records, sales processing and multi-threaded document analysis.
+
+## Documentation
 
 - [Project overview](docs/project_overview.md)
 - [Windows 11 Surface setup and run guide](docs/windows_surface_guide.md)
-- [Development environment](docs/development_setup.md)
+- [Development setup](docs/development_setup.md)
 - [Coding standards](docs/coding_standards.md)
 - [Requirements traceability](docs/requirements_traceability.md)
 - [Testing strategy](docs/testing_strategy.md)
 - [Presentation script](docs/presentation/demonstration_script.md)
 - [Presentation checklist](docs/presentation/demonstration_checklist.md)
-- [Technical viva questions and concept explanations](docs/presentation/technical_questions.md)
+- [Technical questions](docs/presentation/technical_questions.md)
 - [Final submission checklist](docs/final_submission/submission_checklist.md)
 - [Automated verification record](docs/test_results.md)
 - [Evidence provenance index](docs/evidence_index.md)
+- [Change history](CHANGELOG.md)
 
 ## Projects
 
 | Project | Main technologies | Entry point | Main evidence |
 |---|---|---|---|
-| 1. Smart Occupancy Monitoring | Arduino Uno, C++, LiquidCrystal, `millis()` | `Project_1_Arduino_Occupancy/src/occupancy_monitor.ino` | Tinkercad circuit and Serial/LCD screenshots |
-| 2. Linux System Health Manager | Bash, `/proc`, `ps`, `free`, `df` | `Project_2_Linux_Monitoring/scripts/system_monitor.sh` | Monitoring, process-safety, reports and log screenshots |
-| 3. Student Academic Records | C11, structures, pointers, dynamic memory, files | `Project_3_Student_Records/src/main.c` | CRUD, search, sort, analytics and persistence tests |
-| 4. Sales Transaction Processing | C11, function pointers, callbacks, dynamic memory | `Project_4_Sales_Management/src/main.c` | Function-pointer dispatch and callback evidence |
-| 5. Multi-threaded Document Analyzer | C11, POSIX threads, file I/O | `Project_5_Document_Analyzer/src/main.c` | Thread status and per-file reports |
+| 1. Smart Occupancy Monitoring | Arduino Uno, C++, LiquidCrystal, structures, pointers and millis-based timing | `Project_1_Arduino_Occupancy/src/occupancy_monitor.ino` | Wokwi simulation, LCD/LED states and Serial Monitor |
+| 2. Linux System Health Manager | Bash, `/proc`, `ps`, `free`, `df` | `Project_2_Linux_Monitoring/scripts/system_monitor.sh` | Monitoring, process-safety, reports and logs |
+| 3. Student Academic Records | C11, structures, pointers, dynamic memory and files | `Project_3_Student_Records/src/main.c` | CRUD, search, sort, analytics and persistence |
+| 4. Sales Transaction Processing | C11, function pointers, callbacks and dynamic memory | `Project_4_Sales_Management/src/main.c` | Function-pointer dispatch, callbacks and reports |
+| 5. Multi-threaded Document Analyzer | C11, POSIX threads and file I/O | `Project_5_Document_Analyzer/src/main.c` | Worker lifecycle, joins and per-file reports |
+
+## Project 1 — Wokwi simulation
+
+Open the live project:
+
+**[Smart Occupancy Monitoring — open in Wokwi](https://wokwi.com/projects/484587573021609985)**
+
+The checked-in Wokwi project files are under `Project_1_Arduino_Occupancy/wokwi/`:
+
+- `diagram.json` — Arduino Uno, LCD1602, ENTRY/EXIT buttons, status LEDs, resistors and virtual wiring.
+- `sketch.ino` — Wokwi sketch, synchronized with the primary source.
+- `libraries.txt` — LiquidCrystal library dependency.
+
+The primary source is `Project_1_Arduino_Occupancy/src/occupancy_monitor.ino`. The primary source and Wokwi sketch are checked for synchronization. See the [Project 1 README](Project_1_Arduino_Occupancy/README.md) and [Wokwi instructions](Project_1_Arduino_Occupancy/wokwi/README.md).
+
+## Quick start — Ubuntu / WSL
+
+Install the development tools:
+
+~~~bash
+sudo apt update
+sudo apt install -y git build-essential make bash coreutils procps util-linux python3
+~~~
+
+From the repository root:
+
+~~~bash
+make all       # build the three C applications
+make test      # run C and Bash integration checks
+make check     # run build, syntax, static and integration checks
+make clean     # remove generated build products
+~~~
+
+## Quick start — Windows PowerShell
+
+From the repository root in PowerShell:
+
+~~~powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\tools\windows\Run-Assessment.ps1 -Project check
+~~~
+
+Run an individual project with `-Project project1` through `-Project project5`. Project 1 opens the supplied Wokwi project in your browser. Projects 2–5 run through Ubuntu/WSL.
+
+## Manual run and evidence
+
+Use the [Manual Run and Evidence Guide](docs/manual_run_and_evidence_guide.md) for the Wokwi simulation and Ubuntu/WSL workflows. Capture real screenshots from the live Wokwi simulation and your own Surface/WSL executions. Do not treat generated CI mockups as personal screenshots.
 
 ## Repository principles
 
 - Each project is independent and has its own README, tests and documentation.
-- Screenshots must be captured from real application executions. No fabricated evidence is committed.
-- `data/runtime`, `logs/runtime`, `reports/generated` and `build` contain generated data and are excluded from version control except for `.gitkeep` placeholders.
-- Sample inputs are committed; generated output is reproducible.
-- Do not place passwords, access tokens, personal student records or other secrets in this repository.
+- Sample records and documents are fictional; runtime databases and reports are generated locally.
+- Build products, runtime data, logs and reports are excluded from version control.
+- Never commit passwords, access tokens, private student data or other secrets.
+- Earlier Git timestamps are preserved. New improvements are recorded using their actual commit dates.
 
-## Quick start (Windows 11 Surface + Ubuntu/WSL)
+## Automated verification
 
-Windows users can run the helper from PowerShell in the repository root:
+GitHub Actions builds and tests the C applications, runs Bash checks, validates the Wokwi diagram and synchronized sketch, compiles the Arduino Uno sketch, runs sanitizer checks and validates the Windows PowerShell helpers. CI does not operate the live Wokwi browser simulation or capture your personal desktop.
 
-~~~powershell
-Set-ExecutionPolicy -Scope Process Bypass
-.\tools\windows\Run-Assessment.ps1 -Project check
-~~~
+See [docs/test_results.md](docs/test_results.md) for the most recent recorded verification snapshot and its date.
 
-For WSL setup, individual project launch commands and genuine Surface screenshot capture, see [Windows 11 Surface guide](docs/windows_surface_guide.md).
+## Evidence and presentation
 
-## Quick start (Ubuntu / WSL)
+The `evidence/` directory contains CI-generated program-output renders and a short silent preview. They are supplementary evidence, not screenshots of your Surface and not proof that the live Wokwi simulation was operated.
 
-Install the tools:
+You must capture genuine Wokwi and Windows/Ubuntu evidence and complete your own 10–15-minute narrated presentation. See [evidence/README.md](evidence/README.md) and [docs/evidence_index.md](docs/evidence_index.md).
 
-```bash
-sudo apt update
-sudo apt install -y git build-essential make bash coreutils procps util-linux
-```
-
-From the repository root:
-
-```bash
-make all       # build the three C applications
-make test      # run Bash and C integration checks
-make check     # syntax/build/test checks
-make clean     # remove generated build products
-```
-
-Project-specific instructions are in each project's `README.md`.
-
-## Project 1 simulation
-
-Open `Project_1_Arduino_Occupancy/src/occupancy_monitor.ino` in the Arduino IDE or copy it into a Tinkercad Circuits Arduino Uno project. Wiring, library and simulation instructions are in `Project_1_Arduino_Occupancy/documentation/`.
-
-## Windows launcher
-
-The repository includes PowerShell launchers under `tools/windows/`. Run `.\\tools\\windows\\Run-Assessment.ps1 -Project project2` from a PowerShell window opened at the repository root to start the Linux monitor in Ubuntu WSL; use `project3`, `project4`, or `project5` for the C applications. `project1` opens Tinkercad and prints source paths.
-
-## Manual run and screenshot guide
-
-For step-by-step instructions to assemble the Tinkercad occupancy circuit, load the sketch, test entry/exit boundary conditions, launch the Linux monitoring manager in Ubuntu/WSL, safely demonstrate process termination and capture each required screenshot, see **[Manual Run and Evidence Guide](docs/manual_run_and_evidence_guide.md)**.
-
-## Data and outputs
-
-Run C applications from their own project directory so their documented relative data and report paths resolve correctly. Sample data is under each project's `data/sample/` or `input/sample/` directory. Runtime databases and reports are generated on first use.
-
-## Automated checks
-
-GitHub Actions runs strict C builds/tests and sanitizer checks on Ubuntu, and compiles the occupancy sketch for Arduino Uno using Arduino CLI. Arduino circuit behavior must additionally be simulated in Tinkercad; CI cannot verify physical pin wiring, LCD visibility or button behavior.
-
-## Evidence and demonstration files
-
-The `evidence/` directory contains CI-rendered program-output captures and a short silent demo preview generated from actual executions on GitHub Actions. These are supplementary technical evidence—not screenshots of your own desktop, not Tinkercad simulator captures, and not a replacement for your required individual 10–15-minute presentation. Add your genuine Tinkercad screenshots and your own narrated demonstration before final submission. See [evidence/README.md](evidence/README.md).
-
-## Assessment alignment
-
-`docs/requirements_traceability.md` maps assignment requirements to implementation files and verifiable evidence. `docs/evidence_index.md` records the real screenshots/reports collected during final verification.
-
-## Limitations and honest verification status
-
-A successful compiler/test run verifies only the scenarios exercised by those tests. It does not guarantee a particular academic grade or replace the required 10–15-minute live demonstration. Capture the Tinkercad evidence and final demonstration from the actual environment before submission.
-
-## Final assessment report
+## Final submission files
 
 - [Technical report (DOCX)](docs/final_submission/Programming_C_Summative_Report.docx)
 - [Technical report (PDF)](docs/final_submission/Programming_C_Summative_Report.pdf)
 
-The report's student name and ID fields have been filled in. Complete the genuine Tinkercad simulation, personal Ubuntu/WSL screenshots and individual live demonstration before the LMS submission.
+The report is a dated verification snapshot. Refresh and inspect it after the current CI run and after genuine manual evidence has been collected.
