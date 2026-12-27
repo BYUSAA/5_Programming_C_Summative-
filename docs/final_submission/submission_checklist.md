@@ -10,9 +10,9 @@
 
 ## Practical evidence
 
-- [ ] Tinkercad circuit is actually assembled and simulated.
+- [ ] Wokwi circuit is actually assembled and simulated.
 - [ ] LCD, buttons, LEDs, capacity boundaries and Serial Monitor are verified.
-- [ ] Genuine Tinkercad screenshots are saved.
+- [ ] Genuine Wokwi screenshots are saved.
 - [ ] Projects 2-5 are run from the student's Windows Surface/Ubuntu WSL setup.
 - [ ] Screenshots show actual student terminal output for key requirements.
 - [ ] The report and evidence index identify the true source of each artifact.
