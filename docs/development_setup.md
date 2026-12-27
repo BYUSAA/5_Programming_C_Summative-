@@ -80,7 +80,11 @@ make -C Project_5_Document_Analyzer && ./Project_5_Document_Analyzer/build/docum
 
 ## Arduino environment
 
-Use the supplied Wokwi project as the Project 1 simulator: https://wokwi.com/projects/484587573021609985. The editable circuit and sketch are stored in Project_1_Arduino_Occupancy/wokwi/. Arduino CLI in CI compiles the synchronized Wokwi sketch for Arduino Uno; the browser simulation must still be operated manually.
+Use the supplied [Wokwi occupancy project](https://wokwi.com/projects/484587573021609985) for Project 1. The editable circuit and sketch are stored in `Project_1_Arduino_Occupancy/wokwi/`; the primary sketch is in `Project_1_Arduino_Occupancy/src/`.
+
+GitHub Actions compiles the synchronized sketch for Arduino Uno. Repository checks validate the Wokwi diagram, its 21 required connections, resistor values, LiquidCrystal dependency and primary/Wokwi source synchronization.
+
+These automated checks do not operate the live browser simulation. Start the Wokwi project yourself, open Serial Monitor at 9600 baud, execute the test cases and record only the results you actually observe.
 
 ## Visual Studio Code
 
