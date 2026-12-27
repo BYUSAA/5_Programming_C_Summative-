@@ -1,19 +1,21 @@
-# Component inventory
+# Wokwi component inventory
 
-| Quantity | Component | Role | Notes |
+| Quantity | Component | Wokwi identifier | Role |
 |---:|---|---|---|
-| 1 | Arduino Uno R3 | Main controller | ATmega328P board |
-| 1 | 16x2 LCD | Operator display | HD44780-compatible parallel LCD |
-| 2 | Momentary pushbuttons | Entry and exit events | Each wired between input pin and GND |
-| 1 | Green LED | Capacity available | ON when occupancy < 10 |
-| 1 | Red LED | Facility full | ON when occupancy = 10 |
-| 2 | 220-330 Ohm resistors | LED current limiting | One in series with each LED |
-| 1 | 10 kOhm potentiometer | LCD contrast | End pins to 5V/GND, wiper to VO |
-| 1 | Breadboard | Circuit assembly | Use common ground |
-| As required | Jumper wires | Interconnect components | Keep colour conventions consistent |
+| 1 | Arduino Uno R3 | `uno` | Main controller |
+| 1 | LCD1602 | `lcd` | Current occupancy and available-capacity display |
+| 1 | Green momentary pushbutton | `entryBtn` | ENTRY event |
+| 1 | Red momentary pushbutton | `exitBtn` | EXIT event |
+| 1 | Green LED | `greenLed` | Capacity-available indicator |
+| 1 | Red LED | `redLed` | Full-capacity indicator |
+| 2 | 220 Ω resistor | `greenResistor`, `redResistor` | Current limiting for the status LEDs |
 
-## Power and electrical safety
+The checked-in `wokwi/diagram.json` defines all components and 21 connections. Both LEDs have an individual 220 Ω series resistor. Both buttons are wired to ground and use the Uno's internal pull-up configuration in software.
 
-Use the Arduino's regulated 5V and GND rails for the low-current circuit. Do not connect an LED directly to an output pin without a current-limiting resistor. Check the specific LCD module's backlight requirements; add a resistor if the module does not include one. The simulation uses common ground across every component.
+## Power and connection notes
 
-The Wokwi LCD model does not need a simulated contrast potentiometer; the assessed Tinkercad build should include one where supported.
+- LCD VDD connects to 5V; VSS and RW connect to GND.
+- LCD RS, E and D4–D7 connect to Uno pins D12, D11, D5, D4, D3 and D2 respectively.
+- LCD backlight A connects to 5V and K connects to GND in the Wokwi model.
+- The standard Wokwi LCD1602 model is used directly; no separate contrast potentiometer is part of this virtual circuit.
+- Keep the two LED resistors in series with their respective LED anodes. Never remove current limiting from a physical LED circuit.
