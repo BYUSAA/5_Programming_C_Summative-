@@ -57,7 +57,7 @@ Run one project:
 .\tools\windows\Run-Assessment.ps1 -Project project5
 ```
 
-The PowerShell launcher locates Ubuntu, maps the current Windows repository path to a WSL path, then runs the appropriate Linux command. Project 1 opens Tinkercad in the browser.
+The PowerShell launcher locates Ubuntu, maps the current Windows repository path to a WSL path, then runs the appropriate Linux command. Project 1 opens Wokwi in the browser.
 
 ## Individual Linux commands
 
@@ -80,7 +80,7 @@ make -C Project_5_Document_Analyzer && ./Project_5_Document_Analyzer/build/docum
 
 ## Arduino environment
 
-Use Autodesk Tinkercad Circuits for the assessed simulation. Arduino CLI in CI compiles the sketch for Arduino Uno. The code-driven Wokwi circuit is a supplementary development option; only use it as a Tinkercad replacement if the lecturer approves.
+Use the supplied Wokwi project as the Project 1 simulator: https://wokwi.com/projects/484587573021609985. The editable circuit and sketch are stored in Project_1_Arduino_Occupancy/wokwi/. Arduino CLI in CI compiles the synchronized Wokwi sketch for Arduino Uno; the browser simulation must still be operated manually.
 
 ## Visual Studio Code
 
