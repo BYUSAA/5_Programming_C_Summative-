@@ -6,117 +6,107 @@ Student: **Byusa M Martin De Poles**
 Student ID: **811201785**  
 Repository: <https://github.com/BYUSAA/5_Programming_C_Summative->
 
-This guide covers the two environments that need manual use: Autodesk Tinkercad Circuits for Project 1 and Ubuntu/WSL for Project 2. Windows 11 Surface users can launch WSL commands from PowerShell using tools/windows/Run-Assessment.ps1. Capture screenshots only from your actual simulation and terminal runs. Do not use sample output as a substitute for execution evidence.
+This guide covers the two environments that need manual use: Autodesk Wokwi Circuits for Project 1 and Ubuntu/WSL for Project 2. Windows 11 Surface users can launch WSL commands from PowerShell using tools/windows/Run-Assessment.ps1. Capture screenshots only from your actual simulation and terminal runs. Do not use sample output as a substitute for execution evidence.
 
 ---
 
-## Part A - Project 1: Tinkercad Arduino occupancy circuit
+## Part A — Project 1: Wokwi Arduino occupancy simulation
 
-### A1. Open the correct Tinkercad area
+### A1. Open the live project
 
-1. Sign in to <https://www.tinkercad.com/>.
-2. On the dashboard shown in your screenshot, use the green **Learn Circuits** section.
-3. Click **Create your first Circuits design**. Do not click the blue 3D Design tile or the purple Codeblocks tile.
-4. Tinkercad opens a new circuit workspace. Rename the circuit to `Project 1 - Smart Occupancy Monitoring`.
-5. Make sure the selected controller is an **Arduino Uno R3**.
+1. Open the supplied [Smart Occupancy Monitoring Wokwi project](https://wokwi.com/projects/484587573021609985).
+2. Confirm the board is Arduino Uno R3.
+3. Confirm the diagram contains the LCD1602, ENTRY and EXIT pushbuttons, green/red status LEDs and two 220 Ω resistors.
+4. Compare the circuit with `Project_1_Arduino_Occupancy/wokwi/diagram.json`.
+5. Compare the sketch with `Project_1_Arduino_Occupancy/wokwi/sketch.ino`.
+6. The primary sketch is `Project_1_Arduino_Occupancy/src/occupancy_monitor.ino`. The repository checks that both sketches remain synchronized.
 
-### A2. Add the components
+The Wokwi diagram and sketch uploaded for this refresh were compared with the repository copies and already match byte-for-byte. Preserve the existing implementation and circuit wiring unless a real simulation test reveals a defect.
 
-From the component search panel, add:
+### A2. Confirm the components and connections
+
+The Wokwi circuit should contain:
 
 - 1 Arduino Uno R3
-- 1 breadboard
-- 1 LCD 16 x 2
-- 2 momentary push buttons
-- 1 green LED and 1 red LED
-- 2 LED current-limiting resistors (220 ohm or 330 ohm)
-- 1 potentiometer (10 k ohm) for LCD contrast
-- Jumper wires
+- 1 LCD1602
+- 1 green ENTRY pushbutton
+- 1 red EXIT pushbutton
+- 1 green AVAILABLE LED
+- 1 red FULL LED
+- 2 resistors set to 220 Ω
 
-The buttons use the Arduino's internal pull-up resistors (`INPUT_PULLUP`), so no external button pull-down resistors are needed.
+The checked-in diagram contains 21 connections. It uses the virtual LCD1602 directly; this design does not include a separate breadboard or a contrast potentiometer.
 
-### A3. Power the breadboard
+### A3. Confirm the pin mapping
 
-1. Connect Arduino **5V** to the breadboard positive rail.
-2. Connect Arduino **GND** to the breadboard ground rail.
-3. Use a common ground for the LCD, both buttons and both LEDs.
+| Function | Arduino Uno |
+|---|---:|
+| LCD RS | D12 |
+| LCD E | D11 |
+| LCD D4 | D5 |
+| LCD D5 | D4 |
+| LCD D6 | D3 |
+| LCD D7 | D2 |
+| ENTRY button | D7 to GND |
+| EXIT button | D8 to GND |
+| Green LED | D9 through 220 Ω resistor |
+| Red LED | D10 through 220 Ω resistor |
 
-### A4. Wire the LCD 16 x 2
+Both button inputs use `INPUT_PULLUP`, so released = HIGH and pressed = LOW. Each LED has its own series resistor and its cathode connects to GND.
 
-Use the pin labels printed on the LCD module. The usual 16-pin LCD mapping is:
+### A4. Start the simulation
 
-| LCD pin | LCD label | Connect to |
-|---:|---|---|
-| 1 | VSS | GND |
-| 2 | VDD | 5V |
-| 3 | VO | Middle/wiper terminal of the 10 k ohm potentiometer |
-| 4 | RS | Arduino D12 |
-| 5 | RW | GND |
-| 6 | E / Enable | Arduino D11 |
-| 7-10 | D0-D3 | Leave unconnected (4-bit mode) |
-| 11 | D4 | Arduino D5 |
-| 12 | D5 | Arduino D4 |
-| 13 | D6 | Arduino D3 |
-| 14 | D7 | Arduino D2 |
-| 15 | A / LED+ | 5V through a suitable backlight resistor if the LCD module requires one |
-| 16 | K / LED- | GND |
+1. Click **Start Simulation**.
+2. Open the Serial Monitor.
+3. Set the baud rate to **9600**.
+4. Wait for the startup message.
+5. Confirm the LCD initially displays:
 
-Connect the two outer terminals of the 10 k ohm potentiometer to 5V and GND. Connect its middle terminal to LCD pin 3 (VO). Turn the potentiometer slowly if the LCD backlight is on but the characters are not visible. Do not connect LCD pin 5 (RW) to an Arduino input; it must be grounded for this sketch.
+~~~text
+Inside: 0/10
+Available: 10
+~~~
 
-### A5. Wire the buttons and LEDs
+The green LED should be ON and the red LED OFF.
 
-| Component | First connection | Second connection |
+### A5. Run the manual tests
+
+| Test | Action | Expected result |
 |---|---|---|
-| Entry push button | Arduino D7 | GND |
-| Exit push button | Arduino D8 | GND |
-| Green LED | Arduino D9 through 220-330 ohm resistor to LED anode (+, long leg) | LED cathode (-, short leg) to GND |
-| Red LED | Arduino D10 through 220-330 ohm resistor to LED anode (+, long leg) | LED cathode (-, short leg) to GND |
+| Startup | Start simulation | 0/10; available 10; green ON, red OFF |
+| Entry | Press/release ENTRY once | 1/10; available 9; ENTRY accepted |
+| Exit | Press/release EXIT after entry | Count decreases by one |
+| Full facility | Press/release ENTRY until 10 | 10/10; available 0; green OFF, red ON |
+| Rejected entry | Press ENTRY at 10 | Count stays 10; capacity rejection in Serial |
+| Empty facility | Press/release EXIT until 0 | 0/10; available 10; green ON, red OFF |
+| Rejected exit | Press EXIT at 0 | Count stays 0; empty-occupancy rejection in Serial |
+| Debounce | Hold ENTRY, then release | One stable press produces one event |
 
-Place each push button across the breadboard's centre gap. For each button, connect one side to the assigned digital pin and the opposite side to GND. The sketch configures both pins as `INPUT_PULLUP`, so released is HIGH and pressed is LOW.
+Press and release each button distinctly. The sketch uses a 35 ms debounce interval and registers a stable press transition.
 
-### A6. Load the actual sketch
+### A6. Capture genuine Wokwi evidence
 
-1. Open the repository file `Project_1_Arduino_Occupancy/src/occupancy_monitor.ino` in VS Code or GitHub.
-2. Copy the complete contents of that file.
-3. In Tinkercad, open **Code** and switch the editor to **Text** mode (not Blocks). Confirm the switch if Tinkercad asks.
-4. Replace the editor contents with the complete sketch.
-5. Confirm the circuit still contains an Arduino Uno R3 and the LCD/button/LED wiring above.
-6. Click **Start Simulation**.
-7. Open the **Serial Monitor** and set/read it at **9600 baud**. The sketch uses `Serial.begin(9600)`.
+Use Windows Snipping Tool (**Win + Shift + S**) while the live simulation is running. Save actual captures under `Project_1_Arduino_Occupancy/screenshots/` or the central `evidence/screenshots/` folder.
 
-The sketch's default maximum capacity is **10** (`MAX_CAPACITY` in the source). Initial occupancy should be 0/10.
+Suggested filenames:
 
-### A7. Run the manual tests
+1. `student_wokwi_complete_circuit.png`
+2. `student_wokwi_initial_0_of_10.png`
+3. `student_wokwi_person_entering.png`
+4. `student_wokwi_person_leaving.png`
+5. `student_wokwi_full_capacity_10_of_10.png`
+6. `student_wokwi_rejected_entry.png`
+7. `student_wokwi_zero_occupancy.png`
+8. `student_wokwi_rejected_exit.png`
+9. `student_wokwi_serial_monitor.png`
 
-| Test | Action | Expected LCD/LED result | Expected Serial result |
-|---|---|---|---|
-| Startup | Start simulation | Inside 0/10; Available 10; green ON; red OFF | `Smart Occupancy Monitor ready.` and occupancy 0/10 |
-| Entry | Press and release entry once | Inside increases to 1/10; green remains ON | `ENTRY accepted.` and updated statistics |
-| Exit | Press and release exit after entry | Inside decreases to 0/10 | `EXIT accepted.` |
-| Full facility | Press/release entry until count is 10 | Inside 10/10; Available 0; green OFF; red ON | Occupancy reaches 10/10 |
-| Entry while full | Press/release entry again | Remains 10/10; red stays ON | `ERROR: Entry rejected; facility is at maximum capacity.` |
-| Empty facility | Press/release exit until count is 0 | Inside 0/10; Available 10; green ON; red OFF | Occupancy reaches 0/10 |
-| Exit while empty | Press/release exit again | Remains 0/10 | `ERROR: Exit rejected; occupancy is already zero.` |
-| Debounce | Hold entry button briefly, then release | One hold should register only one entry | One accepted entry event, not repeated increments |
+Keep the Wokwi project visible, as well as the LCD, LED states and Serial Monitor where relevant. Do not use the generated wiring mockup as a substitute for a live simulator screenshot.
 
-Press and release each button distinctly. The sketch uses a 35 ms debounce interval and registers the press transition, not continuous holding.
+### A7. Record actual results
 
-### A8. Save actual Tinkercad evidence
+For every case in `Project_1_Arduino_Occupancy/tests/manual_test_cases.md`, record the observed result, PASS/FAIL, screenshot filename and any issue fixed in `Project_1_Arduino_Occupancy/tests/manual_test_results.md`.
 
-Use Windows Snipping Tool (`Win + Shift + S`) to capture the actual Tinkercad circuit and Serial Monitor. Save the images in `Project_1_Arduino_Occupancy/screenshots/` using these names:
-
-1. `01_complete_circuit.png`
-2. `02_initial_occupancy.png`
-3. `03_person_entering.png`
-4. `04_person_leaving.png`
-5. `05_available_capacity.png`
-6. `06_maximum_capacity.png`
-7. `07_rejected_entry.png`
-8. `08_zero_occupancy.png`
-9. `09_rejected_exit.png`
-10. `10_serial_monitor.png`
-
-Keep the LCD, LEDs and Serial Monitor visible wherever the screenshot is intended to prove their behavior. Do not create screenshots from mockups or sample text.
+Keep the overall status PENDING until the live Wokwi tests have actually been run. A successful source compile or diagram validation is not proof of a live simulation.
 
 ---
 
@@ -298,7 +288,7 @@ Only add screenshots you have actually captured. If you have not yet captured Pr
 
 Before the final LMS upload, confirm that:
 
-- The Tinkercad circuit is saved and its LCD, LEDs, buttons and Serial Monitor have all been tested.
+- The Wokwi circuit is saved and its LCD, LEDs, buttons and Serial Monitor have all been tested.
 - The Linux monitor test script prints `All Linux monitoring tests passed.` on your own Ubuntu/WSL environment.
 - The Linux screenshots show all required menu operations and their actual outputs.
 - The generated report and activity log are present and readable.
