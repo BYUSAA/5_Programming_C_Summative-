@@ -10,7 +10,7 @@ The assignment is an individual 30-point assessment with five technical projects
 
 | Project | Core discipline | Target environment |
 |---|---|---|
-| 1. Smart Occupancy Monitoring | Arduino I/O, LCD, state constraints, structures, pointers, dynamic memory and millis-based timing | Arduino Uno + Tinkercad Circuits |
+| 1. Smart Occupancy Monitoring | Arduino I/O, LCD, state constraints, structures, pointers, dynamic memory and millis-based timing | Arduino Uno + Wokwi |
 | 2. Linux System Health Manager | Bash, Linux resource monitoring, process inspection/safety, logs and reports | Ubuntu Linux / Ubuntu on WSL 2 |
 | 3. Student Academic Records | C structures, nested dynamic arrays, CRUD, manual search/sort, analytics and persistence | GCC on Ubuntu/WSL |
 | 4. Sales Transaction Processing | C structures, function pointers, callbacks, sorting/searching and reports | GCC on Ubuntu/WSL |
@@ -27,4 +27,4 @@ The assignment is an individual 30-point assessment with five technical projects
 
 ## Assessment evidence boundary
 
-The Arduino compile and Wokwi JSON validation do not prove that a real Tinkercad circuit has been wired or operated. CI-generated terminal images are reproducible outputs from a GitHub runner, not screenshots of the student's Surface. The short silent MP4 is a preview, not the required individual 10-15-minute narrated presentation. The student must provide genuine Tinkercad screenshots and perform/record the required presentation.
+The Arduino compile and Wokwi JSON validation do not prove that the live Wokwi browser simulation has been operated. CI-generated terminal images are reproducible outputs from a GitHub runner, not screenshots of the student's Surface. The short silent MP4 is a preview, not the required individual 10-15-minute narrated presentation. The student must provide genuine Wokwi screenshots and perform/record the required presentation.
