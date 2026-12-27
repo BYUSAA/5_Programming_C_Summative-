@@ -1,5 +1,8 @@
 # Test results and verification record
 
+> Simulator documentation was refreshed on 27 December 2026. The CI snapshot below is still the most recently recorded automated run at the time of this edit; it has not yet re-run against the documentation/helper changes. Live Wokwi behavior remains a manual check and is not marked PASS here.
+
+
 Last verified: **23 December 2026**.
 
 ## Final automated verification
@@ -23,7 +26,7 @@ Last verified: **23 December 2026**.
 - Sketch static requirements checked: named pin definitions, `OccupancyRecord` structure, checked dynamic allocation, pointer usage, `millis()`, `INPUT_PULLUP`, and no blocking `delay()`.
 - Wokwi JSON was parsed and validated for required parts and 21 virtual connections; the Wokwi sketch is checked for synchronization with the primary sketch.
 - Arduino Uno target compilation passed.
-- **Not verified:** a live Tinkercad circuit, LCD contrast, button behavior, LED behavior and Serial Monitor in the student's own account. Those remain manual assessment activities.
+- **Not verified:** a live Wokwi circuit, LCD contrast, button behavior, LED behavior and Serial Monitor in the student's own account. Those remain manual assessment activities.
 
 ### Project 2 - Linux System Health Manager
 
@@ -52,7 +55,7 @@ The keyword search handles null line/keyword pointers safely. Before an atomic r
 ## Evidence files published
 
 The central `evidence/screenshots/` folder contains **19 PNGs**:
-- A generated Arduino wiring concept (explicitly labelled mockup, not a Tinkercad capture).
+- A generated Arduino wiring concept (explicitly labelled mockup, not a Wokwi capture).
 - Focused Linux monitor views, including the measured CPU percentage, memory totals/available value, mounted filesystems, safe process termination, activity history and the actual user-selected health-report file contents.
 - Student Records workflow and generated academic report.
 - Sales function-pointer/callback output and generated sales report.
@@ -67,9 +70,9 @@ Main-branch runs are serialized so concurrent evidence publishers cannot race wh
 
 ## Checks that still require the student
 
-- Run the actual circuit in **Tinkercad Circuits** and capture genuine screenshots of the wired circuit, LCD, buttons, LEDs, boundary cases and Serial Monitor.
+- Run the actual circuit in **Wokwi** and capture genuine screenshots of the wired circuit, LCD, buttons, LEDs, boundary cases and Serial Monitor.
 - Run Projects 2-5 from the student's own Windows Surface/Ubuntu WSL environment and capture personal Windows Terminal screenshots.
 - Perform or record the required 10-15-minute individual presentation, speaking through all five projects and answering questions.
 - Update this file and `docs/evidence_index.md` only when the real manual observations have been completed.
 
-A passing CI run verifies the tested code paths on clean runners. It does not prove that the student's desktop or Tinkercad session was operated and cannot guarantee a particular grade.
+A passing CI run verifies the tested code paths on clean runners. It does not prove that the student's desktop or Wokwi session was operated and cannot guarantee a particular grade.
