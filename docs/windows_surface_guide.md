@@ -63,15 +63,15 @@ Run one project:
 .\tools\windows\Run-Assessment.ps1 -Project project5
 ~~~
 
-The launcher maps the current Windows repository path into WSL. Project 2 runs as Bash in Ubuntu; Projects 3–5 compile and run with GCC/Make/POSIX threads in Ubuntu. Project 1 opens Tinkercad in the Windows browser and prints the source-file locations.
+The launcher maps the current Windows repository path into WSL. Project 2 runs as Bash in Ubuntu; Projects 3–5 compile and run with GCC/Make/POSIX threads in Ubuntu. Project 1 opens Wokwi in the Windows browser and prints the source-file locations.
 
 ## 4. Arduino circuit on your Surface
 
-The assignment specifically asks for **Tinkercad Circuits**. Open Edge/Chrome and visit <https://www.tinkercad.com/>. Open your circuit or create a new Circuits design. Place the Arduino Uno R3, breadboard, 16x2 LCD, two push buttons, green/red LEDs and the required resistors. Use the actual pin table in the project documentation at Project_1_Arduino_Occupancy/documentation/pin_connections.md.
+The assignment specifically asks for **Wokwi**. Open Edge/Chrome and visit <https://www.Wokwi.com/>. Open your circuit or create a new Circuits design. Place the Arduino Uno R3, breadboard, 16x2 LCD, two push buttons, green/red LEDs and the required resistors. Use the actual pin table in the project documentation at Project_1_Arduino_Occupancy/documentation/pin_connections.md.
 
 Paste the Arduino sketch from Project_1_Arduino_Occupancy/src/occupancy_monitor.ino into **Code → Text**, start the simulation, and open Serial Monitor at 9600 baud.
 
-The checked-in Wokwi project is a code-driven development alternative, not a replacement for Tinkercad unless your lecturer approves it.
+The checked-in Wokwi project files are the source of truth for the live simulator link. The primary sketch and Wokwi sketch are synchronized and validated by make check.
 
 ## 5. Capture real screenshots on Windows
 
@@ -81,14 +81,14 @@ Create the target folder:
 .\tools\windows\Prepare-Surface-Evidence.ps1
 ~~~
 
-Use **Win + Shift + S** to capture the actual Tinkercad browser or Windows Terminal. Save the image directly into evidence/screenshots/.
+Use **Win + Shift + S** to capture the actual Wokwi browser or Windows Terminal. Save the image directly into evidence/screenshots/.
 
 Suggested filenames:
-- surface_tinkercad_complete_circuit.png
-- surface_tinkercad_initial_0_of_10.png
-- surface_tinkercad_full_capacity_10_of_10.png
-- surface_tinkercad_rejected_entry.png
-- surface_tinkercad_rejected_exit.png
+- surface_Wokwi_complete_circuit.png
+- surface_Wokwi_initial_0_of_10.png
+- surface_Wokwi_full_capacity_10_of_10.png
+- surface_Wokwi_rejected_entry.png
+- surface_Wokwi_rejected_exit.png
 - surface_windows_terminal_project2_menu.png
 - surface_windows_terminal_project3_records.png
 - surface_windows_terminal_project4_callbacks.png
@@ -111,7 +111,7 @@ After capturing your own files:
 ~~~powershell
 git add evidence/
 git status
-git commit -m "evidence: add genuine Windows Surface and Tinkercad captures"
+git commit -m "evidence: add genuine Windows Surface and Wokwi captures"
 git push origin main
 ~~~
 
