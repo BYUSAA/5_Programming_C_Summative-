@@ -46,4 +46,4 @@ Each button stores its last raw reading, stable reading and timestamp of the las
 
 ## Hardware boundary
 
-The sketch expects a standard parallel HD44780-compatible 16x2 LCD in 4-bit mode and active-low buttons. Tinkercad's actual component pin labels and LCD contrast model must be checked during the live simulation.
+The sketch expects a standard parallel HD44780-compatible 16x2 LCD in 4-bit mode and active-low buttons. The checked-in Wokwi diagram is the wiring source of truth. It uses the virtual LCD1602 directly and does not contain a separate contrast potentiometer.
