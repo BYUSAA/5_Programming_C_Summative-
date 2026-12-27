@@ -14,7 +14,7 @@ The repository has one root README, shared development tooling and five independ
 | `Project_4_Sales_Management/` | C headers/source, sample transactions, sales report samples, tests and Makefile |
 | `Project_5_Document_Analyzer/` | C headers/source, sample documents, report examples, tests and Makefile |
 | `docs/` | Requirement mapping, development instructions, testing records, evidence and presentation materials |
-| `evidence/screenshots/` | CI-rendered output images and space for genuine Surface/Tinkercad screenshots |
+| `evidence/screenshots/` | CI-rendered output images and space for genuine Surface/Wokwi screenshots |
 | `evidence/demo video/` | Silent automated preview plus the student's own individual presentation recording |
 | `tools/windows/` | PowerShell launcher and screenshot folder helper |
 | `tools/` | Evidence-generation and other repository utilities |
@@ -32,4 +32,4 @@ The repository has one root README, shared development tooling and five independ
 
 ## Evidence provenance
 
-Files beginning `project2_`, `project3_`, `project4_`, and `project5_` under central screenshots are rendered from actual CI program output. They are not screenshots from the student's Surface. The Project 1 wiring artwork is a generated mockup from the Wokwi diagram, not a live Tinkercad screenshot.
+Files beginning `project2_`, `project3_`, `project4_`, and `project5_` under central screenshots are rendered from actual CI program output. They are not screenshots from the student's Surface. The Project 1 wiring artwork is a generated mockup from the Wokwi diagram, not a live Wokwi screenshot.
