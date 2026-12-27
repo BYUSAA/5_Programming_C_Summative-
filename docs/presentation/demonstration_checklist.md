@@ -4,7 +4,7 @@
 
 - [ ] Reboot/close unnecessary applications and connect the Surface to power.
 - [ ] Open the public GitHub repository and latest successful Actions run.
-- [ ] Open the actual Tinkercad circuit in Edge/Chrome and verify that the simulation starts.
+- [ ] Open the actual Wokwi circuit in Edge/Chrome and verify that the simulation starts.
 - [ ] Open Serial Monitor at 9600 baud.
 - [ ] Open Windows Terminal with the Ubuntu WSL tab.
 - [ ] Run `make check` and ensure all local checks pass.
@@ -15,7 +15,7 @@
 ## During the presentation
 
 - [ ] Demonstrate normal behavior and at least one rejected/invalid case in each project.
-- [ ] For Project 1, show LCD, LEDs, buttons and Serial Monitor in Tinkercad.
+- [ ] For Project 1, show LCD, LEDs, buttons and Serial Monitor in Wokwi.
 - [ ] For Project 2, show CPU/memory/disk, process safety, report and activity log.
 - [ ] For Project 3, show CRUD, course marks, search/sort, weighted report and save/load.
 - [ ] For Project 4, visibly execute the function-pointer operation and callback.
