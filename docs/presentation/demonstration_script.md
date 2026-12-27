@@ -13,7 +13,7 @@ Show the GitHub root README and five project folders.
 
 ## 1:00-3:00 - Project 1: Smart Occupancy
 
-Open the actual Wokwi project. Identify the Arduino Uno, LCD, ENTRY/EXIT buttons and green/red LEDs. Start the simulation and Serial Monitor at 9600 baud. Show the initial 0/10 state, one entry, one exit, full capacity and rejected entry, then zero occupancy and rejected exit.
+Open the actual Wokwi project at https://wokwi.com/projects/484587573021609985. Identify the Arduino Uno, LCD, ENTRY/EXIT buttons and green/red LEDs. Start the simulation and Serial Monitor at 9600 baud. Show the initial 0/10 state, one entry, one exit, full capacity and rejected entry, then zero occupancy and rejected exit.
 
 Explain the occupancy structure, pointer/dynamic allocation, active-low inputs, `millis()` debounce and the invariant 0 <= occupancy <= 10.
 
