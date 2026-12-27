@@ -9,7 +9,7 @@ These images are rendered from actual program output captured by pseudo-terminal
 | File | What the CI run exercised |
 |---|---|
 | `00_preview_title_card.png` | Intro card for the silent preview |
-| `project1_wokwi_wiring_reference.png` | Generated Arduino wiring concept from Wokwi diagram JSON; not a Tinkercad capture |
+| `project1_wokwi_wiring_reference.png` | Generated Arduino wiring concept from Wokwi diagram JSON; not a Wokwi capture |
 | `project2_main_menu.png` | Bash manager menu and exit |
 | `project2_system_information.png` | System identity and uptime query |
 | `project2_cpu_monitoring.png` | Live CPU sample and top-process output on CI runner |
@@ -44,20 +44,20 @@ Suggested filenames:
 
 Keep the Windows Terminal title and actual output visible. Do not rename a CI-rendered file to imply it came from your Surface.
 
-## C. Tinkercad Circuits screenshots - still required
+## C. Wokwi live simulation screenshots — still required
 
-The assignment specifies Tinkercad. Open the actual circuit, start simulation, and capture:
-- `surface_tinkercad_complete_circuit.png` - complete Uno/breadboard/LCD/buttons/LED wiring.
-- `surface_tinkercad_initial_0_of_10.png` - initial LCD and green/red LED state.
-- `surface_tinkercad_person_entering.png` - entry increments occupancy.
-- `surface_tinkercad_person_leaving.png` - exit decrements occupancy.
-- `surface_tinkercad_full_capacity_10_of_10.png` - full state and red LED.
-- `surface_tinkercad_rejected_entry.png` - rejected entry plus Serial message.
-- `surface_tinkercad_zero_occupancy.png` - zero state and green LED.
-- `surface_tinkercad_rejected_exit.png` - rejected exit plus Serial message.
-- `surface_tinkercad_serial_monitor.png` - accepted/rejected counters and current capacity.
+The primary Project 1 simulator is the supplied Wokwi project. Open the actual circuit, start simulation, and capture:
+- `student_wokwi_complete_circuit.png` - complete Uno/breadboard/LCD/buttons/LED wiring.
+- `student_wokwi_initial_0_of_10.png` - initial LCD and green/red LED state.
+- `student_wokwi_person_entering.png` - entry increments occupancy.
+- `student_wokwi_person_leaving.png` - exit decrements occupancy.
+- `student_wokwi_full_capacity_10_of_10.png` - full state and red LED.
+- `student_wokwi_rejected_entry.png` - rejected entry plus Serial message.
+- `student_wokwi_zero_occupancy.png` - zero state and green LED.
+- `student_wokwi_rejected_exit.png` - rejected exit plus Serial message.
+- `student_wokwi_serial_monitor.png` - accepted/rejected counters and current capacity.
 
-Save these only after running the real Tinkercad simulation. The Wokwi JSON and generated Project 1 image are design references, not Tinkercad evidence.
+Save these only after running the live Wokwi simulation at https://wokwi.com/projects/484587573021609985. The Wokwi JSON and generated Project 1 image are design references, not Wokwi evidence.
 
 ## D. Individual presentation - still required
 
