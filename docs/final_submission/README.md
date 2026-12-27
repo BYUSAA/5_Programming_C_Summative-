@@ -5,7 +5,7 @@ This directory contains the editable technical report and its PDF export. The re
 Before uploading:
 1. Open the DOCX and verify your name/ID and course details.
 2. Confirm the report's verification date and latest CI run match the current repository.
-3. Add genuine Tinkercad screenshots and your own Windows Surface/WSL captures to the repository.
+3. Add genuine Wokwi screenshots and your own Windows Surface/WSL captures to the repository.
 4. Complete the 10-15-minute individual live demonstration or narrated recording.
 5. Update the evidence index and report if those activities are completed.
 6. Export the final PDF from the updated DOCX and inspect every page.
