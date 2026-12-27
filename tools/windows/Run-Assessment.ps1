@@ -9,10 +9,10 @@ $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 
 function Open-ArduinoWorkspace {
     Write-Host ""
-    Write-Host "Opening the Arduino occupancy project in your Windows browser..." -ForegroundColor Cyan
-    Start-Process "https://www.tinkercad.com/"
-    Write-Host "Tinkercad is the platform named in the assignment. Sign in and open your saved circuit."
-    Write-Host "The code-driven Wokwi project is supplementary: https://wokwi.com/projects/new/arduino-uno"
+    Write-Host "Opening the Smart Occupancy Monitoring Wokwi project..." -ForegroundColor Cyan
+    Start-Process "https://wokwi.com/projects/484587573021609985"
+    Write-Host "Opened the live Wokwi project. Start the simulation and open Serial Monitor at 9600 baud."
+    Write-Host "Live Wokwi project: https://wokwi.com/projects/484587573021609985"
     Write-Host "Sketch: $repoRoot\Project_1_Arduino_Occupancy\src\occupancy_monitor.ino"
     Write-Host "Wokwi diagram: $repoRoot\Project_1_Arduino_Occupancy\wokwi\diagram.json"
 }
