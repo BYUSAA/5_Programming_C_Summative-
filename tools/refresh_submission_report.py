@@ -112,7 +112,7 @@ for section in doc.sections:
 
 doc.core_properties.comments = (
     f"Latest successful GitHub Actions run {RUN_ID}; source {SOURCE_SHA}; "
-    f"evidence commit {EVIDENCE_SHA}. Manual Tinkercad and presentation evidence "
+    f"evidence commit {EVIDENCE_SHA}. Manual Wokwi and presentation evidence "
     "remains the student's responsibility."
 )
 doc.save(DOCX_PATH)
