@@ -1,21 +1,22 @@
-# Manual test results - Project 1
+# Manual test results — Project 1
 
-**Status: NOT YET RUN IN TINKERCAD.**
+**Status: PENDING LIVE WOKWI EXECUTION.**
 
-Complete this record only after you operate the actual circuit. A successful Arduino Uno compile, a Wokwi diagram validation or a generated wiring illustration does not prove that the Tinkercad circuit operates.
+The Wokwi project link has been supplied and added to the repository. Do not record a PASS until each case has actually been run in the live simulator and the observed output has been checked.
 
-| Field | Actual observation |
+| Field | Record |
 |---|---|
 | Student | Byusa M Martin De Poles |
 | Student ID | 811201785 |
-| Simulation platform | Tinkercad Circuits |
+| Simulator | Wokwi |
+| Live project URL | [Smart Occupancy Monitoring](https://wokwi.com/projects/484587573021609985) |
 | Simulation date/time | Pending actual run |
-| Tinkercad circuit URL | Pending |
 | Maximum capacity | 10 |
-| Initial LCD / LEDs | Pending |
-| ENTRY / EXIT boundary tests | Pending |
-| Serial Monitor validation | Pending |
-| Screenshot filenames | Pending |
+| Initial LCD / LED state | Pending actual observation |
+| ENTRY / EXIT tests | Pending actual observation |
+| Capacity boundary tests | Pending actual observation |
+| Serial Monitor at 9600 baud | Pending actual observation |
+| Screenshot filenames | Pending actual captures |
 | Overall result | PENDING |
 
-For each test ID in `manual_test_cases.md`, record the observed output, PASS/FAIL, screenshot filename and any issue fixed. Do not pre-fill a passing result.
+For each ID in `manual_test_cases.md`, record the observed result, PASS/FAIL, screenshot filename and any issue fixed. A source compile, JSON validation or CI render is not a live simulation result.
