@@ -13,7 +13,7 @@ Show the GitHub root README and five project folders.
 
 ## 1:00-3:00 - Project 1: Smart Occupancy
 
-Open the actual Tinkercad Circuits project. Identify the Arduino Uno, LCD, ENTRY/EXIT buttons and green/red LEDs. Start the simulation and Serial Monitor at 9600 baud. Show the initial 0/10 state, one entry, one exit, full capacity and rejected entry, then zero occupancy and rejected exit.
+Open the actual Wokwi project. Identify the Arduino Uno, LCD, ENTRY/EXIT buttons and green/red LEDs. Start the simulation and Serial Monitor at 9600 baud. Show the initial 0/10 state, one entry, one exit, full capacity and rejected entry, then zero occupancy and rejected exit.
 
 Explain the occupancy structure, pointer/dynamic allocation, active-low inputs, `millis()` debounce and the invariant 0 <= occupancy <= 10.
 
@@ -35,7 +35,7 @@ Run the analyzer against at least three documents. Show the worker number for ea
 
 ## 11:00-13:00 - Testing and reliability
 
-Show the latest successful GitHub Actions run. Explain the strict C flags, integration tests, sanitizer checks, Arduino Uno compilation and Windows PowerShell syntax validation. Clarify that automated tests complement, rather than replace, manual Tinkercad and live tests.
+Show the latest successful GitHub Actions run. Explain the strict C flags, integration tests, sanitizer checks, Arduino Uno compilation and Windows PowerShell syntax validation. Clarify that automated tests complement, rather than replace, manual Wokwi and live tests.
 
 ## 13:00-15:00 - Reflection and questions
 
@@ -45,6 +45,6 @@ Summarize the most important programming concepts learned. Be prepared to explai
 
 - Only show test results you have actually run.
 - Use fictional student/transaction data.
-- Keep the Tinkercad simulation running and the circuit clearly visible.
+- Keep the Wokwi simulation running and the circuit clearly visible.
 - Do not use the silent automated preview as the assessed presentation.
 - Answer questions in your own words; the lecturer is evaluating your understanding. Use the technical questions guide as revision, not as a script to memorize.
