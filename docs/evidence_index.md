@@ -47,7 +47,7 @@ Keep the Windows Terminal title and actual output visible. Do not rename a CI-re
 ## C. Wokwi live simulation screenshots — still required
 
 The primary Project 1 simulator is the supplied Wokwi project. Open the actual circuit, start simulation, and capture:
-- `student_wokwi_complete_circuit.png` - complete Uno/breadboard/LCD/buttons/LED wiring.
+- `student_wokwi_complete_circuit.png` - complete Uno/LCD/buttons/LED virtual circuit.
 - `student_wokwi_initial_0_of_10.png` - initial LCD and green/red LED state.
 - `student_wokwi_person_entering.png` - entry increments occupancy.
 - `student_wokwi_person_leaving.png` - exit decrements occupancy.

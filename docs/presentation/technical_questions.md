@@ -90,7 +90,7 @@ Unit tests exercise a small function or module with controlled inputs. Integrati
 It can detect memory misuse in the exercised test paths, including out-of-bounds access and use-after-free. It does not prove that every possible execution is defect-free.
 
 ### What does a successful Arduino compile prove?
-It proves the source compiles for the selected board/core and libraries. It does not prove the Wokwi circuit wiring, LCD contrast, button behavior or LED states. Those require a real simulation.
+It proves the source compiles for the selected board/core and libraries. It does not prove that the live Wokwi simulation has been started or that the LCD display, buttons and LEDs have been manually exercised. Those require a real simulation.
 
 ### What evidence is still your responsibility?
 You must capture the actual Wokwi simulation, run the applications in your own Windows Surface/Ubuntu WSL environment, and perform or record the required 10-15-minute individual presentation.

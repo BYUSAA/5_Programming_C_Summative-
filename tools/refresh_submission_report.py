@@ -3,6 +3,7 @@
 from __future__ import annotations
 import os
 import re
+from datetime import datetime, timezone
 from pathlib import Path
 
 from docx import Document
@@ -58,7 +59,7 @@ def update_paragraph(paragraph) -> bool:
     original = "".join(run.text for run in paragraph.runs)
     if not original:
         return False
-    updated = original
+    updated = original.replace("Tinkercad", "Wokwi").replace("tinkercad", "Wokwi")
     updated = re.sub(r"(GitHub Actions run )\d+", rf"\g<1>{RUN_ID}", updated)
     updated = re.sub(r"(PASS on run )\d+", rf"\g<1>{RUN_ID}", updated)
     updated = re.sub(r"(checked source commit was )[0-9a-f]{40}", rf"\g<1>{SOURCE_SHA}", updated)
@@ -127,6 +128,8 @@ if remaining_manual_breaks:
     )
 
 results = RESULTS_PATH.read_text(encoding="utf-8")
+verification_date = datetime.now(timezone.utc).strftime("%d %B %Y")
+results = re.sub(r"Last successful automated verification: \*\*[^\n]+\*\*\.", f"Last successful automated verification: **{verification_date}**.", results, count=1)
 results = re.sub(r"(GitHub Actions run #)\d+", rf"\g<1>{RUN_ID}", results)
 results = re.sub(r"(actions/runs/)\d+", rf"\g<1>{RUN_ID}", results)
 results = re.sub(r"(triggered by source/documentation/workflow commit .)[0-9a-f]{40}(.)", rf"\g<1>{SOURCE_SHA}\g<2>", results)
