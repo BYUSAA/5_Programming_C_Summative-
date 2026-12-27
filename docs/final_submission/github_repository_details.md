@@ -12,7 +12,7 @@ The repository contains five independent project roots, project-local source/hea
 
 ## Verification
 
-Use the Actions tab to inspect the latest workflow run. A passing CI run verifies the checks executed on the GitHub runner. It does not prove that Tinkercad was manually operated or that the student completed the required live presentation.
+Use the Actions tab to inspect the latest workflow run. A passing CI run verifies the checks executed on the GitHub runner. It does not prove that Wokwi was manually operated or that the student completed the required live presentation.
 
 ## Sharing
 
