@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-ROOT="$(cd -- "$(dirname -- "`{BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 SKETCH="$ROOT/src/occupancy_monitor.ino"
 grep -q 'struct OccupancyRecord' "$SKETCH"
 grep -q 'malloc(sizeof(OccupancyRecord))' "$SKETCH"
