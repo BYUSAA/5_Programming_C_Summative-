@@ -1,55 +1,41 @@
 # Evidence index
 
-This index distinguishes timestamped screenshot captures, CI-generated output renders, simulator evidence and the individual presentation recording. Review the content of each image/video before claiming it proves a particular requirement.
+This index defines what may be submitted as practical evidence. Only screenshots and recordings personally captured by the student from the actual simulator or local execution environment should be presented as the student's practical evidence.
 
-## 1. Timestamped screenshot locations
+## 1. Evidence that must be captured by the student
 
-| Project | Location |
+| Project | Genuine evidence to capture |
 |---|---|
-| 1 — Smart Occupancy | `Project_1_Arduino_Occupancy/screenshots/` |
-| 2 — Linux System Health | `Project_2_Linux_Monitoring/screenshots/` |
-| 3 — Student Records | `Project_3_Student_Records/screenshots/` |
-| 4 — Sales Management | `Project_4_Sales_Management/screenshots/` |
-| 5 — Document Analyzer | `Project_5_Document_Analyzer/screenshots/` |
-| Shared captures | `evidence/screenshots/` |
+| 1 — Smart Occupancy | Screenshots from the live accepted simulator showing the circuit, initial state, entry/exit behavior, full capacity, rejected entry, empty state, rejected exit and Serial Monitor. |
+| 2 — Linux System Health | Screenshots from the student's own Ubuntu/WSL terminal showing the real menu, system information, CPU, memory, disk, process search/safe test-process termination, generated report and activity history. |
+| 3 — Student Records | Screenshots from the student's own run showing student/course CRUD, validation, search, sorting, analytics and save/reload. |
+| 4 — Sales Management | Screenshots from the student's own run showing transaction CRUD, function-pointer dispatch, callback filtering, searching/sorting and report generation. |
+| 5 — Document Analyzer | Screenshots from the student's own run showing the command, multiple worker threads, search results, joins and per-file reports. |
 
-These locations contain timestamped PNG files. Open each one to confirm what it shows before citing it in the technical report. Do not infer a test result from the filename alone.
+Store genuine captures in the relevant project's `screenshots/` folder. The shared `evidence/screenshots/` folder may be used for captures that support more than one project. Use Windows Snipping Tool or another genuine screen-capture method; do not create screenshots by rendering expected output or reconstructing a terminal window.
 
-## 2. CI-generated output renders
+## 2. Removed generated material
 
-GitHub Actions generates the following named assets under `evidence/screenshots/`:
+Earlier repository revisions contained GitHub Actions-generated terminal render images, a generated Wokwi wiring illustration, title/closing graphics and a short automated preview video. Those files were produced by automation, not personally captured by the student. They have been removed from the repository and must not be represented as the student's screenshots, simulator evidence or individual presentation.
 
-| File/group | What it represents |
-|---|---|
-| `00_preview_title_card.png`, `99_preview_closing_card.png` | Title and closing cards for the automated preview |
-| `project1_wokwi_wiring_reference.png` | Generated wiring illustration from the Wokwi diagram; not a live simulator capture |
-| `project2_main_menu.png`, `project2_system_information.png`, `project2_cpu_monitoring.png`, `project2_memory_monitoring.png`, `project2_disk_monitoring.png`, `project2_process_search.png`, `project2_safe_process_termination.png`, `project2_system_log_inspection.png`, `project2_user_selected_health_report.png`, `project2_activity_log.png` | Terminal/output captures generated from Project 2 runs on a GitHub runner |
-| `project3_student_records_workflow.png`, `project3_academic_report.png` | Project 3 program-output renders |
-| `project4_sales_function_pointers_callbacks.png`, `project4_generated_sales_report.png` | Project 4 function-pointer/callback and report-output renders |
-| `project5_multithreaded_document_analysis.png`, `project5_generated_per_file_reports.png` | Project 5 worker and per-file report-output renders |
+A CI pass, generated report image, mock terminal render or circuit illustration is not a substitute for operating the application and capturing the result personally.
 
-These assets are reproducible automated evidence from a GitHub-hosted runner. They are not screenshots from the student's Windows Surface or personal WSL desktop. The Project 1 wiring image is not proof that the live circuit was operated.
+## 3. Project 1 simulator requirement
 
-## 3. Project 1 simulator
+The current circuit is hosted on [Wokwi](https://wokwi.com/projects/484587573021609985). The assignment brief specifies **Tinkercad**. These are different services. Confirm with the lecturer whether Wokwi is accepted, or recreate and test the project in Tinkercad if that is mandatory.
 
-The current repository circuit is [hosted on Wokwi](https://wokwi.com/projects/484587573021609985). The assignment brief specifies **Tinkercad**. Do not describe the Wokwi project or its CI wiring render as Tinkercad evidence. Confirm with the lecturer whether Wokwi is accepted or reproduce the project in Tinkercad if that is mandatory.
+The live simulator tests remain pending until the student operates the accepted simulator and records the observed results in `Project_1_Arduino_Occupancy/tests/manual_test_results.md`. Do not mark any case PASS based only on source compilation, diagram validation or CI.
 
-Capture the actual simulator's initial state, accepted entry/exit, full capacity, rejected entry, zero occupancy, rejected exit and Serial Monitor after running those cases. Record observations in `Project_1_Arduino_Occupancy/tests/manual_test_results.md`; do not change PENDING to PASS without testing.
+## 4. Individual demonstration video
 
-## 4. Automated preview and individual presentation
+The student-provided presentation link is:
 
-The automated file `evidence/demo video/automated_demo_preview.mp4` is a short, silent CI-generated preview. It is not the required 10–15-minute individual presentation.
+[Open the demonstration video on Google Drive](https://drive.google.com/file/d/13HfRihd5TjCjEtqNhEDqPy9FBpjIwoXF/view?usp=sharing)
 
-The student-provided presentation is hosted on Google Drive:
+This is the supplied link; its access permissions, duration and contents have not been independently verified. Confirm that the lecturer can open it and that it contains the required 10–15-minute individual presentation.
 
-[Open the demonstration video](https://drive.google.com/file/d/13HfRihd5TjCjEtqNhEDqPy9FBpjIwoXF/view?usp=sharing)
+## 5. Automated verification versus personal evidence
 
-Verify the link works for the lecturer and confirm the actual recording duration/content before submission. The video is not stored as an MP4 in this repository.
+The historical automated verification record is documented in [`docs/test_results.md`](test_results.md). Automated tests can verify the code paths they execute on GitHub-hosted runners. They do not prove that the student personally operated the simulator, used Ubuntu/WSL on their Surface, captured screenshots or completed the individual presentation.
 
-## 5. Current automated verification
-
-Check the latest workflow result at:
-
-https://github.com/BYUSAA/5_Programming_C_Summative-/actions
-
-See `docs/test_results.md` for the verified run ID, source commit and checks. A passing CI run does not establish that the student operated the live simulator or completed the individual presentation.
+Before submission, open every personal screenshot and verify that it visibly shows the stated action and result. Record only observed outcomes.
