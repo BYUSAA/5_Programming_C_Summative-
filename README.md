@@ -84,7 +84,7 @@ For Project 1, open the Wokwi link above and start the simulation. The repositor
 - [Evidence index](docs/evidence_index.md)
 - [Final submission checklist](docs/final_submission/submission_checklist.md)
 
-Timestamped screenshot files are stored inside the project-specific `screenshots/` folders and the shared `evidence/screenshots/` folder. The documentation intentionally does not mark a manual test as passed unless its result has been observed and recorded.
+Capture screenshots yourself from the actual simulator and your own Windows Surface / Ubuntu-WSL runs, then save them in the relevant project `screenshots/` folder or `evidence/screenshots/`. Earlier GitHub Actions-generated terminal images, wiring illustrations and the short automated preview were removed because they were not captured by the student and must not be presented as personal evidence. Do not mark a manual test as passed until you have personally observed and recorded its result.
 
 ## Individual demonstration video
 
