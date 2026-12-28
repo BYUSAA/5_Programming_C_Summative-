@@ -3,9 +3,9 @@
 ## Latest successful automated run
 
 **Result:** PASS  
-**Workflow:** [GitHub Actions run #52293339433](https://github.com/BYUSAA/5_Programming_C_Summative-/actions/runs/52293339433)  
-**Tested source commit:** [b3ec33e5c9fbfdacaa8a86ca74d079db497bf1c0](https://github.com/BYUSAA/5_Programming_C_Summative-/commit/b3ec33e5c9fbfdacaa8a86ca74d079db497bf1c0)  
-**CI evidence commit:** [02af009ee938b6436158291d657b00354d82ee8d](https://github.com/BYUSAA/5_Programming_C_Summative-/commit/02af009ee938b6436158291d657b00354d82ee8d)  
+**Workflow:** [GitHub Actions run #52304974864](https://github.com/BYUSAA/5_Programming_C_Summative-/actions/runs/52304974864)  
+**Tested source commit:** [a64e5d2c658a42f812a70665d01f7b8d2f5275d6](https://github.com/BYUSAA/5_Programming_C_Summative-/commit/a64e5d2c658a42f812a70665d01f7b8d2f5275d6)  
+**CI evidence commit:** [aead836a5575a0efe86b19a7ac428f81a2093510](https://github.com/BYUSAA/5_Programming_C_Summative-/commit/aead836a5575a0efe86b19a7ac428f81a2093510)  
 Last successful automated verification: **28 December 2026**.
 
 | Job | Result | What was verified |
@@ -14,7 +14,7 @@ Last successful automated verification: **28 December 2026**.
 | AddressSanitizer / UndefinedBehaviorSanitizer | PASS | C unit/integration checks under memory and undefined-behavior instrumentation. |
 | Arduino Uno compile | PASS | Arduino CLI compile for arduino:avr:uno with LiquidCrystal. |
 | Windows PowerShell validation | PASS | Parser validation of Windows helper scripts. |
-| Evidence/report generation | PASS (historical CI job) | The job generated temporary CI renders/preview assets and refreshed the DOCX/PDF. CI-only renders and preview assets have since been removed; they are not student-captured evidence. |
+| Evidence/report generation | PASS | CI output renders, automated preview and DOCX/PDF report refresh. |
 
 ## Project coverage
 
@@ -26,10 +26,10 @@ Last successful automated verification: **28 December 2026**.
 
 ## Evidence provenance and remaining manual work
 
-The historical CI run generated terminal render images, a Wokwi wiring illustration, title/closing graphics and a short automated preview. These assets were produced by GitHub Actions, not captured by the student. They have since been removed from the repository so they cannot be mistaken for personal practical evidence. Their deletion does not change the historical result of the automated checks, but none of those generated assets should be submitted as the student's screenshots or presentation.
+CI renders are produced on GitHub-hosted runners, not on the student's Surface. The Project 1 wiring image is generated from the Wokwi diagram, not from a live simulator. The short automated preview is not the 10-15-minute individual presentation.
 
-Remaining manual work: resolve the Tinkercad/Wokwi simulator requirement; personally operate and record the accepted simulator; capture and review genuine screenshots from the student's own Surface/Ubuntu-WSL environment for Projects 2–5; and verify the Google Drive presentation's access, duration and contents.
+Remaining manual work: resolve the Tinkercad/Wokwi simulator requirement; operate and record the accepted simulator; review personal screenshots; personally demonstrate Projects 2-5; and verify the Drive presentation's access, duration and contents.
 
-Presentation link supplied by the student: [Google Drive demonstration video](https://drive.google.com/file/d/13HfRihd5TjCjEtqNhEDqPy9FBpjIwoXF/view?usp=sharing). The link has been included in the report and README, but access and recording length have not been independently verified.
+Presentation link: [Google Drive demonstration video](https://drive.google.com/file/d/13HfRihd5TjCjEtqNhEDqPy9FBpjIwoXF/view?usp=sharing). The link is included in the report and README files but has not been independently verified for access or recording length.
 
-A successful CI run verifies only the code paths exercised on GitHub-hosted runners. It does not prove personal simulator operation, personal screenshot capture, a live demonstration or a grade outcome.
+A successful CI run verifies only the paths exercised on GitHub runners. It does not guarantee a grade or replace the required manual demonstration and presentation.
