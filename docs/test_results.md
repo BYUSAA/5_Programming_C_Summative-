@@ -14,7 +14,7 @@ Last successful automated verification: **28 December 2026**.
 | AddressSanitizer / UndefinedBehaviorSanitizer | PASS | C unit/integration checks under memory and undefined-behavior instrumentation. |
 | Arduino Uno compile | PASS | Arduino CLI compile for arduino:avr:uno with LiquidCrystal. |
 | Windows PowerShell validation | PASS | Parser validation of Windows helper scripts. |
-| Evidence/report generation | PASS | CI output renders, automated preview and DOCX/PDF report refresh. |
+| Evidence/report generation | PASS (historical CI job) | The job generated temporary CI renders/preview assets and refreshed the DOCX/PDF. CI-only renders and preview assets have since been removed; they are not student-captured evidence. |
 
 ## Project coverage
 
