@@ -1,0 +1,309 @@
+from docx import Document
+from docx.shared import Inches, Pt, RGBColor
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.table import WD_TABLE_ALIGNMENT, WD_CELL_VERTICAL_ALIGNMENT
+from docx.enum.section import WD_SECTION
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from docx.enum.style import WD_STYLE_TYPE
+from docx.enum.text import WD_BREAK
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / 'docs/final_submission/Programming_C_Summative_Report.docx'
+OUT.parent.mkdir(parents=True, exist_ok=True)
+DOC_DATE = '28 December 2026'
+REPO = 'https://github.com/BYUSAA/5_Programming_C_Summative-'
+VIDEO = 'https://drive.google.com/file/d/13HfRihd5TjCjEtqNhEDqPy9FBpjIwoXF/view?usp=sharing'
+ACTIONS = REPO + '/actions/runs/52293339433'
+
+NAVY = '17365D'
+BLUE = '2F75B5'
+PALE = 'D9EAF7'
+LIGHT = 'F3F6F9'
+MID = '5B6573'
+DARK = '222B35'
+WHITE = 'FFFFFF'
+GREEN = '548235'
+AMBER = 'BF9000'
+
+
+def set_cell_shading(cell, fill):
+    tcPr = cell._tc.get_or_add_tcPr()
+    shd = tcPr.find(qn('w:shd'))
+    if shd is None:
+        shd = OxmlElement('w:shd')
+        tcPr.append(shd)
+    shd.set(qn('w:fill'), fill)
+
+
+def set_cell_margins(cell, top=90, start=110, bottom=90, end=110):
+    tc = cell._tc
+    tcPr = tc.get_or_add_tcPr()
+    tcMar = tcPr.first_child_found_in('w:tcMar')
+    if tcMar is None:
+        tcMar = OxmlElement('w:tcMar')
+        tcPr.append(tcMar)
+    for m, v in [('top', top), ('start', start), ('bottom', bottom), ('end', end)]:
+        node = tcMar.find(qn('w:' + m))
+        if node is None:
+            node = OxmlElement('w:' + m)
+            tcMar.append(node)
+        node.set(qn('w:w'), str(v))
+        node.set(qn('w:type'), 'dxa')
+
+
+def set_repeat_table_header(row):
+    trPr = row._tr.get_or_add_trPr()
+    tblHeader = OxmlElement('w:tblHeader')
+    tblHeader.set(qn('w:val'), 'true')
+    trPr.append(tblHeader)
+
+
+def set_row_cant_split(row):
+    trPr = row._tr.get_or_add_trPr()
+    cant = OxmlElement('w:cantSplit')
+    trPr.append(cant)
+
+
+def add_field(paragraph, field):
+    run = paragraph.add_run()
+    fldChar1 = OxmlElement('w:fldChar'); fldChar1.set(qn('w:fldCharType'), 'begin')
+    instrText = OxmlElement('w:instrText'); instrText.set(qn('xml:space'), 'preserve'); instrText.text = field
+    fldChar2 = OxmlElement('w:fldChar'); fldChar2.set(qn('w:fldCharType'), 'end')
+    run._r.append(fldChar1); run._r.append(instrText); run._r.append(fldChar2)
+
+
+def add_hyperlink(paragraph, text, url, color=BLUE, underline=True):
+    part = paragraph.part
+    r_id = part.relate_to(url, 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink', is_external=True)
+    hyperlink = OxmlElement('w:hyperlink'); hyperlink.set(qn('r:id'), r_id)
+    new_run = OxmlElement('w:r')
+    rPr = OxmlElement('w:rPr')
+    c = OxmlElement('w:color'); c.set(qn('w:val'), color); rPr.append(c)
+    if underline:
+        u = OxmlElement('w:u'); u.set(qn('w:val'), 'single'); rPr.append(u)
+    new_run.append(rPr)
+    t = OxmlElement('w:t'); t.text = text; new_run.append(t)
+    hyperlink.append(new_run); paragraph._p.append(hyperlink)
+
+
+def set_run_font(run, name='Aptos', size=None, bold=None, color=None, italic=None):
+    run.font.name = name
+    run._element.get_or_add_rPr().rFonts.set(qn('w:ascii'), name)
+    run._element.get_or_add_rPr().rFonts.set(qn('w:hAnsi'), name)
+    if size is not None: run.font.size = Pt(size)
+    if bold is not None: run.bold = bold
+    if color: run.font.color.rgb = RGBColor.from_string(color)
+    if italic is not None: run.italic = italic
+
+
+def add_para(doc, text='', style=None, before=0, after=6, line=1.12, align=None, bold_prefix=None):
+    p = doc.add_paragraph(style=style)
+    p.paragraph_format.space_before = Pt(before)
+    p.paragraph_format.space_after = Pt(after)
+    p.paragraph_format.line_spacing = line
+    if align is not None: p.alignment = align
+    if bold_prefix and text.startswith(bold_prefix):
+        r = p.add_run(bold_prefix); set_run_font(r, bold=True, color=DARK)
+        r = p.add_run(text[len(bold_prefix):]); set_run_font(r, color=DARK)
+    else:
+        r = p.add_run(text); set_run_font(r, color=DARK)
+    return p
+
+
+def add_bullet(doc, text, level=0):
+    style = 'List Bullet' if level == 0 else 'List Bullet 2'
+    p = doc.add_paragraph(style=style)
+    p.paragraph_format.space_after = Pt(3)
+    p.paragraph_format.line_spacing = 1.08
+    r = p.add_run(text); set_run_font(r, size=9.5, color=DARK)
+    return p
+
+
+def add_number(doc, text):
+    p = doc.add_paragraph(style='List Number')
+    p.paragraph_format.space_after = Pt(3)
+    r = p.add_run(text); set_run_font(r, size=9.5, color=DARK)
+    return p
+
+
+def add_heading(doc, text, level=1):
+    p = doc.add_paragraph(style=f'Heading {level}')
+    p.paragraph_format.keep_with_next = True
+    p.paragraph_format.space_before = Pt(13 if level == 1 else 8)
+    p.paragraph_format.space_after = Pt(5)
+    r = p.add_run(text)
+    set_run_font(r, name='Aptos Display', size={1:17,2:12.5,3:10.5}[level], bold=True, color=NAVY if level == 1 else BLUE)
+    return p
+
+
+def add_table(doc, headers, rows, widths=None, font_size=8.5, first_col_bold=True):
+    table = doc.add_table(rows=1, cols=len(headers))
+    table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    table.autofit = False
+    table.style = 'Table Grid'
+    hdr = table.rows[0]
+    set_repeat_table_header(hdr)
+    for i, title in enumerate(headers):
+        cell = hdr.cells[i]
+        if widths: cell.width = Inches(widths[i])
+        set_cell_shading(cell, NAVY)
+        set_cell_margins(cell)
+        cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+        p = cell.paragraphs[0]
+        p.paragraph_format.space_after = Pt(0)
+        r = p.add_run(str(title)); set_run_font(r, size=font_size, bold=True, color=WHITE)
+    for ridx, row in enumerate(rows):
+        cells = table.add_row().cells
+        set_row_cant_split(table.rows[-1])
+        for i, val in enumerate(row):
+            cell = cells[i]
+            if widths: cell.width = Inches(widths[i])
+            set_cell_margins(cell)
+            cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+            if ridx % 2 == 1: set_cell_shading(cell, LIGHT)
+            p = cell.paragraphs[0]
+            p.paragraph_format.space_after = Pt(0)
+            p.paragraph_format.line_spacing = 1.0
+            r = p.add_run(str(val))
+            set_run_font(r, size=font_size, bold=(first_col_bold and i == 0), color=DARK)
+    doc.add_paragraph().paragraph_format.space_after = Pt(1)
+    return table
+
+
+def add_code(doc, code):
+    p = doc.add_paragraph()
+    p.paragraph_format.left_indent = Inches(0.18)
+    p.paragraph_format.right_indent = Inches(0.18)
+    p.paragraph_format.space_before = Pt(2)
+    p.paragraph_format.space_after = Pt(7)
+    p.paragraph_format.line_spacing = 1.0
+    pPr = p._p.get_or_add_pPr()
+    shd = OxmlElement('w:shd'); shd.set(qn('w:fill'), 'F2F4F7'); pPr.append(shd)
+    for i, line in enumerate(code.strip('\n').split('\n')):
+        if i: p.add_run().add_break()
+        r = p.add_run(line); set_run_font(r, name='Consolas', size=8, color='344054')
+    return p
+
+
+def add_status(doc, label, status, detail):
+    p = doc.add_paragraph()
+    p.paragraph_format.space_after = Pt(5)
+    r = p.add_run(f'{label}: '); set_run_font(r, bold=True, color=DARK)
+    col = GREEN if status == 'Historically passed' else AMBER if status in ('Pending', 'Needs review') else MID
+    r = p.add_run(status); set_run_font(r, bold=True, color=col)
+    r = p.add_run(f' - {detail}'); set_run_font(r, color=DARK)
+
+
+doc = Document()
+sec = doc.sections[0]
+sec.page_width = Inches(8.27); sec.page_height = Inches(11.69)  # A4
+sec.top_margin = Inches(0.72); sec.bottom_margin = Inches(0.68)
+sec.left_margin = Inches(0.78); sec.right_margin = Inches(0.78)
+sec.header_distance = Inches(0.32); sec.footer_distance = Inches(0.32)
+
+# Base typography and heading styles
+styles = doc.styles
+styles['Normal'].font.name = 'Aptos'; styles['Normal']._element.rPr.rFonts.set(qn('w:ascii'), 'Aptos'); styles['Normal']._element.rPr.rFonts.set(qn('w:hAnsi'), 'Aptos')
+styles['Normal'].font.size = Pt(9.5); styles['Normal'].font.color.rgb = RGBColor.from_string(DARK)
+styles['Normal'].paragraph_format.space_after = Pt(6); styles['Normal'].paragraph_format.line_spacing = 1.12
+for nm in ['Heading 1','Heading 2','Heading 3']:
+    styles[nm].font.name = 'Aptos Display'; styles[nm]._element.rPr.rFonts.set(qn('w:ascii'), 'Aptos Display'); styles[nm]._element.rPr.rFonts.set(qn('w:hAnsi'), 'Aptos Display')
+    styles[nm].paragraph_format.keep_with_next = True
+
+# Header / footer
+header = sec.header.paragraphs[0]
+header.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+rh = header.add_run('PROGRAMMING C SUMMATIVE  |  TECHNICAL REPORT')
+set_run_font(rh, size=7.5, bold=True, color=MID)
+footer = sec.footer.paragraphs[0]
+footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
+rf = footer.add_run('Byusa M Martin De Poles  |  '); set_run_font(rf, size=8, color=MID)
+rf = footer.add_run('Page '); set_run_font(rf, size=8, color=MID)
+add_field(footer, 'PAGE')
+rf = footer.add_run(' of '); set_run_font(rf, size=8, color=MID)
+add_field(footer, 'NUMPAGES')
+
+# Cover
+p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(105); p.paragraph_format.space_after = Pt(10)
+r = p.add_run('PROGRAMMING C'); set_run_font(r, name='Aptos Display', size=30, bold=True, color=NAVY)
+p = doc.add_paragraph(); p.paragraph_format.space_after = Pt(19)
+r = p.add_run('SUMMATIVE TECHNICAL REPORT'); set_run_font(r, name='Aptos Display', size=20, bold=True, color=BLUE)
+p = doc.add_paragraph(); p.paragraph_format.space_after = Pt(28)
+r = p.add_run('Five practical projects in embedded systems, Linux administration and C programming'); set_run_font(r, size=12, color=MID)
+# rule
+p = doc.add_paragraph(); p.paragraph_format.space_after = Pt(24)
+pPr = p._p.get_or_add_pPr(); borders = OxmlElement('w:pBdr'); bottom = OxmlElement('w:bottom'); bottom.set(qn('w:val'),'single'); bottom.set(qn('w:sz'),'18'); bottom.set(qn('w:space'),'1'); bottom.set(qn('w:color'),BLUE); borders.append(bottom); pPr.append(borders)
+add_table(doc, ['REPORT DETAIL','VALUE'], [
+    ('Student', 'Byusa M Martin De Poles'),
+    ('Student ID', '811201785'),
+    ('Assessment', 'Programming C Summative'),
+    ('Repository', REPO),
+    ('Report date', DOC_DATE),
+    ('Assessment structure', 'Five technical projects and an individual presentation criterion; 30 points total as stated in repository assessment documentation.'),
+], widths=[1.65,5.1], font_size=9)
+p=doc.add_paragraph(); p.paragraph_format.space_before=Pt(20)
+r=p.add_run('Prepared from the repository contents and verification records available on 28 December 2026.'); set_run_font(r,size=9,italic=True,color=MID)
+doc.add_page_break()
+
+# Document status and contents
+add_heading(doc, 'Document status and evidence boundary', 1)
+add_para(doc, 'This report describes the implementations currently documented in the GitHub repository and the automated verification record available when the report was prepared. It does not claim that every feature has been personally demonstrated, that every retained screenshot has been individually reviewed, or that the supplied video link has been independently checked.')
+add_para(doc, 'The report contains no generated terminal screenshots, generated wiring illustration or automated preview video. Earlier GitHub Actions-generated visual assets were removed because they were not captured by the student and must not be presented as personal practical evidence.')
+add_table(doc, ['ITEM','CURRENT REPORT TREATMENT'], [
+    ('Source code and project structure', 'Described from current repository files and project READMEs.'),
+    ('Automated test result', 'Historical successful GitHub Actions run is identified by workflow ID and tested source commit; it is not represented as a run on this report revision.'),
+    ('Project 1 live simulator', 'Pending; repository circuit uses Wokwi while the assignment wording specifies Tinkercad.'),
+    ('Personal screenshots', 'Timestamped screenshots in project folders were sampled. The sampled examples show the student-style WSL prompt and project output; all files still require the student final review.'),
+    ('Individual presentation', 'The supplied Google Drive link is reproduced, but access, duration and contents remain unverified.'),
+], widths=[1.65,5.1], font_size=8.5)
+add_heading(doc, 'Contents', 1)
+for item in [
+    '1. Executive summary',
+    '2. Assessment scope and repository organisation',
+    '3. Development environment and engineering approach',
+    '4. Project 1 - Smart Occupancy Monitoring and Access Control',
+    '5. Project 2 - Linux System Health and Resource Monitoring Manager',
+    '6. Project 3 - Student Academic Records and Performance Analytics',
+    '7. Project 4 - Sales Transaction Processing and Analysis',
+    '8. Project 5 - Multi-threaded Document Search and Analysis',
+    '9. Automated verification and test coverage',
+    '10. Practical evidence, limitations and outstanding work',
+    '11. Build and execution reference',
+    '12. Conclusion',
+    'Appendix A - Repository map',
+    'Appendix B - Presentation reference',
+    'Repository references',
+]: add_bullet(doc, item)
+doc.add_page_break()
+
+# 1 Summary
+add_heading(doc, '1. Executive summary', 1)
+add_para(doc, 'The Programming C Summative repository contains five independent practical projects designed to demonstrate embedded programming, Linux system administration, structured C programming, callback and function-pointer design, file persistence, algorithm implementation and concurrent processing. The work is organised in a single public GitHub repository with project-level source, tests, sample data, documentation and execution instructions.')
+add_para(doc, 'Project 1 is an Arduino Uno occupancy counter with two button inputs, an LCD, status LEDs and Serial Monitor feedback. Project 2 is an interactive Bash tool for inspecting Linux system health and managing a limited set of user-owned processes safely. Project 3 manages students and course records using structures and nested dynamic arrays. Project 4 manages sales transactions and demonstrates function pointers and callbacks. Project 5 searches multiple text files concurrently using POSIX threads and creates an individual report for each input file.')
+add_para(doc, 'The repository records a successful GitHub Actions run for source commit b3ec33e5c9fbfdacaa8a86ca74d079db497bf1c0. The run completed successfully on 28 December 2026 and included Linux build/test, sanitizer, Arduino Uno compilation, Windows PowerShell validation and an evidence/report-generation job. That run predates the later evidence cleanup and report/documentation-only commits; this report does not claim a new workflow run was executed for the final report revision.')
+add_para(doc, 'The principal outstanding assessment issue is Project 1 platform alignment: the current implementation uses Wokwi, whereas the assignment documentation names Tinkercad. Live simulator behaviour must be tested on the platform accepted by the lecturer. The Google Drive presentation link and retained timestamped screenshots also require final access/content review by the student.')
+add_heading(doc, 'Report outcomes at a glance', 2)
+add_table(doc, ['PROJECT','IMPLEMENTATION','KEY TECHNICAL EMPHASIS'], [
+    ('1. Occupancy monitor', 'Arduino C/C++ sketch on Uno R3', 'Structures, pointers, malloc, button debouncing, LCD/LED/Serial I/O.'),
+    ('2. Linux health manager', 'Bash on Ubuntu / WSL 2', 'System metrics, validation, process safety, logging and reports.'),
+    ('3. Student records', 'C11 command-line application', 'Nested dynamic memory, CRUD, manual search/sort, weighted analytics and persistence.'),
+    ('4. Sales management', 'C11 command-line application', 'Transaction data, function-pointer dispatch, callback predicates/comparators and persistence.'),
+    ('5. Document analyzer', 'C11 with POSIX threads', 'Concurrent per-file work, case-insensitive matching, joins and per-file reports.'),
+], widths=[1.25,2.05,3.45], font_size=8)
+
+# 2 Scope
+add_heading(doc, '2. Assessment scope and repository organisation', 1)
+add_para(doc, 'The repository overview describes the assessment as five technical projects worth five points each, plus an individual presentation/recording criterion worth five points, for 30 points in total. The work is divided into the five project folders below. The project READMEs and requirements traceability document map the implementation to the intended outcomes.')
+add_table(doc, ['FOLDER','PURPOSE'], [
+    ('Project_1_Arduino_Occupancy/', 'Arduino sketch, Wokwi circuit files, component/pin documentation, static checks and manual simulator test records.'),
+    ('Project_2_Linux_Monitoring/', 'Bash menu controller, reusable shell libraries, configuration, integration tests, runtime log/report locations and screenshots.'),
+    ('Project_3_Student_Records/', 'C source and headers, student/course sample data, tests, documentation and academic report generation.'),
+    ('Project_4_Sales_Management/', 'C source and headers, transaction fixtures, tests, callback/function-pointer documentation and sales reporting.'),
+    ('Project_5_Document_Analyzer/', 'C source and headers, sample text documents, pthread worker implementation, tests and per-file reporting.'),
+    ('docs/', 'Architecture and setup notes, requirements traceability, test records, evidence index, submission checklist and presentation preparation.'),
+    ('tools/ and .github/', 'Local validation/Windows helper scripts and GitHub Actions workflows.'),
+], widths=[2.1,4.65], font_size=8.2)
+add_heading(doc, 'Assessment boundary', 2)
+add_para(doc, 'The source code and automated tests address the technical implementation. They do not independently demonstrate a student’s live operation of an electronic simulator, personal use of a local desktop environment, authorship of every screenshot, or completion of the individual 
