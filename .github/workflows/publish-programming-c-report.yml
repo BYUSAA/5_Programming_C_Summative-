@@ -1,0 +1,146 @@
+name: Publish Programming C Summative Report
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'docs/final_submission/Programming_C_Summative_Report.md'
+      - '.github/workflows/publish-programming-c-report.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish-report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Install document tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pandoc libreoffice fonts-crosextra-carlito fonts-crosextra-caladea python3-docx
+
+      - name: Generate editable Word report
+        run: |
+          pandoc docs/final_submission/Programming_C_Summative_Report.md \
+            --from=markdown+raw_tex+pipe_tables+yaml_metadata_block \
+            --to=docx \
+            --standalone \
+            -o docs/final_submission/Programming_C_Summative_Report.docx
+
+      - name: Apply report typography and page layout
+        run: |
+          python3 - <<'PY'
+          from docx import Document
+          from docx.shared import Inches, Pt, RGBColor
+          from docx.oxml import OxmlElement
+          from docx.oxml.ns import qn
+
+          path = "docs/final_submission/Programming_C_Summative_Report.docx"
+          doc = Document(path)
+
+          for section in doc.sections:
+              section.page_width = Inches(8.27)
+              section.page_height = Inches(11.69)
+              section.top_margin = Inches(0.72)
+              section.bottom_margin = Inches(0.68)
+              section.left_margin = Inches(0.78)
+              section.right_margin = Inches(0.78)
+              header = section.header.paragraphs[0]
+              header.text = "PROGRAMMING C SUMMATIVE  |  TECHNICAL REPORT"
+              for run in header.runs:
+                  run.font.name = "Carlito"
+                  run.font.size = Pt(8)
+                  run.font.bold = True
+                  run.font.color.rgb = RGBColor(91, 101, 115)
+              footer = section.footer.paragraphs[0]
+              footer.text = "Byusa M Martin De Poles"
+              for run in footer.runs:
+                  run.font.name = "Carlito"
+                  run.font.size = Pt(8)
+                  run.font.color.rgb = RGBColor(91, 101, 115)
+
+          normal = doc.styles["Normal"]
+          normal.font.name = "Carlito"
+          normal.font.size = Pt(10)
+          normal.font.color.rgb = RGBColor(34, 43, 53)
+          normal.paragraph_format.space_after = Pt(6)
+          normal.paragraph_format.line_spacing = 1.12
+
+          heading_specs = {
+              "Title": (28, "17365D"),
+              "Subtitle": (14, "5B6573"),
+              "Heading 1": (17, "17365D"),
+              "Heading 2": (12, "2F75B5"),
+              "Heading 3": (10, "2F75B5"),
+          }
+          for name, (size, color) in heading_specs.items():
+              style = doc.styles[name]
+              style.font.name = "Carlito"
+              style.font.size = Pt(size)
+              style.font.bold = name != "Subtitle"
+              style.font.color.rgb = RGBColor.from_string(color)
+              style.paragraph_format.keep_with_next = True
+              style.paragraph_format.space_before = Pt(12 if name == "Heading 1" else 7)
+              style.paragraph_format.space_after = Pt(5)
+
+          for table in doc.tables:
+              try:
+                  table.style = "Table Grid"
+              except KeyError:
+                  pass
+              if not table.rows:
+                  continue
+              header_row = table.rows[0]
+              tr_pr = header_row._tr.get_or_add_trPr()
+              repeat = OxmlElement("w:tblHeader")
+              repeat.set(qn("w:val"), "true")
+              tr_pr.append(repeat)
+              for cell in header_row.cells:
+                  shd = OxmlElement("w:shd")
+                  shd.set(qn("w:fill"), "17365D")
+                  cell._tc.get_or_add_tcPr().append(shd)
+                  for paragraph in cell.paragraphs:
+                      for run in paragraph.runs:
+                          run.font.name = "Carlito"
+                          run.font.bold = True
+                          run.font.color.rgb = RGBColor(255, 255, 255)
+                          run.font.size = Pt(8.5)
+
+          doc.core_properties.title = "Programming C Summative Technical Report"
+          doc.core_properties.author = "Byusa M Martin De Poles"
+          doc.core_properties.subject = "Five practical projects and evidence status"
+          doc.core_properties.comments = "Generated from the current repository report source."
+          doc.save(path)
+          print(f"Styled report saved: {path}")
+          PY
+
+      - name: Convert Word report to PDF
+        run: |
+          rm -f docs/final_submission/Programming_C_Summative_Report.pdf
+          mkdir -p /tmp/libreoffice-profile
+          libreoffice \
+            -env:UserInstallation=file:///tmp/libreoffice-profile \
+            --headless --convert-to pdf \
+            --outdir docs/final_submission \
+            docs/final_submission/Programming_C_Summative_Report.docx
+          test -s docs/final_submission/Programming_C_Summative_Report.docx
+          test -s docs/final_submission/Programming_C_Summative_Report.pdf
+          pdfinfo docs/final_submission/Programming_C_Summative_Report.pdf | grep -E '^(Pages|Page size|File size):'
+
+      - name: Publish report and remove temporary upload fragments
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/final_submission/Programming_C_Summative_Report.docx
+          git add docs/final_submission/Programming_C_Summative_Report.pdf
+          git rm -r --ignore-unmatch .report-upload
+          git rm -r --ignore-unmatch tools/report-source
+          git commit -m "docs(report): replace outdated Programming C summative report"
+          git push origin HEAD:main
