@@ -3,9 +3,9 @@
 ## Latest successful automated run
 
 **Result:** PASS  
-**Workflow:** [GitHub Actions run #52307918593](https://github.com/BYUSAA/5_Programming_C_Summative-/actions/runs/52307918593)  
-**Tested source commit:** [6e7f88a269379aeb8695946e66ffb5f20cac6884](https://github.com/BYUSAA/5_Programming_C_Summative-/commit/6e7f88a269379aeb8695946e66ffb5f20cac6884)  
-**CI evidence commit:** [625bf2f6cd07ac3f1f05a6e574884bb889439c26](https://github.com/BYUSAA/5_Programming_C_Summative-/commit/625bf2f6cd07ac3f1f05a6e574884bb889439c26)  
+**Workflow:** [GitHub Actions run #52314611695](https://github.com/BYUSAA/5_Programming_C_Summative-/actions/runs/52314611695)  
+**Tested source commit:** [7de29650715a9f9bcd395fc68c3891911142e582](https://github.com/BYUSAA/5_Programming_C_Summative-/commit/7de29650715a9f9bcd395fc68c3891911142e582)  
+**CI evidence commit:** [47202ee688523b046f1170e2abf7e99ae20ff4a8](https://github.com/BYUSAA/5_Programming_C_Summative-/commit/47202ee688523b046f1170e2abf7e99ae20ff4a8)  
 Last successful automated verification: **28 December 2026**.
 
 | Job | Result | What was verified |
