@@ -26,10 +26,10 @@ Last successful automated verification: **28 December 2026**.
 
 ## Evidence provenance and remaining manual work
 
-CI renders are produced on GitHub-hosted runners, not on the student's Surface. The Project 1 wiring image is generated from the Wokwi diagram, not from a live simulator. The short automated preview is not the 10-15-minute individual presentation.
+The historical CI run generated terminal render images, a Wokwi wiring illustration, title/closing graphics and a short automated preview. These assets were produced by GitHub Actions, not captured by the student. They have since been removed from the repository so they cannot be mistaken for personal practical evidence. Their deletion does not change the historical result of the automated checks, but none of those generated assets should be submitted as the student's screenshots or presentation.
 
-Remaining manual work: resolve the Tinkercad/Wokwi simulator requirement; operate and record the accepted simulator; review personal screenshots; personally demonstrate Projects 2-5; and verify the Drive presentation's access, duration and contents.
+Remaining manual work: resolve the Tinkercad/Wokwi simulator requirement; personally operate and record the accepted simulator; capture and review genuine screenshots from the student's own Surface/Ubuntu-WSL environment for Projects 2–5; and verify the Google Drive presentation's access, duration and contents.
 
-Presentation link: [Google Drive demonstration video](https://drive.google.com/file/d/13HfRihd5TjCjEtqNhEDqPy9FBpjIwoXF/view?usp=sharing). The link is included in the report and README files but has not been independently verified for access or recording length.
+Presentation link supplied by the student: [Google Drive demonstration video](https://drive.google.com/file/d/13HfRihd5TjCjEtqNhEDqPy9FBpjIwoXF/view?usp=sharing). The link has been included in the report and README, but access and recording length have not been independently verified.
 
-A successful CI run verifies only the paths exercised on GitHub runners. It does not guarantee a grade or replace the required manual demonstration and presentation.
+A successful CI run verifies only the code paths exercised on GitHub-hosted runners. It does not prove personal simulator operation, personal screenshot capture, a live demonstration or a grade outcome.
