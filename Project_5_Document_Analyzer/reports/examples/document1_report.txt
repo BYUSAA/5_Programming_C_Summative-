@@ -1,4 +1,5 @@
 DOCUMENT SEARCH REPORT
+Worker thread: 1
 Input file: input/sample/document1.txt
 Search keyword: IoT
 Total lines processed: 3

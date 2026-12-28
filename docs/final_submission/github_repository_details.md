@@ -8,12 +8,18 @@
 
 ## Contents
 
-The repository contains five independent project roots, project-local source/header or shell-library folders, fictional sample data, automated unit/integration tests, project documentation, shared assessment documentation, Windows PowerShell helpers and the CI-generated evidence area.
+The repository contains five independent project roots, source/header files or Bash libraries, fictional sample data, unit/integration tests, project documentation, shared assessment documentation, Windows PowerShell helpers, screenshot folders and CI workflows.
 
-## Verification
+Project 2's interactive Bash menu is launched from `Project_2_Linux_Monitoring/scripts/system_monitor.sh`. Project 1's current simulator files use Wokwi; the assignment brief names Tinkercad and this difference should be resolved or disclosed.
 
-Use the Actions tab to inspect the latest workflow run. A passing CI run verifies the checks executed on the GitHub runner. It does not prove that Wokwi was manually operated or that the student completed the required live presentation.
+## Presentation link
 
-## Sharing
+[Google Drive — Programming C Summative demonstration](https://drive.google.com/file/d/13HfRihd5TjCjEtqNhEDqPy9FBpjIwoXF/view?usp=sharing)
 
-Use the public repository URL in the LMS submission/report. Do not add secrets, personal runtime logs or non-fictional private records.
+The recording is hosted outside GitHub. Confirm that the video is accessible to the assessor and meets the 10–15-minute presentation requirement.
+
+## Verification and sharing
+
+Use the repository Actions tab to inspect the latest workflow run. A passing CI run verifies only the checks performed by GitHub runners; it does not prove a live simulator session or the student's individual presentation.
+
+Keep the repository public until grades are published by the Registrar's Office. Do not commit secrets, private student records or unredacted runtime logs.

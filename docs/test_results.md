@@ -1,78 +1,67 @@
 # Test results and verification record
 
-> Wokwi documentation, launcher guidance and evidence instructions are aligned with the supplied project. Automated checks verify compilation and repository consistency; live Wokwi button/LCD/LED behavior remains a separate manual check and is not marked PASS here.
+## Latest successful automated run
 
+**Result:** PASS  
+**Workflow:** [GitHub Actions run #52291117583](https://github.com/BYUSAA/5_Programming_C_Summative-/actions/runs/52291117583)  
+**Tested source commit:** [69ffebd5016aabee94568828f0997eda7a3f8bcc](https://github.com/BYUSAA/5_Programming_C_Summative-/commit/69ffebd5016aabee94568828f0997eda7a3f8bcc)  
+**CI evidence commit:** [a782db2702110a6df96feabba7cefed32e8de4d4](https://github.com/BYUSAA/5_Programming_C_Summative-/commit/a782db2702110a6df96feabba7cefed32e8de4d4)  
+**Report refresh commit:** [2626f60b2da5d23bfcfea863bb245376886da750](https://github.com/BYUSAA/5_Programming_C_Summative-/commit/2626f60b2da5d23bfcfea863bb245376886da750)
 
-Last successful automated verification: **28 December 2026**.
+The run completed all four jobs successfully. The repair restored the Project 2 menu entry point at `Project_2_Linux_Monitoring/scripts/system_monitor.sh`, which the existing integration suite expects and executes.
 
-## Final automated verification
-
-**Verification snapshot:** GitHub Actions run [#52291117583](https://github.com/BYUSAA/5_Programming_C_Summative-/actions/runs/52291117583); source commit [69ffebd5016aabee94568828f0997eda7a3f8bcc](https://github.com/BYUSAA/5_Programming_C_Summative-/commit/69ffebd5016aabee94568828f0997eda7a3f8bcc); evidence commit [a782db2702110a6df96feabba7cefed32e8de4d4](https://github.com/BYUSAA/5_Programming_C_Summative-/commit/a782db2702110a6df96feabba7cefed32e8de4d4).
-
-**Result: PASS** — [GitHub Actions run #52291117583](https://github.com/BYUSAA/5_Programming_C_Summative-/actions/runs/52291117583), triggered by source/documentation/workflow commit `69ffebd5016aabee94568828f0997eda7a3f8bcc`. All four jobs completed successfully. The evidence-generation job published the regenerated PNG/MP4 bundle to the `main` branch as commit `a782db2702110a6df96feabba7cefed32e8de4d4`.
-
-| Job / check | Result | What was verified |
+| Job | Result | Verified work |
 |---|---|---|
-| Linux build and integration | PASS | `make check` completed: strict C11 builds for Projects 3-5; Bash syntax and integration checks for Project 2; Arduino sketch static validation; Wokwi diagram validation and sketch synchronization. |
-| AddressSanitizer / UndefinedBehaviorSanitizer | PASS | C unit and integration suites executed with memory and undefined-behavior instrumentation. |
-| Arduino Uno compile | PASS | Arduino CLI compiled the occupancy sketch for `arduino:avr:uno` with the AVR platform and LiquidCrystal library. |
-| Windows PowerShell validation | PASS | PowerShell parser validated both Windows Surface helper scripts on a Windows GitHub Actions runner. |
-| Evidence generation and publication | PASS | Actual application commands ran through pseudo-terminals, interactive input echo was captured, Windows 11-style frames were rendered, the silent MP4 preview was created and PNG/MP4 assets were pushed to `main`. |
+| Linux build and integration | PASS | `make check` built Projects 3–5 with strict C11 flags and ran the Bash integration checks, Arduino diagram/synchronization validation and shell syntax checks |
+| AddressSanitizer / UndefinedBehaviorSanitizer | PASS | C build and unit/integration suites completed with address and undefined-behavior sanitizers |
+| Arduino Uno compile | PASS | Arduino CLI compiled the occupancy sketch for `arduino:avr:uno` with LiquidCrystal |
+| Windows PowerShell validation | PASS | PowerShell parser validated the Windows assessment/evidence helper scripts |
+| Evidence and report generation | PASS | CI built applications, captured repeatable output renders, generated a short silent preview, published evidence and refreshed the DOCX/PDF |
 
-## Project-level verification detail
+## Project-level verification boundaries
 
-### Project 1 - Arduino
+### Project 1 — Arduino Occupancy
 
-- Sketch static requirements checked: named pin definitions, `OccupancyRecord` structure, checked dynamic allocation, pointer usage, `millis()`, `INPUT_PULLUP`, and no blocking `delay()`.
-- Wokwi JSON was parsed and validated for required parts and 21 virtual connections; the Wokwi sketch is checked for synchronization with the primary sketch.
-- Arduino Uno target compilation passed.
-- **Not verified:** a live Wokwi circuit, LCD display rendering, button behavior, LED behavior and Serial Monitor in the student's own account. Those remain manual assessment activities.
+CI validated the sketch's structure/pointer/allocation/timing patterns, Wokwi diagram JSON and source synchronization, and compiled the Arduino Uno sketch.
 
-### Project 2 - Linux System Health Manager
+**Not established by CI:** live button operation, debouncing under real interaction, LCD display, LED state transitions or Serial Monitor behavior in a browser simulator. The repository project is on Wokwi, while the assessment brief specifies Tinkercad; this discrepancy must be resolved or disclosed.
 
-The Bash test suite checks shell syntax, menu startup/exit, system information, CPU/memory/disk sampling, threshold validation, process search and safety, root-mode termination refusal, log viewing/clearing, system-log inspection, user-selected report directories and health report generation.
+### Project 2 — Linux System Health Manager
 
-Additional regression cases verify that leading-zero thresholds are interpreted as decimal (for example, `08`), oversized values are rejected, Linux guest CPU counters are not double-counted, and two health reports created in the same second receive distinct filenames.
+The integration suite exercised the interactive Bash entry point, menu startup/exit, system information, CPU/memory/disk sampling, threshold validation, activity log writing/viewing/clearing, system-log inspection, selected report directories, health-report generation and protected-process checks. Process termination is disabled in root mode and only permits a confirmed SIGTERM for a process owned by the current user.
 
-### Project 3 - Student Records
+### Project 3 — Student Records
 
-The strict build, unit/integration tests and sanitizers cover dynamic student/course arrays, CRUD, course/marks updates, deletion/compaction, duplicate rejection, search, manual sorting, weighted academic analytics, sample data, save/reload and corrupt/truncated database handling.
+The test suite covers strict C11 compilation, dynamic student/course storage, CRUD, input validation, weighted-average calculations, search, manual sorting, academic analytics, save/reload and malformed/corrupt-file handling. The sanitizer job also passed.
 
-Academic-report publication uses a temporary sibling file and atomic rename. Tests check successful report creation and preservation of an existing destination on failed publication. The integration run also exercises the selected `STUDENT_REPORT_PATH` output.
+### Project 4 — Sales Management
 
-### Project 4 - Sales Management
+The test suite covers transaction operations, validation, function-pointer dispatch, predicate/comparator callbacks, manual search/sort, report generation, persistence and malformed-file handling. The sanitizer job also passed.
 
-The strict build, unit/integration tests and sanitizers cover transaction CRUD, numeric/date validation, function-pointer dispatch, predicate callbacks, comparator callbacks, manual search/sort, report calculation, repeated report generation, persistence and corrupt/truncated database handling.
+### Project 5 — Document Analyzer
 
-Additional API guards cover null database/callback inputs. Product text rejects pipe delimiters and carriage-return/newline characters so serialized rows cannot be injected. A final database-save failure returns a non-zero process status.
+The test suite covers keyword matching, case-insensitive search, occurrence and line counts, per-file reports, multiple worker threads, joins, no-match behavior, missing files, duplicate basenames and invalid arguments. The sanitizer job also passed.
 
-### Project 5 - Document Analyzer
+## CI-generated evidence
 
-The strict build, unit/integration tests and sanitizers cover case-insensitive/non-overlapping matching, occurrence and matching-line counts, exact line numbers, one worker per input, thread creation/join status, missing-file handling, duplicate input basenames, report collision handling and per-file report output.
+CI generated named output renders for the Project 1 wiring reference and Projects 2–5, plus `evidence/demo video/automated_demo_preview.mp4`. These items are generated on a GitHub runner. They are not screenshots of the student's Surface, not proof of a live Wokwi/Tinkercad session, and the short silent MP4 is not the 10–15-minute individual presentation.
 
-The keyword search handles null line/keyword pointers safely. Before an atomic report is published, the matching line numbers are checked to be non-zero, strictly ascending and within the processed line count.
+Timestamped screenshot files are also present in project-specific and shared screenshot folders. Review each image before citing it in the final report.
 
-## Evidence files published
+## Presentation link
 
-The central `evidence/screenshots/` folder contains **19 PNGs**:
-- A generated Arduino wiring concept (explicitly labelled mockup, not a Wokwi capture).
-- Focused Linux monitor views, including the measured CPU percentage, memory totals/available value, mounted filesystems, safe process termination, activity history and the actual user-selected health-report file contents.
-- Student Records workflow and generated academic report.
-- Sales function-pointer/callback output and generated sales report.
-- Multi-threaded worker output and summaries from the actual per-file reports.
-- Intro and closing cards for the automated preview.
+The student-provided recording is hosted externally:
 
-The `evidence/demo video/automated_demo_preview.mp4` is an approximately **50-second silent preview** with title/closing cards. It is not the individual 10-15-minute presentation.
+[Google Drive — Programming C Summative demonstration](https://drive.google.com/file/d/13HfRihd5TjCjEtqNhEDqPy9FBpjIwoXF/view?usp=sharing)
 
-## Workflow behavior
+Verify its access permissions, actual duration and contents before submission.
 
-Main-branch runs are serialized so concurrent evidence publishers cannot race while committing binary PNG/MP4 files. Documentation-only pushes (`docs/**` and Markdown files) are excluded from the CI push trigger; source, workflow and tooling changes still trigger verification.
+## Remaining manual requirements
 
-## Checks that still require the student
+- Resolve the Project 1 simulator difference: brief specifies Tinkercad; repository circuit currently uses Wokwi.
+- Operate the accepted live simulator and record LCD/button/LED/Serial observations.
+- Review all timestamped project screenshots and assign accurate captions.
+- Confirm the Drive presentation is accessible and meets the 10–15-minute requirement.
+- Keep the GitHub repository public until RO publishes grades.
 
-- Run the actual circuit in **Wokwi** and capture genuine screenshots of the virtual circuit, LCD, buttons, LEDs, boundary cases and Serial Monitor.
-- Run Projects 2-5 from the student's own Windows Surface/Ubuntu WSL environment and capture personal Windows Terminal screenshots.
-- Perform or record the required 10-15-minute individual presentation, speaking through all five projects and answering questions.
-- Update this file and `docs/evidence_index.md` only when the real manual observations have been completed.
-
-A passing CI run verifies the tested code paths on clean runners. It does not prove that the student's desktop or Wokwi session was operated and cannot guarantee a particular grade.
+A green CI run verifies the tested code paths on clean GitHub runners. It does not guarantee a grade or replace live assessment evidence.

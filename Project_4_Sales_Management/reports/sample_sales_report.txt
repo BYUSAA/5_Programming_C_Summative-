@@ -1,6 +1,12 @@
-Example output format only; generate a live report from menu option 9.
+ILLUSTRATIVE SALES REPORT
+Calculated from the fictional fixture in data/sample/transactions.txt.
+The product-revenue example selects "Notebook". Run the application and choose menu option 9 for a timestamped report.
+
 SALES SUMMARY REPORT
 Transactions: 2
 Total revenue: 50.00
 Average transaction: 25.00
+Highest transaction: 37.50
+Lowest transaction: 12.50
 Total units sold: 13
+Revenue for Notebook: 37.50

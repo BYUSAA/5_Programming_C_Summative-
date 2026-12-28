@@ -1,13 +1,13 @@
-# Project 3 test suite
+# Project 3 — student records tests
 
-The unit and integration tests run against the actual C implementation. Unit tests are compiled with the same strict compiler flags as the application. Integration tests use a temporary database path so they do not modify the sample database.
-
-Run:
+Run from the repository root:
 
 ```bash
 make -C Project_3_Student_Records clean all test
 ```
 
-The test suite covers dynamic array growth, nested course ownership, deletion, validation, weighted average, CRUD, search/sort, analytics, file persistence, sample data and corrupt-file safety.
+The unit tests compile the actual C modules with the same strict C11 warnings as the application. Integration tests exercise the menu-driven program using temporary database/report paths so committed sample data is not overwritten.
 
-Test fixtures use fictional student names and IDs. Do not replace these with classmates' personal information.
+Coverage includes dynamic student-array growth, nested course allocation, duplicate IDs and course codes, student/course CRUD, mark validation, weighted averages, manual search and sorting, analytics, save/reload, missing-file handling, malformed/truncated database rejection and atomic report publication.
+
+The sample student names and identifiers are fictional. Do not replace test fixtures with classmates' personal data. Test results are not a substitute for demonstrating the program yourself.

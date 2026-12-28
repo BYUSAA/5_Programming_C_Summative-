@@ -1,4 +1,4 @@
-# Project 4 test suite
+# Project 4 — sales management tests
 
 Run from the repository root:
 
@@ -6,6 +6,8 @@ Run from the repository root:
 make -C Project_4_Sales_Management clean all test
 ```
 
-Unit tests verify transaction storage, validation, function-pointer calculations, predicate callbacks and comparator sorting. Integration tests run the actual menu-driven program with fictional data, generate two separate reports, and verify database persistence and corrupted-file handling.
+The unit and integration suites compile and execute the actual C implementation. They cover transaction storage and dynamic growth, duplicate rejection, quantity/price/date validation, CRUD, function-pointer calculations, predicate callbacks, comparator-based manual sorting, searching, report calculations and unique report creation.
 
-The generated reports are written under the project-local `reports/generated/` folder during tests. Runtime reports are ignored by Git.
+Persistence tests verify save/reload and rejection of corrupt or truncated records. Reports created during tests are written under the project-local `reports/generated/` directory; runtime files are ignored by Git.
+
+For the presentation, demonstrate a selected function-pointer calculation and a callback operation separately so the two concepts are clear.

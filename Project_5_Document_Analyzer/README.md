@@ -1,15 +1,13 @@
-# Project 5 - Multi-threaded Document Search and Analysis System
+# Project 5 — Multi-threaded Document Search and Analysis System
 
-**Student:** Byusa M Martin De Poles  
-**Student ID:** 811201785  
 **Language:** C11  
-**Concurrency API:** POSIX threads (pthreads)
+**Concurrency:** POSIX threads (`pthread`)  
+**Main source:** `src/main.c`  
+**Executable:** `build/document_analyzer`
 
 ## Purpose
 
-The program searches one or more text files for a keyword. It creates one POSIX worker thread per input file, joins every successfully created worker, summarizes the outcome and writes a separate report for every input.
-
-Reports contain the input path, worker number, keyword, total lines processed, non-overlapping keyword occurrence count, matching-line count, exact 1-based matching line numbers and processing status.
+The program accepts a search keyword and one or more text files. It creates one worker thread for each input file. Each worker independently reads its assigned file, counts lines and non-overlapping keyword occurrences, records 1-based line numbers containing at least one match, and writes a separate report. The main thread joins every successfully created worker before summarizing the results.
 
 ## Build and run
 
@@ -23,30 +21,38 @@ make -C Project_5_Document_Analyzer clean all test
   Project_5_Document_Analyzer/input/sample/document3.txt
 ```
 
-Or from the project directory:
+Or from this project directory:
 
 ```bash
-cd Project_5_Document_Analyzer
 make clean all test
 ./build/document_analyzer "IoT" input/sample/document1.txt input/sample/document2.txt input/sample/document3.txt
 ```
 
-Usage: `document_analyzer <keyword> <file1> [file2 ...]`. A non-empty keyword and at least one file are required. Up to 256 input files are supported per run.
+Usage: `document_analyzer <keyword> <file1> [file2 ...]`. A non-empty keyword and at least one file are required. Up to 256 input files are supported in one run.
 
 ## Thread lifecycle
 
-For each valid input, the main thread initializes one `DocumentResult`, creates a worker with `pthread_create()`, records whether creation succeeded, joins every created worker with `pthread_join()`, and reads the result only after successful join. Each worker owns its counters, matching-line array and unique report path.
+The main thread initializes a result/argument structure and calls `pthread_create()` for each valid file. It records each successful thread creation and calls `pthread_join()` for every successfully created worker before reading the worker's final result. The worker owns its counters, matching-line array and report path. Thread output order may vary because workers run concurrently.
 
-## Search behavior
+## Search rules
 
-Matching is case-insensitive for ASCII text. Occurrences are non-overlapping. A line is counted once in matching-lines even if the keyword occurs several times on that line. Line numbers are 1-based. The search function treats null line/keyword pointers and empty keywords as zero matches. Before publication, each report's matching line numbers are checked to be non-zero, ascending and within the processed line count.
+- Text matching is case-insensitive for ASCII characters.
+- Occurrence counts are non-overlapping.
+- A matching line is counted once even if it contains the keyword multiple times.
+- Line numbers are 1-based.
+- A no-match result is a valid completed search and is represented in the report.
+- Invalid, missing or unreadable input files are reported as failed tasks without preventing other successfully created workers from being joined.
 
 ## Reports
 
-Reports are written to `reports/generated/`. A sanitized basename plus input index gives each input a unique name, for example `document1_file1_report.txt`. Reports are written to a unique temporary sibling file, flushed and synchronized, then renamed only after complete output is ready.
+Each worker writes a separate report under `reports/generated/`. The report includes worker number, input file, keyword, total lines, occurrence count, matching-line count, exact matching line numbers, status and an error message when applicable. Output is written to a temporary sibling file and renamed only when complete. Input index is included in report filenames to avoid collisions when different files share a basename.
 
-## Error handling and tests
+## Error handling and testing
 
-Invalid arguments, overlong paths/keywords, allocation failures, thread creation/join errors, missing/unreadable files, read errors and report-write errors are handled. Run `make -C Project_5_Document_Analyzer clean all test` for unit/integration coverage.
+The code handles invalid command-line arguments, long paths/keywords, memory allocation failures, thread creation/join failures, missing or unreadable input files, input read errors and report-write failures.
 
-See the `documentation/` directory for thread design, line-matching rules, report format, file handling and test cases.
+```bash
+make -C Project_5_Document_Analyzer clean all test
+```
+
+Tests cover keyword matching, case-insensitivity, exact occurrence and line counts, multi-file worker lifecycle, no-match behavior, missing files, duplicate basenames, report naming and invalid arguments. See `documentation/` for thread architecture, file handling, matching rules, report format and testing.

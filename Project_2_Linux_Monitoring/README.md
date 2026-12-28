@@ -1,19 +1,18 @@
-# Project 2 - Linux System Health and Resource Monitoring Manager
+# Project 2 — Linux System Health and Resource Monitoring Manager
 
-**Student:** Byusa M Martin De Poles  
-**Student ID:** 811201785  
-**Target environment:** Ubuntu Linux (Ubuntu on WSL 2 is supported)  
-**Entry point:** `scripts/system_monitor.sh`
+**Language:** Bash  
+**Target:** Ubuntu Linux (Ubuntu on WSL 2 is supported)  
+**Interactive entry point:** `scripts/system_monitor.sh`
 
-## 1. Purpose
+## Purpose
 
-This Bash application presents an interactive menu for inspecting system identity, CPU load, memory pressure, mounted filesystem capacity, processes and system logs. It can produce a timestamped health report in a folder selected by the user and keeps an audit log of monitoring and management actions.
+This application provides an interactive terminal menu for checking system identity, CPU utilization, memory use, mounted filesystem capacity, running processes and system logs. It can create a timestamped health report in a directory selected by the user and maintain an activity log.
 
-The project uses standard Linux utilities and `/proc` data rather than requiring an external monitoring daemon.
+The main controller sources reusable functions from `lib/`. Linux metrics are collected from standard utilities and `/proc`; no monitoring daemon is required.
 
-## 2. Install and run
+## Install and run
 
-Install the required commands on Ubuntu:
+On Ubuntu:
 
 ```bash
 sudo apt update
@@ -27,59 +26,56 @@ bash Project_2_Linux_Monitoring/tests/run_tests.sh
 bash Project_2_Linux_Monitoring/scripts/system_monitor.sh
 ```
 
-Or change into this project folder and run:
+Or from this project folder:
 
 ```bash
+cd Project_2_Linux_Monitoring
 chmod +x scripts/system_monitor.sh
 ./scripts/system_monitor.sh
 ```
 
-Do not run the monitor with `sudo` for the demonstration. Process termination is intentionally disabled when the monitor runs as root.
+Run as a normal user, not with `sudo`. The process-termination function refuses to operate when the monitor is running as root.
 
-## 3. Menu and capabilities
+## Menu
 
-| Option | Operation | Main implementation |
+| Option | Operation | Implementation |
 |---:|---|---|
-| 1 | System information | `lib/system_info.sh` |
-| 2 | CPU utilization and top processes | `lib/cpu_monitor.sh` |
-| 3 | Memory usage and threshold | `lib/memory_monitor.sh` |
-| 4 | Mounted filesystem capacity | `lib/disk_monitor.sh` |
-| 5 | List and search processes | `lib/process_manager.sh` |
+| 1 | Display hostname, OS, kernel, architecture, date/time and uptime | `lib/system_info.sh` |
+| 2 | Sample CPU utilization, show top CPU processes and check threshold | `lib/cpu_monitor.sh` |
+| 3 | Show total/used/available memory and check threshold | `lib/memory_monitor.sh` |
+| 4 | List mounted filesystems and check disk threshold | `lib/disk_monitor.sh` |
+| 5 | List and search running processes by name or PID | `lib/process_manager.sh` |
 | 6 | Confirmed safe process termination | `lib/process_manager.sh` |
-| 7 | Generate report in selected directory | `lib/report_generator.sh` |
+| 7 | Generate a health report in a chosen directory | `lib/report_generator.sh` |
 | 8 | View activity history | `lib/activity_logger.sh` |
-| 9 | Clear log after exact confirmation | `lib/activity_logger.sh` |
-| 10 | Inspect journal or readable system log | `lib/system_log_viewer.sh` |
+| 9 | Clear activity log after typing `YES` | `lib/activity_logger.sh` |
+| 10 | Inspect journal or a readable log file | `lib/system_log_viewer.sh` |
 | 0 | Exit | Main controller |
 
-## 4. Configuration and output locations
+## Thresholds, configuration and outputs
 
-Defaults:
-- CPU threshold: 80%.
-- Memory threshold: 80%.
-- Disk threshold: 85%.
-- Activity log: `logs/runtime/activity.log`.
-- Health reports: `reports/generated/`.
+Default thresholds are CPU 80%, memory 80% and disk 85%. Copy `config/monitor.conf.example` to `config/monitor.conf` to set local defaults. The configuration file is sourced as Bash code; only use a file that you trust.
 
-Copy `config/monitor.conf.example` to `config/monitor.conf` to adjust thresholds. The configuration is sourced as Bash code, so only edit it yourself; never source an untrusted file.
+Supported environment variables:
+- `MONITOR_CONFIG` — trusted configuration path.
+- `MONITOR_LOG_FILE` (or `LOG_FILE`) — activity log path.
+- `MONITOR_REPORT_DIR` — default report directory.
+- `SYSTEM_LOG_FILE` — optional readable log path for system-log inspection.
+- `SYSTEM_LOG_LINES` — number of log lines to show (1–500).
 
-Environment overrides:
-- `MONITOR_CONFIG`: trusted local config path.
-- `MONITOR_LOG_FILE`: activity log path.
-- `MONITOR_REPORT_DIR`: default report destination.
-- `SYSTEM_LOG_FILE`: optional readable log file for the log-inspection feature.
-- `SYSTEM_LOG_LINES`: number of log lines to display (1-500).
+Default locations are `logs/runtime/activity.log` and `reports/generated/`. The live report includes timestamp, host/kernel/uptime, a CPU sample and process list, memory information, and mounted filesystem information.
 
-## 5. Measurement and reporting details
+## Process safety
 
-The CPU calculation samples `/proc/stat` twice and sums the user-through-steal counters (fields 2-9). Linux `guest` and `guest_nice` are excluded because that time is already included in `user` and `nice`. Threshold input is normalized as decimal, so a leading-zero value such as `08` is treated as eight rather than octal. Health reports use a unique temporary file and atomic rename; two reports created in the same second cannot overwrite one another.
+The process manager validates numeric PIDs, protects PID 0 and PID 1 and the monitor's own shell/parent shell, refuses root-mode termination, confirms that the target belongs to the current user, displays the selected process, and requires the exact word `YES`. It sends SIGTERM only. Use a harmless process such as `sleep 300` for a controlled demonstration; do not terminate unknown or system processes.
 
-## 6. Safety
+## Testing
 
-The process manager validates numeric PIDs, refuses PID 0, PID 1 and the monitor's own shell/parent shell, refuses to run termination when EUID is root, verifies that the target is owned by the current user, displays the target process, and requires the exact word `YES`. It sends SIGTERM only; it never uses SIGKILL. Use a disposable process such as `sleep 300` for assessment demonstrations.
+```bash
+bash tests/run_tests.sh
+bash tests/test_shell_syntax.sh
+```
 
-## 7. Tests and evidence
+The integration suite checks shell syntax, threshold validation, system information, live CPU/memory/disk sampling, report generation in selected directories, logging, log clearing, readable system-log inspection, menu behavior and protected-process handling. The test suite deliberately avoids terminating unrelated processes.
 
-Run the integration suite with `bash tests/run_tests.sh`. It checks syntax, thresholds, logging, live system metrics, selected report directories, log inspection, menu operation and process-safety logic. CI tests execute on a Linux runner; capture separate genuine terminal screenshots from your own Windows Surface/Ubuntu WSL session.
-
-See [system architecture](documentation/system_architecture.md), [command reference](documentation/command_reference.md), [process management](documentation/process_management.md), and [testing plan](documentation/test_plan.md).
+See `documentation/` for architecture, command references, process safety, error handling, report generation and the testing plan. Save genuine terminal evidence in `screenshots/` and the shared `../../evidence/screenshots/` directory.

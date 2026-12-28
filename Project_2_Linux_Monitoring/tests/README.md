@@ -1,4 +1,4 @@
-# Project 2 tests
+# Project 2 — Bash test suite
 
 Run from the repository root:
 
@@ -6,16 +6,15 @@ Run from the repository root:
 bash Project_2_Linux_Monitoring/tests/run_tests.sh
 ```
 
-The tests use a temporary directory for activity logs and reports. They do not kill a real system process. Process-safety tests exercise protected PID checks and run the termination workflow against protected targets so no unrelated process is signalled.
+Or from this project directory:
 
-The integration suite covers:
-- Bash syntax in the controller and all library scripts.
-- Numeric threshold validation and invalid input handling.
-- Activity logging and confirmation-gated log clearing.
-- System information and live CPU/memory/disk sampling.
-- Log inspection using a controlled temporary log file.
-- Health report creation in a selected directory.
-- Process termination safety, including the elevated-shell refusal.
-- Menu entry, log-inspection option and clean exit.
+```bash
+bash tests/run_tests.sh
+bash tests/test_shell_syntax.sh
+```
 
-Add Project 2 terminal screenshots only after observing the application in your own Ubuntu/WSL environment.
+The integration test sources the production libraries and invokes the real menu entry point at `scripts/system_monitor.sh`. It redirects logs and report output to a temporary directory. It checks Bash syntax, decimal threshold validation, logging, system information, CPU/memory/disk sampling, health-report creation, selectable report destinations, system-log inspection, menu operation and safe process termination protections.
+
+The process-safety tests exercise protected targets and root-mode refusal. They do not terminate a real unrelated user or system process. Temporary test files are removed at the end of the suite.
+
+Capture additional evidence from your own Ubuntu/WSL terminal after running the application manually. A passing automated test is not a personal desktop screenshot.

@@ -1,5 +1,7 @@
-# Sample health reports
+# Project 2 — example system health reports
 
-Place sanitized sample reports in this folder. A sample should contain representative system, CPU, memory, disk and uptime sections, but must not expose the student's real hostname, user name, IP addresses, mount paths or hardware identifiers.
+`system_health_report_sample.txt` is a sanitized example of the report structure. It illustrates the system, CPU, memory and disk sections and uses redacted host/process identifiers. The metrics shown are sample-environment values, not a promise of the values on another machine.
 
-Live reports are generated under `reports/generated/` and are ignored by Git. To produce one, run the application and select menu option 7. Provide a user-selected output directory or press Enter for the configured default.
+Run `scripts/system_monitor.sh` and select menu option 7 to generate a fresh report. The application prompts for a destination directory and writes a uniquely named, timestamped report. The default destination is `reports/generated/`; `MONITOR_REPORT_DIR` can override it.
+
+Do not commit unreviewed live reports because they can contain a real hostname, usernames, process names, filesystem mount paths or other local-system details.

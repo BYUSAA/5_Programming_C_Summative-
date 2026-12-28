@@ -1,35 +1,33 @@
 # Repository structure
 
-The repository has one root README, shared development tooling and five independent project directories.
+The repository contains five independent assessment projects, shared documentation/tooling, project-specific screenshots and a shared evidence directory.
 
-## Root-level directories
+## Main directories
 
 | Path | Purpose |
 |---|---|
-| `.github/workflows/` | GitHub Actions build, test, Arduino compile, PowerShell syntax check and evidence generation |
-| `.vscode/` | Editor extension recommendations |
-| `Project_1_Arduino_Occupancy/` | Arduino sketch, Wokwi source, wiring documentation, manual tests and screenshots |
-| `Project_2_Linux_Monitoring/` | Bash entry point, shell libraries, configuration, runtime/sample reports and logs, tests |
-| `Project_3_Student_Records/` | C headers/source, sample database, academic report samples, tests and Makefile |
-| `Project_4_Sales_Management/` | C headers/source, sample transactions, sales report samples, tests and Makefile |
-| `Project_5_Document_Analyzer/` | C headers/source, sample documents, report examples, tests and Makefile |
-| `docs/` | Requirement mapping, development instructions, testing records, evidence and presentation materials |
-| `evidence/screenshots/` | CI-rendered output images and space for genuine Surface/Wokwi screenshots |
-| `evidence/demo video/` | Silent automated preview plus the student's own individual presentation recording |
-| `tools/windows/` | PowerShell launcher and screenshot folder helper |
-| `tools/` | Evidence-generation and other repository utilities |
+| `.github/workflows/` | GitHub Actions build/test, Arduino compile, Windows helper validation and evidence/report generation |
+| `Project_1_Arduino_Occupancy/` | Arduino sketch, Wokwi project files, pin/circuit docs, manual test plan and screenshots |
+| `Project_2_Linux_Monitoring/` | Bash menu controller in `scripts/`, shell libraries in `lib/`, configuration, sample/runtime logs and reports, tests and screenshots |
+| `Project_3_Student_Records/` | C11 source/headers, sample student/course fixtures, generated report area, tests and screenshots |
+| `Project_4_Sales_Management/` | C11 source/headers, sample transactions, generated report area, tests and screenshots |
+| `Project_5_Document_Analyzer/` | C11 source/headers, sample text documents, report examples/generated area, tests and screenshots |
+| `docs/` | Development guides, requirements mapping, test records, evidence index, submission material and presentation preparation |
+| `evidence/screenshots/` | Shared assessment screenshot folder |
+| `evidence/demo video/` | Google Drive video link documentation |
+| `tools/` | Local checks, report/evidence helpers and Windows PowerShell scripts |
 
 ## Project-local conventions
 
-- `src/` contains executable source code.
-- `include/` contains C public headers.
-- `lib/` contains reusable shell libraries for Project 2.
-- `data/sample/` and `input/sample/` hold committed fictional fixtures.
-- `data/runtime/`, `logs/runtime/`, `reports/generated/` and `build/` are generated locally and ignored by Git.
-- `tests/` contains unit/integration checks and test fixtures.
-- `documentation/` explains design decisions and implementation details.
-- `screenshots/` is reserved for genuine project-level captures; the central evidence folder provides a single index.
+- `src/` contains C or Arduino source.
+- `include/` contains public C headers.
+- Project 2's `scripts/` contains the executable menu controller; `lib/` contains reusable Bash functions.
+- `data/sample/` and `input/sample/` contain committed fictional fixtures.
+- `data/runtime/`, `logs/runtime/`, `reports/generated/` and `build/` are runtime/build locations and are ignored by Git.
+- `tests/` contains unit and integration checks.
+- `documentation/` records design, algorithms, file formats and error handling.
+- Each project's `screenshots/` folder contains project-level captures; the shared evidence directory is a central index/location.
 
 ## Evidence provenance
 
-Files beginning `project2_`, `project3_`, `project4_`, and `project5_` under central screenshots are rendered from actual CI program output. They are not screenshots from the student's Surface. The Project 1 wiring artwork is a generated mockup from the Wokwi diagram, not a live Wokwi screenshot.
+A file's location or filename alone does not prove the feature it demonstrates. Open each image before citing it in the report. Keep personal Surface captures, live simulator captures and CI-generated renders clearly distinguished. Project 1's current circuit is Wokwi; the assignment brief names Tinkercad.

@@ -1,17 +1,15 @@
-# Project 3 - Student Academic Records and Performance Analytics System
+# Project 3 — Student Academic Records and Performance Analytics System
 
-**Student:** Byusa M Martin De Poles  
-**Student ID:** 811201785  
 **Language:** C11  
-**Interface:** Menu-driven command-line application
+**Application:** Menu-driven terminal program  
+**Main source:** `src/main.c`  
+**Executable:** `build/student_records`
 
-## 1. Purpose
+## Purpose
 
-The Student Records application stores student identity and programme details together with a variable number of course results. Users can register, view, update and delete students; add courses and update marks; search and sort the data; generate academic analytics; and save/reload the database.
+The application manages an expandable collection of students and each student's course records. It supports student registration, listing, detailed viewing, updates, deletion, course registration, mark updates, searching, sorting, academic performance analysis and file persistence.
 
-It demonstrates structures, pointers, nested dynamic allocation, checked `malloc/realloc/free`, manual algorithms and persistent file handling.
-
-## 2. Build and run
+## Build, test and run
 
 From the repository root:
 
@@ -20,45 +18,55 @@ make -C Project_3_Student_Records clean all test
 ./Project_3_Student_Records/build/student_records
 ```
 
-The default database is `data/runtime/students.db` relative to the Project 3 directory. Set `STUDENT_DB_PATH=/path/to/file` to select another database. The supplied fictional sample includes student and course records in `data/sample/students.txt`.
+From this project directory:
 
-## 3. Menu operations
+```bash
+make clean all test
+./build/student_records
+```
+
+The default database path is `data/runtime/students.db`, relative to the project directory. Set `STUDENT_DB_PATH=/path/to/file` to use another database. The committed fixtures are under `data/sample/`.
+
+## Menu operations
 
 | Option | Operation |
 |---:|---|
-| 1-5 | Register, list, view, update and delete students |
-| 6-8 | Add a course, update marks and view student performance |
-| 9 | Search by ID, first name, last name or programme |
-| 10 | Manually sort by ID, name, academic average or programme |
-| 11 | Generate academic analytics |
-| 12-13 | Save database or reload saved data |
-| 0 | Save, release dynamic memory and exit |
+| 1–5 | Register, display all, view one, update and delete students |
+| 6–8 | Add course, update course marks and display academic performance |
+| 9 | Search by student ID, first name, last name or programme |
+| 10 | Manually sort by ID, name, average or programme |
+| 11 | Generate academic performance analytics and save a report |
+| 12–13 | Save records or reload the saved database |
+| 0 | Save, release allocated memory and exit |
 
-## 4. Data and academic rules
+## Structures and memory ownership
+
+A database owns a dynamically resized array of `Student` structures. Each student owns a separate dynamically resized array of `Course` structures. The implementation checks allocations, uses `realloc()` when growing the arrays, frees nested course arrays when deleting students, and releases all owned allocations when the database is destroyed.
+
+Pointers are used to access and update database, student and course records. See `documentation/structure_definitions.md`, `documentation/pointer_implementation.md` and `documentation/dynamic_memory_management.md`.
+
+## Academic rules and analytics
 
 - Student IDs must be positive and unique.
 - Course codes are unique within a student's record.
-- Marks must be finite, at least zero, and no greater than a positive maximum.
-- Years of study are validated from 1 through 8.
-- A course percentage of at least 50% is a pass.
-- A student's overall average is weighted by maximum course marks, not a simple average of course percentages.
+- Marks must be finite and between zero and the positive maximum mark.
+- Year of study is validated from 1 through 8.
+- A course passes at 50% or more of its maximum mark.
+- A student's average is weighted by the sum of obtained marks divided by the sum of maximum marks, multiplied by 100.
+- The report includes student/course totals, overall weighted average, highest and lowest student averages, pass/fail counts, average by course and students per programme.
 
-See [academic calculations](documentation/academic_calculations.md) for formulas.
+Reports are saved by default to `reports/generated/academic_report.txt`. Set `STUDENT_REPORT_PATH` to choose another path. The database and academic report are published through temporary files and renamed only after a complete write.
 
-## 5. Dynamic memory
+## Search, sort and persistence
 
-`StudentDatabase` owns a dynamically resized array of `Student`. Each `Student` owns its own dynamically resized `Course` array. Adding grows capacity with checked `realloc()`; deleting a student releases its nested course array and attempts to shrink the student array with `realloc()`. If shrinking fails, the existing allocation remains valid and the deletion still succeeds. `database_free()` releases all nested arrays and resets the database.
+Search and sorting are implemented in project source rather than delegated to `qsort()`. The program supports ID/name/programme search and ID/name/average/programme ordering. Database loading validates serialized records and reconstructs nested allocations; malformed data does not silently replace valid in-memory records.
 
-## 6. Persistent storage
-
-The application writes a complete new database to a unique temporary file in the destination directory, flushes it, synchronizes it, closes it and atomically renames it over the old file. A failed save leaves the previous valid database untouched. Loading occurs into a separate temporary database; malformed or truncated records do not replace the current in-memory data. The main program fails closed if the saved database is corrupt rather than silently replacing it with an empty one. Academic reports are also written to a temporary sibling file and atomically renamed only when complete. Set `STUDENT_REPORT_PATH=/path/to/report.txt` to choose the report destination; a failed report write is reported without truncating an existing report.
-
-## 7. Tests and evidence
+## Tests and evidence
 
 ```bash
 make -C Project_3_Student_Records clean all test
 ```
 
-Unit and integration coverage includes database growth, course growth, duplicate IDs/course codes, weighted averages, finite-score validation, CRUD, searching, sorting, academic reports, sample loading, corrupted-file handling and save/reload. Capture your actual menu and report execution from Windows Terminal/Ubuntu WSL for the presentation.
+The unit and integration suites cover dynamic array growth, course ownership, duplicate rejection, CRUD, validation, weighted averages, search/sort, report generation, save/reload and corrupt/truncated-file handling. Test fixtures use fictional records.
 
-See [testing guide](documentation/testing_guide.md), [data format](documentation/data_format.md) and [memory ownership](documentation/dynamic_memory_management.md).
+See `documentation/` for the data format, algorithms, memory ownership, file handling, calculations and testing. Project screenshots are stored in `screenshots/`.

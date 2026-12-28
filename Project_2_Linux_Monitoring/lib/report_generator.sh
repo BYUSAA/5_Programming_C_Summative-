@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 generate_health_report() {
-    local directory="$1" timestamp temporary output suffix
+    local directory="$1" timestamp temporary output suffix cpu_snapshot
     timestamp="$(date '+%Y%m%d_%H%M%S')"
 
     if ! mkdir -p -- "$directory"; then
@@ -26,7 +26,11 @@ generate_health_report() {
             "$(uname -r 2>/dev/null || printf 'unavailable')" \
             "$(uptime -p 2>/dev/null || cat /proc/uptime)"
         printf '\n[CPU]\n'
-        cpu_usage_percent | sed 's/^/Usage snapshot: /; s/$/%/' || printf 'CPU statistics unavailable\n'
+        if cpu_snapshot="$(cpu_usage_percent)"; then
+            printf 'Usage snapshot: %s%%\n' "$cpu_snapshot"
+        else
+            printf 'CPU statistics unavailable\n'
+        fi
         ps -eo pid,user,pcpu,pmem,comm --sort=-pcpu | head -n 6 || true
         printf '\n[MEMORY]\n'
         free -h || true

@@ -1,7 +1,21 @@
-Example output format only; generate a current report by selecting menu option 11.
+ILLUSTRATIVE ACADEMIC REPORT
+Calculated from the fictional fixture in data/sample/students.txt.
+This file is a reference example; generate a live report with menu option 11.
+
 STUDENT ACADEMIC PERFORMANCE REPORT
 Registered students: 2
 Total registered courses: 3
-Overall weighted average: 78.08%
+Overall weighted average: 80.00%
 Students passing (average >= 50%): 2
 Students failing (average < 50%): 0
+Highest average: Ada Lovelace (ID 1001) - 82.50%
+Lowest average: Alan Turing (ID 1002) - 76.00%
+
+AVERAGE PERFORMANCE PER COURSE
+CS101 - Introduction to Programming: 90.00%
+MA102 - Discrete Mathematics: 70.00%
+SE201 - Software Design: 76.00%
+
+STUDENTS PER PROGRAMME
+Computing: 1
+Software Engineering: 1

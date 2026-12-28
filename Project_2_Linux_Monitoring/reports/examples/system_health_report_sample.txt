@@ -1,4 +1,6 @@
-Sample system health report. Host-specific identifiers and process names have been redacted; the remaining metrics and report sections are from a successful development-environment run.
+SANITIZED EXAMPLE REPORT
+This example reflects the report format from a development-environment run.
+The host and process identifiers are redacted; metric values are illustrative sample data.
 
 SYSTEM HEALTH REPORT
 Generated: 2026-12-18 16:23:11 +0000
@@ -9,9 +11,10 @@ Kernel: 6.18.64
 Uptime: up 17 minutes
 
 [CPU]
-Usage snapshot: 0.99%    PID USER     %CPU %MEM COMMAND
-   1001 user      2.0  1.0 example-process
-   1002 user      1.0  0.5 example-worker
+Usage snapshot: 0.99%
+PID  USER  %CPU  %MEM  COMMAND
+1001 user  2.0   1.0   example-process
+1002 user  1.0   0.5   example-worker
 
 [MEMORY]
                total        used        free      shared  buff/cache   available

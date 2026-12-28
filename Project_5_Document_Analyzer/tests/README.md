@@ -1,4 +1,4 @@
-# Project 5 test suite
+# Project 5 — document analyzer tests
 
 Run from the repository root:
 
@@ -6,6 +6,8 @@ Run from the repository root:
 make -C Project_5_Document_Analyzer clean all test
 ```
 
-The suite contains a keyword-search unit test and integration tests for multiple file workers, exact report counts and line numbers, case-insensitive matching, missing input, no-match behavior, duplicate input basenames, worker lifecycle messages, report-write collision handling and invalid command-line arguments.
+The test target builds the application and keyword-search unit test using strict C11 warnings and links the application with `-pthread`.
 
-Temporary files are created in a temporary directory and removed when the suite finishes. The tests do not modify the committed sample documents.
+Coverage includes case-insensitive and non-overlapping keyword matching, occurrence counts, matching-line counts and exact 1-based line numbers; worker creation and joining for multiple input files; no-match handling; missing/unreadable inputs; duplicate input basenames; report writing and collision handling; and invalid command-line arguments.
+
+Tests use committed sample documents and temporary output locations where applicable. A failed worker must not prevent the main program from joining all other successfully created workers.

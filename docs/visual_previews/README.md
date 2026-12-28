@@ -1,9 +1,10 @@
-# Visual previews and provenance
+# Visual previews and evidence provenance
 
-This directory documents how generated presentation-style images should be used.
+Visual previews can help explain the layout of a circuit or the shape of program output, but their source must be clear.
 
-- Windows Terminal-style images are generated from actual stdout captured by CI program executions and are marked "CI RENDER - NOT A PERSONAL WINDOWS SCREENSHOT".
-- The Arduino circuit image is a generated design mockup based on the checked-in Wokwi wiring description. It is labelled "ILLUSTRATIVE CIRCUIT MOCKUP - NOT A LIVE WOKWI SCREENSHOT".
-- These images help explain layout and program behavior, but they are not evidence that the student's Surface or Wokwi session was operated.
+- A generated terminal render is not a screenshot of the student's own Surface or WSL session.
+- A generated circuit drawing is not proof that the live Wokwi circuit (or Tinkercad circuit) was operated.
+- A real desktop capture should be kept in its original form and identified as a student-captured screenshot only when that provenance is known.
+- A generated preview or short automated animation is not a substitute for the assignment's 10–15-minute individual demonstration.
 
-For graded practical evidence, capture the real running Wokwi circuit and Windows Terminal/Ubuntu WSL session using Win+Shift+S. Keep genuine captures clearly identified and do not remove their provenance.
+The current Project 1 circuit files describe a Wokwi project. The assignment brief names Tinkercad; see the simulator note in `Project_1_Arduino_Occupancy/README.md`.

@@ -1,10 +1,12 @@
-# Project 1 diagrams and captures
+# Project 1 — circuit and diagram references
 
-The editable simulator circuit is maintained in `../wokwi/diagram.json`.
+The editable virtual circuit is stored at [`wokwi/diagram.json`](../../wokwi/diagram.json). The live Wokwi simulation is available at [Smart Occupancy Monitoring](https://wokwi.com/projects/484587573021609985).
 
-Recommended project documentation:
+The assessment brief specifies Tinkercad, whereas the committed diagram is a Wokwi circuit. Do not describe this design as a Tinkercad capture. Confirm simulator acceptance or prepare a matching Tinkercad project if required by the lecturer.
 
-- `wokwi_live_circuit.png`: screenshot captured from the running Wokwi project.
-- `system_flowchart.png`: flow from debounced ENTRY/EXIT press through capacity validation, state update, LED control and LCD/Serial refresh.
+Recommended genuine visual evidence:
+- `wokwi_live_circuit.png` — captured from the running simulator.
+- `system_flowchart.png` — ENTRY/EXIT debounce, capacity validation, state update, LED update and LCD/Serial reporting.
+- Separate captures for 0/10, an accepted entry/exit, 10/10, rejected entry and rejected exit.
 
-The central `evidence/screenshots/project1_wokwi_wiring_reference.png` is a generated concept preview, not a live Wokwi screenshot. Add genuine captures only after opening and running the [live project](https://wokwi.com/projects/484587573021609985).
+Generated wiring artwork is an illustration only. It is not evidence of an operated simulator. Store real captures in this project's `screenshots/` folder or the shared `evidence/screenshots/` folder.

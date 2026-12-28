@@ -1,106 +1,79 @@
 # Project 1 — Smart Occupancy Monitoring and Access Control
 
-**Student:** Byusa M Martin De Poles  
-**Student ID:** 811201785  
-**Controller:** Arduino Uno R3  
-**Primary simulator:** Wokwi  
-**Maximum occupancy:** 10 people
+**Board:** Arduino Uno R3  
+**Maximum capacity:** 10 people  
+**Primary source:** `src/occupancy_monitor.ino`  
+**Current simulator project:** [Open the Wokwi circuit](https://wokwi.com/projects/484587573021609985)
 
-## Live simulation
+## Assessment-platform note
 
-[Open Smart Occupancy Monitoring in Wokwi](https://wokwi.com/projects/484587573021609985)
+The assignment wording specifies Arduino simulation in **Tinkercad**. The repository implementation and linked circuit currently use **Wokwi**. These are different services. Confirm with the lecturer that Wokwi is acceptable or recreate and test the same design in Tinkercad before submission. This README does not claim that the Wokwi circuit is a Tinkercad circuit.
 
-The share link opens the interactive simulator. The repository copy of the project files is under `wokwi/`; the primary source is under `src/`.
+## Purpose and operation
 
-## 1. Purpose
+Two active-low pushbuttons model entry and exit. Each accepted press changes the occupancy count by one. The LCD1602 displays the current occupancy and available spaces. The green LED is on while capacity remains; the red LED is on at full capacity. Invalid entry and exit attempts are rejected and reported to the Serial Monitor.
 
-The system models a small facility entrance counter. An ENTRY button represents a person entering and an EXIT button represents a person leaving. A 16×2 LCD reports current occupancy and remaining capacity. The green LED indicates that space is available; the red LED indicates that the facility is full.
+The implementation enforces the invariant:
 
-The implementation uses non-blocking input polling, a 35 ms debounce interval based on `millis()`, a 250 ms LCD refresh interval and a dynamically allocated `OccupancyRecord`.
+`0 <= currentOccupancy <= maximumCapacity`
 
-## 2. Functional behaviour
+| State/event | Count behavior | Green LED | Red LED |
+|---|---|---|---|
+| Startup / zero occupancy | 0 of 10 | ON | OFF |
+| Accepted entry below capacity | Increase by 1 | ON | OFF |
+| Accepted exit above zero | Decrease by 1 | ON | OFF |
+| Full occupancy | 10 of 10 | OFF | ON |
+| Entry while full | Count unchanged; error reported | OFF | ON |
+| Exit while empty | Count unchanged; error reported | ON | OFF |
 
-| Condition | Occupancy change | Green LED | Red LED | Serial output |
-|---|---:|---|---|---|
-| Startup | 0 / 10 | ON | OFF | Ready message and statistics |
-| Valid ENTRY | +1 | ON until full | ON only at 10 | ENTRY accepted + statistics |
-| Valid EXIT | -1 | ON | OFF | EXIT accepted + statistics |
-| ENTRY at 10 | None | OFF | ON | Capacity rejection |
-| EXIT at 0 | None | ON | OFF | Zero-occupancy rejection |
+## Programming concepts
 
-The invariant is always `0 <= currentOccupancy <= maximumCapacity`.
+- `OccupancyRecord` groups current/max occupancy and accepted/rejected event counters.
+- Functions receive pointers to the record and button state; validation and updates operate through those pointers.
+- `malloc()` allocates one `OccupancyRecord` during `setup()`, and the allocation is checked before use.
+- `millis()` drives a 35 ms stable-state button debounce and a 250 ms periodic LCD refresh. The loop does not use `delay()`.
+- Serial communication runs at 9600 baud and reports startup statistics, accepted events, rejected events and current totals.
+- The allocated record remains in use for the lifetime of the Arduino program. The sketch has no shutdown path, so it does not call `free()` during normal operation; explain this embedded-lifetime decision during the demonstration.
 
-## 3. Wokwi project files
+## Circuit and pin mapping
 
-| File | Purpose |
+| Component/function | Connection |
 |---|---|
-| `wokwi/diagram.json` | Arduino Uno, LCD1602, two pushbuttons, two status LEDs, two 220 Ω resistors and 21 virtual connections |
-| `wokwi/sketch.ino` | Wokwi sketch; synchronized with primary source |
-| `wokwi/libraries.txt` | LiquidCrystal dependency |
-| `src/occupancy_monitor.ino` | Primary Arduino source used by the repository and CI |
+| LCD RS / E | D12 / D11 |
+| LCD D4 / D5 / D6 / D7 | D5 / D4 / D3 / D2 |
+| ENTRY button | D7 to GND; `INPUT_PULLUP` |
+| EXIT button | D8 to GND; `INPUT_PULLUP` |
+| Green LED | D9 through 220 Ω resistor to LED anode; cathode to GND |
+| Red LED | D10 through 220 Ω resistor to LED anode; cathode to GND |
+| LCD supply | VDD to 5V; VSS and RW to GND |
+| LCD backlight | A to 5V; K to GND |
 
-The uploaded Wokwi diagram and sketch supplied for this refresh already match the repository files byte-for-byte. The implementation and pin assignments have been retained.
+The Wokwi diagram uses a virtual LCD1602 directly, with two buttons, two LEDs, two resistors and 21 virtual connections. It does not contain a separate physical breadboard or LCD contrast potentiometer. See [pin connections](documentation/pin_connections.md), [component inventory](documentation/component_inventory.md) and [circuit operation](documentation/circuit_operation.md).
 
-## 4. Run the Wokwi simulation
+## Run and validate
 
-1. Open the [live Wokwi project](https://wokwi.com/projects/484587573021609985).
-2. Confirm the project contains an Arduino Uno R3, LCD1602, green ENTRY button, red EXIT button, green/red status LEDs and two 220 Ω resistors.
-3. Compare the live project files with `wokwi/diagram.json` and `wokwi/sketch.ino` in the repository.
-4. Confirm the LiquidCrystal library is available. The dependency is listed in `wokwi/libraries.txt`.
-5. Start the simulation.
-6. Open Serial Monitor at 9600 baud.
-7. Test entry, exit, capacity 10, rejected entry at capacity and rejected exit at zero.
-8. Save the Wokwi project and capture genuine screenshots of the running simulator.
+1. Open the [Wokwi project](https://wokwi.com/projects/484587573021609985).
+2. Start the simulation and open Serial Monitor at 9600 baud.
+3. Test an accepted entry, an accepted exit, capacity 10, entry while full, return to zero and exit while empty.
+4. Check the LCD, both LEDs and Serial Monitor after each event.
+5. Save genuine screenshots only after the live simulation has been operated.
 
-The virtual LCD1602 is used directly. This diagram does not contain a physical breadboard or a contrast potentiometer; do not add those parts when reproducing this Wokwi design.
+From the repository root:
 
-## 5. Pin mapping
-
-| Function | Arduino Uno pin |
-|---|---:|
-| LCD RS | D12 |
-| LCD E | D11 |
-| LCD D4 | D5 |
-| LCD D5 | D4 |
-| LCD D6 | D3 |
-| LCD D7 | D2 |
-| ENTRY button | D7 |
-| EXIT button | D8 |
-| Green LED | D9 through 220 Ω resistor |
-| Red LED | D10 through 220 Ω resistor |
-
-Both buttons are active-low and connect to GND. The sketch configures `INPUT_PULLUP`; a released button reads HIGH and a pressed button reads LOW. Both LED cathodes connect to GND.
-
-See [pin connections](documentation/pin_connections.md) and [circuit operation](documentation/circuit_operation.md).
-
-## 6. Build and automated checks
-
-Run from the repository root:
-
-~~~bash
+```bash
 bash Project_1_Arduino_Occupancy/tests/verify_sketch.sh
 python3 Project_1_Arduino_Occupancy/tests/validate_wokwi_diagram.py
 bash Project_1_Arduino_Occupancy/tests/verify_wokwi_sync.sh
-~~~
+```
 
-The repository-wide `make check` runs these checks. GitHub Actions also compiles the sketch for Arduino Uno. These checks validate source structure, diagram connections, source synchronization and compilation; they do not replace operating the live Wokwi simulation.
+These commands validate source structure, diagram connections and source synchronization. GitHub Actions also compiles the sketch for Arduino Uno. They do not prove live button/LCD/LED behavior.
 
-## 7. Manual tests and evidence
+## Test records and evidence
 
-- Test cases: `tests/manual_test_cases.md`
-- Manual results: `tests/manual_test_results.md` (remain PENDING until actually run)
-- Expected Serial output: `tests/expected_serial_output.txt`
-- Evidence destination: `screenshots/` or the central `evidence/screenshots/` folder
+- Manual cases: `tests/manual_test_cases.md`
+- Observed manual results: `tests/manual_test_results.md`
+- Expected Serial output reference: `tests/expected_serial_output.txt`
+- Project screenshots: `screenshots/`
+- Shared screenshots: `../evidence/screenshots/`
 
-Suggested live captures:
-
-- Complete Wokwi circuit.
-- Initial LCD state at 0/10.
-- Accepted entry and exit.
-- Full capacity at 10/10 with red LED ON.
-- Rejected entry at capacity.
-- Return to zero with green LED ON.
-- Rejected exit at zero.
-- Serial Monitor showing accepted/rejected counters.
-
-Do not mark manual tests as passed until you have observed the live Wokwi behavior. Do not describe generated wiring artwork as a simulator screenshot.
+Keep manual test results marked PENDING until each live case has been executed and recorded. The Wokwi project is the current simulation evidence; it must not be labelled Tinkercad evidence.

@@ -3,106 +3,111 @@
 **Student:** Byusa M Martin De Poles  
 **Student ID:** 811201785  
 **Repository:** https://github.com/BYUSAA/5_Programming_C_Summative-  
-**Project refresh:** 27 December 2026
+**Assessment:** Five technical projects plus an individual presentation (30 points total)
 
-A five-part individual programming assessment covering Arduino occupancy monitoring, Linux system monitoring, student records, sales processing and multi-threaded document analysis.
+This repository contains the five practical projects for the Programming C Summative. It is organized around the assignment outcomes: Arduino I/O, Bash system administration, C structures and dynamic memory, function pointers and callbacks, file handling, manual algorithms, and POSIX threads.
 
-## Documentation
+## Project map
 
-- [Project overview](docs/project_overview.md)
-- [Windows 11 Surface setup and run guide](docs/windows_surface_guide.md)
-- [Development setup](docs/development_setup.md)
-- [Coding standards](docs/coding_standards.md)
-- [Requirements traceability](docs/requirements_traceability.md)
-- [Testing strategy](docs/testing_strategy.md)
-- [Presentation script](docs/presentation/demonstration_script.md)
-- [Presentation checklist](docs/presentation/demonstration_checklist.md)
-- [Technical questions](docs/presentation/technical_questions.md)
-- [Final submission checklist](docs/final_submission/submission_checklist.md)
-- [Automated verification record](docs/test_results.md)
-- [Evidence provenance index](docs/evidence_index.md)
-- [Change history](CHANGELOG.md)
-
-## Projects
-
-| Project | Main technologies | Entry point | Main evidence |
+| Project | Implementation | Main entry point | Key concepts |
 |---|---|---|---|
-| 1. Smart Occupancy Monitoring | Arduino Uno, C++, LiquidCrystal, structures, pointers and millis-based timing | `Project_1_Arduino_Occupancy/src/occupancy_monitor.ino` | Wokwi simulation, LCD/LED states and Serial Monitor |
-| 2. Linux System Health Manager | Bash, `/proc`, `ps`, `free`, `df` | `Project_2_Linux_Monitoring/scripts/system_monitor.sh` | Monitoring, process-safety, reports and logs |
-| 3. Student Academic Records | C11, structures, pointers, dynamic memory and files | `Project_3_Student_Records/src/main.c` | CRUD, search, sort, analytics and persistence |
-| 4. Sales Transaction Processing | C11, function pointers, callbacks and dynamic memory | `Project_4_Sales_Management/src/main.c` | Function-pointer dispatch, callbacks and reports |
-| 5. Multi-threaded Document Analyzer | C11, POSIX threads and file I/O | `Project_5_Document_Analyzer/src/main.c` | Worker lifecycle, joins and per-file reports |
+| 1. Smart Occupancy Monitoring | Arduino Uno sketch and Wokwi circuit | `Project_1_Arduino_Occupancy/src/occupancy_monitor.ino` | Structures, pointers, `malloc()`, `millis()`, debouncing, LCD, LEDs and Serial Monitor |
+| 2. Linux System Health Manager | Interactive Bash application | `Project_2_Linux_Monitoring/scripts/system_monitor.sh` | Shell functions, Linux metrics, process inspection, safe termination, logging and reports |
+| 3. Student Academic Records | Modular C11 application | `Project_3_Student_Records/src/main.c` | Structures, nested dynamic memory, CRUD, manual search/sort, analytics and persistence |
+| 4. Sales Transaction Analysis | Modular C11 application | `Project_4_Sales_Management/src/main.c` | Function-pointer dispatch, callbacks, dynamic memory, manual search/sort and reports |
+| 5. Multi-threaded Document Analyzer | Modular C11 application using pthreads | `Project_5_Document_Analyzer/src/main.c` | One worker per file, case-insensitive search, occurrence counts, joins and per-file reports |
 
-## Project 1 — Wokwi simulation
+Each project has its own README, implementation files, tests, supporting documentation and sample data. The sample students, course records, transactions and documents are fictional.
 
-Open the live project:
+## Important Project 1 simulator note
 
-**[Smart Occupancy Monitoring — open in Wokwi](https://wokwi.com/projects/484587573021609985)**
+The assessment brief names **Tinkercad** as the required simulator. The circuit currently maintained in this repository is a **Wokwi** simulation:
 
-The checked-in Wokwi project files are under `Project_1_Arduino_Occupancy/wokwi/`:
+[Open the Smart Occupancy Monitoring project in Wokwi](https://wokwi.com/projects/484587573021609985)
 
-- `diagram.json` — Arduino Uno, LCD1602, ENTRY/EXIT buttons, status LEDs, resistors and virtual wiring.
-- `sketch.ino` — Wokwi sketch, synchronized with the primary source.
-- `libraries.txt` — LiquidCrystal library dependency.
-
-The primary source is `Project_1_Arduino_Occupancy/src/occupancy_monitor.ino`. The primary source and Wokwi sketch are checked for synchronization. See the [Project 1 README](Project_1_Arduino_Occupancy/README.md) and [Wokwi instructions](Project_1_Arduino_Occupancy/wokwi/README.md).
+Wokwi is not Tinkercad. Do not describe the current circuit as a Tinkercad implementation. Confirm with the lecturer whether Wokwi is accepted, or reproduce and verify the circuit in Tinkercad before claiming that exact requirement is met. The repository's circuit files and pin mapping are documented in [Project 1](Project_1_Arduino_Occupancy/README.md).
 
 ## Quick start — Ubuntu / WSL
 
-Install the development tools:
+Install the standard tools:
 
-~~~bash
+```bash
 sudo apt update
-sudo apt install -y git build-essential make bash coreutils procps util-linux python3
-~~~
+sudo apt install -y build-essential make bash coreutils procps util-linux python3
+```
 
 From the repository root:
 
-~~~bash
-make all       # build the three C applications
-make test      # run C and Bash integration checks
-make check     # run build, syntax, static and integration checks
-make clean     # remove generated build products
-~~~
+```bash
+make all       # Build Projects 3, 4 and 5
+make test      # Run C, Bash and Arduino-file validation tests
+make check     # Build and run the complete local verification suite
+make clean     # Remove C build products
+```
 
-## Quick start — Windows PowerShell
+Run a specific project:
 
-From the repository root in PowerShell:
+```bash
+# Project 2 — run the interactive Bash menu
+bash Project_2_Linux_Monitoring/scripts/system_monitor.sh
 
-~~~powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\tools\windows\Run-Assessment.ps1 -Project check
-~~~
+# Project 3 — Student Records
+make -C Project_3_Student_Records clean all test
+./Project_3_Student_Records/build/student_records
 
-Run an individual project with `-Project project1` through `-Project project5`. Project 1 opens the supplied Wokwi project in your browser. Projects 2–5 run through Ubuntu/WSL.
+# Project 4 — Sales Management
+make -C Project_4_Sales_Management clean all test
+./Project_4_Sales_Management/build/sales_manager
 
-## Manual run and evidence
+# Project 5 — Document Analyzer
+make -C Project_5_Document_Analyzer clean all test
+./Project_5_Document_Analyzer/build/document_analyzer "IoT" \
+  Project_5_Document_Analyzer/input/sample/document1.txt \
+  Project_5_Document_Analyzer/input/sample/document2.txt \
+  Project_5_Document_Analyzer/input/sample/document3.txt
+```
 
-Use the [Manual Run and Evidence Guide](docs/manual_run_and_evidence_guide.md) for the Wokwi simulation and Ubuntu/WSL workflows. Capture real screenshots from the live Wokwi simulation and your own Surface/WSL executions. Do not treat generated CI mockups as personal screenshots.
+For Project 1, open the Wokwi link above and start the simulation. The repository contains static diagram validation, source synchronization checks and an Arduino Uno compile workflow; those checks do not replace operating the live simulator.
 
-## Repository principles
+## Documentation and evidence
 
-- Each project is independent and has its own README, tests and documentation.
-- Sample records and documents are fictional; runtime databases and reports are generated locally.
-- Build products, runtime data, logs and reports are excluded from version control.
-- Never commit passwords, access tokens, private student data or other secrets.
-- Earlier Git timestamps are preserved. New improvements are recorded using their actual commit dates.
+- [Project overview](docs/project_overview.md)
+- [Repository structure](docs/repository_structure.md)
+- [Development setup](docs/development_setup.md)
+- [Windows Surface and Ubuntu/WSL guide](docs/windows_surface_guide.md)
+- [Requirement traceability](docs/requirements_traceability.md)
+- [Testing strategy](docs/testing_strategy.md)
+- [Manual run and evidence guide](docs/manual_run_and_evidence_guide.md)
+- [Presentation script](docs/presentation/demonstration_script.md)
+- [Presentation checklist](docs/presentation/demonstration_checklist.md)
+- [Technical questions](docs/presentation/technical_questions.md)
+- [Evidence index](docs/evidence_index.md)
+- [Final submission checklist](docs/final_submission/submission_checklist.md)
+
+Timestamped screenshot files are stored inside the project-specific `screenshots/` folders and the shared `evidence/screenshots/` folder. The documentation intentionally does not mark a manual test as passed unless its result has been observed and recorded.
+
+## Individual demonstration video
+
+[Open the project demonstration video on Google Drive](https://drive.google.com/file/d/13HfRihd5TjCjEtqNhEDqPy9FBpjIwoXF/view?usp=sharing)
+
+The assignment requires a 10–15-minute individual live demonstration. Check that this Drive link is accessible to the lecturer and that the recording shows the actual running applications and your explanations. A link to a video is not itself proof of the recording's duration or contents.
+
+## Reports and sample outputs
+
+- Project 2: `Project_2_Linux_Monitoring/reports/examples/`
+- Project 3: `Project_3_Student_Records/reports/sample_academic_report.txt`
+- Project 4: `Project_4_Sales_Management/reports/sample_sales_report.txt`
+- Project 5: `Project_5_Document_Analyzer/reports/examples/`
+
+These examples are distinguished from reports generated at runtime. Runtime databases, logs and reports are kept in project-local runtime/generated folders and are not treated as test evidence unless captured and reviewed.
 
 ## Automated verification
 
-GitHub Actions builds and tests the C applications, runs Bash checks, validates the Wokwi diagram and synchronized sketch, compiles the Arduino Uno sketch, runs sanitizer checks and validates the Windows PowerShell helpers. CI does not operate the live Wokwi browser simulation or capture your personal desktop.
+GitHub Actions is configured to build and test the C applications, execute Bash integration checks, validate the Wokwi circuit files, compile the Arduino Uno sketch and validate the Windows PowerShell helper scripts. Check the repository's [Actions page](https://github.com/BYUSAA/5_Programming_C_Summative-/actions) for the status of the latest run; do not rely on an older green run when a newer run has failed.
 
-See [docs/test_results.md](docs/test_results.md) for the most recent recorded verification snapshot and its date.
+## Repository principles
 
-## Evidence and presentation
-
-The `evidence/` directory contains CI-generated program-output renders and a short silent preview. They are supplementary evidence, not screenshots of your Surface and not proof that the live Wokwi simulation was operated.
-
-You must capture genuine Wokwi and Windows/Ubuntu evidence and complete your own 10–15-minute narrated presentation. See [evidence/README.md](evidence/README.md) and [docs/evidence_index.md](docs/evidence_index.md).
-
-## Final submission files
-
-- [Technical report (DOCX)](docs/final_submission/Programming_C_Summative_Report.docx)
-- [Technical report (PDF)](docs/final_submission/Programming_C_Summative_Report.pdf)
-
-The report is a dated verification snapshot. Refresh and inspect it after the current CI run and after genuine manual evidence has been collected.
+- Keep the repository public until the Registrar's Office (RO) publishes the grades, as instructed by the assignment.
+- Preserve the source code, tests, sample fixtures and genuine evidence.
+- Do not commit passwords, API tokens, private records or unredacted personal system logs.
+- Do not fabricate screenshots, report contents, test outcomes or claims of simulator execution.

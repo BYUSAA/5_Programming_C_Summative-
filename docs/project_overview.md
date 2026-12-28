@@ -1,30 +1,34 @@
-# Programming C Summative - Project Overview
+# Programming C Summative — Project Overview
 
-**Student:** Byusa M Martin De Poles  
-**Student ID:** 811201785  
+**Assessment structure:** five technical projects worth 5 points each, plus a 5-point individual presentation/recording criterion (30 points total).  
 **Repository:** https://github.com/BYUSAA/5_Programming_C_Summative-
 
-## Assessment scope
+## Projects
 
-The assignment is an individual 30-point assessment with five technical projects worth 5 points each and a final 5-point presentation/recording criterion.
-
-| Project | Core discipline | Target environment |
+| Project | Main learning outcomes | Current implementation environment |
 |---|---|---|
-| 1. Smart Occupancy Monitoring | Arduino I/O, LCD, state constraints, structures, pointers, dynamic memory and millis-based timing | Arduino Uno + Wokwi |
-| 2. Linux System Health Manager | Bash, Linux resource monitoring, process inspection/safety, logs and reports | Ubuntu Linux / Ubuntu on WSL 2 |
-| 3. Student Academic Records | C structures, nested dynamic arrays, CRUD, manual search/sort, analytics and persistence | GCC on Ubuntu/WSL |
-| 4. Sales Transaction Processing | C structures, function pointers, callbacks, sorting/searching and reports | GCC on Ubuntu/WSL |
-| 5. Multithreaded Document Analyzer | C file I/O, POSIX threads, per-file results and reports | GCC + pthreads on Ubuntu/WSL |
+| 1. Smart Occupancy Monitoring | Arduino I/O, LCD/LED status, input debouncing, structures, pointers and dynamic allocation | Arduino Uno and Wokwi circuit |
+| 2. Linux System Health Manager | Bash functions, system/resource monitoring, thresholds, safe process management, logging and reports | Ubuntu Linux / Ubuntu on WSL 2 |
+| 3. Student Academic Records | Structures, pointers, nested dynamic arrays, CRUD, manual search/sort, weighted analytics and persistence | C11 / GCC on Ubuntu or WSL |
+| 4. Sales Transaction Processing | Structures, function-pointer dispatch, callback predicates/comparators, dynamic memory, manual algorithms and file persistence | C11 / GCC on Ubuntu or WSL |
+| 5. Multi-threaded Document Analyzer | File processing, case-insensitive search, per-file reports, pthread creation/join and error handling | C11 / GCC with POSIX threads on Ubuntu or WSL |
 
-## Design principles
+## Project 1 simulator discrepancy
 
-- The five projects are independent and can be built/run separately.
-- Source files are split into focused modules with public interfaces in headers or shell libraries.
-- Sample data is fictional and committed; runtime databases, logs and reports are generated locally.
-- Validation occurs before records are mutated or serialized.
-- Automated tests use temporary directories to avoid changing sample data.
-- CI compiles the C programs with strict warnings, runs the unit/integration suites and sanitizers, compiles the Arduino sketch for Uno, validates the Wokwi JSON, and parses the PowerShell launch scripts on Windows.
+The assignment brief explicitly names **Tinkercad**. The current repository circuit and public link use **Wokwi**. The two platforms must not be described as the same tool. Confirm acceptance with the lecturer or prepare and test a Tinkercad version if that is mandatory.
 
-## Assessment evidence boundary
+## Shared implementation principles
 
-The Arduino compile and Wokwi JSON validation do not prove that the live Wokwi browser simulation has been operated. CI-generated terminal images are reproducible outputs from a GitHub runner, not screenshots of the student's Surface. The short silent MP4 is a preview, not the required individual 10-15-minute narrated presentation. The student must provide genuine Wokwi screenshots and perform/record the required presentation.
+- Projects are separated into independent folders and can be built or run individually.
+- C modules use headers for public interfaces and focused source files for implementation.
+- Project 2 uses a menu controller and reusable shell libraries.
+- Sample student, course, transaction and document fixtures are fictional.
+- Runtime databases, logs, reports and build products are kept separate from committed examples.
+- Input validation happens before persistent state is mutated.
+- Tests use temporary files/directories where appropriate to avoid overwriting committed sample data.
+
+## Assessment evidence boundaries
+
+An Arduino compile and Wokwi JSON validation do not prove that a live simulator was operated. GitHub Actions output is generated on a GitHub runner, not the student's Surface. Manual screenshots should be reviewed against the feature they are said to demonstrate. The individual 10–15-minute presentation must be the student's own demonstration and explanation.
+
+[Open the demonstration video on Google Drive](https://drive.google.com/file/d/13HfRihd5TjCjEtqNhEDqPy9FBpjIwoXF/view?usp=sharing)
