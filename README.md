@@ -92,6 +92,13 @@ Timestamped screenshot files are stored inside the project-specific `screenshots
 
 The assignment requires a 10–15-minute individual live demonstration. Check that this Drive link is accessible to the lecturer and that the recording shows the actual running applications and your explanations. A link to a video is not itself proof of the recording's duration or contents.
 
+## Final submission report
+
+- [Download the final PDF report](docs/final_submission/Programming_C_Summative_Report.pdf)
+- [Open the editable Word report](docs/final_submission/Programming_C_Summative_Report.docx)
+
+The report reflects the current project implementations and latest verified automated run. It also identifies manual evidence that still needs the student's own confirmation.
+
 ## Reports and sample outputs
 
 - Project 2: `Project_2_Linux_Monitoring/reports/examples/`

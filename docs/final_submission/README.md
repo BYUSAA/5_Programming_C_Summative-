@@ -2,6 +2,11 @@
 
 This directory holds the editable technical report and its PDF export. The report must describe the current repository implementation and distinguish automated checks from manual demonstrations.
 
+## Download the report
+
+- [Download the PDF report](Programming_C_Summative_Report.pdf)
+- [Open the editable DOCX report](Programming_C_Summative_Report.docx)
+
 ## Before uploading to the LMS
 
 1. Verify the report identifies the correct student and current repository URL.
