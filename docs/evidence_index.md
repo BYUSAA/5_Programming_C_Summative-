@@ -20,6 +20,8 @@ Earlier repository revisions contained GitHub Actions-generated terminal render 
 
 A CI pass, generated report image, mock terminal render or circuit illustration is not a substitute for operating the application and capturing the result personally.
 
+The timestamped Windows “Capture d’écran ...” screenshots in the project-specific folders were left in place. Sampled files show terminal sessions using the `BYUSAA@LAPTOP-22T3EU75` WSL prompt and project command output. They appear consistent with captures from the student's environment, but the student should confirm ownership and review every image before submission.
+
 ## 3. Project 1 simulator requirement
 
 The current circuit is hosted on [Wokwi](https://wokwi.com/projects/484587573021609985). The assignment brief specifies **Tinkercad**. These are different services. Confirm with the lecturer whether Wokwi is accepted, or recreate and test the project in Tinkercad if that is mandatory.
